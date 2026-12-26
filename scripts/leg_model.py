@@ -1,0 +1,619 @@
+#!/usr/bin/env python3
+"""
+Rocker six-bar leg model: two-servo robot dog leg (rev2)
+=========================================================
+
+Planar mechanism, Front-plane XY (X right, Y up), lengths in mm, angles in degrees at the interface.
+
+    H  hip axis: servo 1 shaft, femur pivot AND rocker pivot (rocker turns freely on a bearing)
+    C  servo 2 axis (fixed to housing)
+    A  crank pin      = C + CR * u(theta2)
+    Q  rocker pin where the short link attaches (rocker arm H->Q, rigid with P)
+    P  rocker pin where the long link attaches (rocker arm H->P)
+    K  knee axis      = H + Lf * u(theta1)             (femur H->K, driven by servo 1)
+    B  lever pin on the tibia (lever K->B, rigid with the tibia)
+    F  foot trace point (fixed vector from K in the lever's frame)
+
+    Chain: servo 2 crank (C->A) -> short link (A->Q) -> rocker (H->Q / H->P) -> long link (P->B)
+           -> lever (K->B) on tibia.  Two inputs: theta1 (servo 1) and theta2 (servo 2).
+
+Everything is DERIVED from measured pin coordinates at ONE reference pose (PINS below), so the
+reference pose closes exactly.  No fitting.  The branch of every circle intersection is taken
+from the reference pose.
+
+Usage:
+    python leg_model.py --check          # measured vs stated lengths
+    python leg_model.py --selftest       # FK/IK round trip
+    python leg_model.py                  # search the longest D-path stride, write CSVs
+"""
+import argparse
+import csv
+import numpy as np
+
+# ===== EDIT HERE: measured pin centres at one reference pose (mm, Front plane XY) =====
+# NEW FRAME (origin on the roll servo mount) = old frame (origin on the right motor hub) + (105.15, 9.75, 30).
+# Checked against SolidWorks on 4 December 2026: all pins, axes and the foot agree to 0.01 to 0.1 mm.
+PINS = dict(H=(95.15, 24.25), C=(115.15, -4.75), A=(147.55, 8.40), Q=(129.77, 49.73),
+            P=(62.75, 52.49), B=(-14.10, -53.60), K=(14.18, -77.45), F=(108.18, -178.68))
+FOOT_Z = 53.77   # Z of the foot trace point at roll 0 (new frame)
+# start pose of the gait tables: the foot position of the CAD reference pose (foot flat, 9.75 mm lower than the PINS pose)
+START_FOOT = (122.24, -188.43)
+
+# ----- roll (third servo) axis: a line along X through (Y, Z), new frame -----
+ROLL_Y, ROLL_Z = 9.75, 10.0     # mm
+ROLL_SIGN = -1.0                # table displacement = ROLL_SIGN x (right-hand rotation about +X). Sign test (4 Dec 2026): the SolidWorks roll motor's positive direction swings the foot toward +Z, so -1
+
+# lengths read in SolidWorks between the actual parts, only used by --check.
+# NB: Measure gives 3D distances; the model uses XY only, so parts in different Z planes read longer.
+STATED = dict(HK=130.31, KF=138.17, PB=131.0, AQ=45.0, HP=43.23, HC=35.23, CA=35.12, KB=37.35)
+
+# motor sign: positive Data Points displacement -> world angle sign (+1 anticlockwise, -1 clockwise)
+S1, S2 = -1.0, +1.0     # servo 1 positive = clockwise, servo 2 positive = anticlockwise
+
+
+# ----- helpers -----------------------------------------------------------------
+def u(a):
+    return np.array([np.cos(a), np.sin(a)])
+
+
+def ang(v):
+    return float(np.arctan2(v[1], v[0]))
+
+
+def rot(v, a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1]])
+
+
+def circ(P0, r0, P1, r1, sign):
+    """intersection of circle(P0,r0) and circle(P1,r1); sign +1 = left of P0->P1."""
+    d = np.linalg.norm(P1 - P0)
+    if d == 0 or d > r0 + r1 or d < abs(r0 - r1):
+        return None
+    a = (r0**2 - r1**2 + d**2) / (2 * d)
+    h2 = r0**2 - a**2
+    if h2 < 0:
+        return None
+    e = (P1 - P0) / d
+    return P0 + a * e + sign * np.sqrt(h2) * np.array([-e[1], e[0]])
+
+
+def side(P0, P1, X):
+    return 1 if (P1[0]-P0[0]) * (X[1]-P0[1]) - (P1[1]-P0[1]) * (X[0]-P0[0]) >= 0 else -1
+
+
+def angle_at(O, A, B):
+    v1, v2 = A - O, B - O
+    return float(np.degrees(np.arccos(np.clip(v1 @ v2 / np.linalg.norm(v1) / np.linalg.norm(v2), -1, 1))))
+
+
+class Leg:
+    def __init__(self, pins=PINS):
+        p = {k: np.array(v, float) for k, v in pins.items()}
+        H, C, A, Q, P, B, K, F = (p[k] for k in "HCAQPBKF")
+        self.H, self.C = H, C
+        self.Lf, self.CR, self.LQ = np.linalg.norm(K-H), np.linalg.norm(A-C), np.linalg.norm(Q-A)
+        self.rq, self.rp = np.linalg.norm(Q-H), np.linalg.norm(P-H)
+        self.LP, self.LV = np.linalg.norm(B-P), np.linalg.norm(B-K)
+        self.dQP = ang(Q-H) - ang(P-H)                     # Q arm angle minus P arm angle
+        psi0 = ang(B-K)
+        self.fv = rot(F-K, -psi0)                          # foot vector in the lever's frame
+        self.LKF = float(np.linalg.norm(self.fv))
+        self.th0 = np.array([ang(K-H), ang(A-C)])          # reference servo angles (world)
+        self.F0 = F
+        # branches from the reference pose
+        self.sQ, self.sB = side(A, H, Q), side(K, P, B)
+        self.sK, self.sPk, self.sA = side(H, F, K), side(B, H, P), side(Q, C, A)
+
+    def fk(self, th1, th2):
+        K = self.H + self.Lf * u(th1)
+        A = self.C + self.CR * u(th2)
+        Q = circ(A, self.LQ, self.H, self.rq, self.sQ)
+        if Q is None:
+            return None
+        P = self.H + self.rp * u(ang(Q - self.H) - self.dQP)
+        B = circ(K, self.LV, P, self.LP, self.sB)
+        if B is None:
+            return None
+        F = K + rot(self.fv, ang(B - K))
+        return dict(H=self.H, C=self.C, A=A, Q=Q, P=P, B=B, K=K, F=F)
+
+    def ik(self, F):
+        F = np.asarray(F, float)
+        K = circ(self.H, self.Lf, F, self.LKF, self.sK)
+        if K is None:
+            return None
+        psi = ang(F - K) - ang(self.fv)
+        B = K + self.LV * u(psi)
+        P = circ(B, self.LP, self.H, self.rp, self.sPk)
+        if P is None:
+            return None
+        Q = self.H + self.rq * u(ang(P - self.H) + self.dQP)
+        A = circ(Q, self.LQ, self.C, self.CR, self.sA)
+        if A is None:
+            return None
+        return ang(K - self.H), ang(A - self.C)
+
+    def metrics(self, pose):
+        """four joint transmission angles + knee interior angle (degrees)."""
+        p = pose
+        mu = [angle_at(p["B"], p["P"], p["K"]), angle_at(p["A"], p["C"], p["Q"]),
+              angle_at(p["Q"], p["A"], p["H"]), angle_at(p["P"], p["H"], p["B"])]
+        return mu, angle_at(p["K"], p["H"], p["F"])
+
+
+def d_path(leg, n, xc, depth, stride, lift, duty=0.5):
+    """D-shaped foot path relative to the hip. Stance runs toward -X (right to left in the front view)."""
+    pts = []
+    for k in range(n):
+        t = k / n
+        if t < duty:
+            s = t / duty
+            x, y = xc + stride / 2 - stride * s, 0.0
+        else:
+            s = (t - duty) / (1 - duty)
+            x = xc - stride / 2 + stride * (s - np.sin(2 * np.pi * s) / (2 * np.pi))
+            y = lift * (1 - np.cos(2 * np.pi * s)) / 2
+        pts.append((leg.H[0] + x, leg.H[1] - depth + y))
+    return np.array(pts)
+
+
+def evaluate(leg, path, sway=0.0):
+    """IK along a path. With sway != 0 the foot also moves sideways: world Z = FOOT_Z + sway*sin(2 pi k/n) while its
+    X, Y follow the path, so the roll angle is solved with roll_ik and the planar IK sees the rolled-back target."""
+    th, phis = [], []
+    n = len(path)
+    for k, F in enumerate(path):
+        if sway:
+            rr = roll_ik((F[0], F[1], FOOT_Z + sway * np.sin(2 * np.pi * k / n)))
+            if rr is None:
+                return None
+            phi, F = rr
+        else:
+            phi = 0.0
+        r = leg.ik(F)
+        if r is None:
+            return None
+        th.append(r); phis.append(phi)
+    th = np.array(th)
+    phis = np.unwrap(np.array(phis))
+    d3 = ROLL_SIGN * np.degrees(phis - phis[0])
+    th[:, 0], th[:, 1] = np.unwrap(th[:, 0]), np.unwrap(th[:, 1])
+    mu_all, knee = [], []
+    for t in th:
+        pose = leg.fk(*t)
+        if pose is None:
+            return None
+        mu, kn = leg.metrics(pose)
+        mu_all.append(mu); knee.append(kn)
+    mu_all, knee = np.array(mu_all), np.array(knee)
+    d1 = S1 * np.degrees(th[:, 0] - th[0, 0])
+    d2 = S2 * np.degrees(th[:, 1] - th[0, 1])
+    return dict(th=th, mu=mu_all, knee=knee, d1=d1, d2=d2, d3=d3, phi=phis,
+                range1=float(np.ptp(d1)), range2=float(np.ptp(d2)), range3=float(np.ptp(d3)))
+
+
+def search(leg, lift=25.0, duty=0.5, mu_lo=30.0, knee_lo=30.0, knee_hi=150.0, max_range=60.0):
+    ref_depth = leg.H[1] - leg.F0[1]
+    best = None
+    for depth in np.arange(max(100, ref_depth - 80), ref_depth + 41, 10):
+        for xc in np.arange(-60, 61, 10):
+            for stride in np.arange(20, 321, 10):
+                ev = evaluate(leg, d_path(leg, 40, xc, depth, stride, lift, duty))
+                if ev is None or ev["mu"].min() < mu_lo or ev["mu"].max() > 180 - mu_lo \
+                        or ev["knee"].min() < knee_lo or ev["knee"].max() > knee_hi \
+                        or max(ev["range1"], ev["range2"]) > max_range:
+                    break
+                if best is None or stride > best[0]:
+                    best = (stride, xc, depth, ev)
+    return best
+
+
+def foot_jacobian(leg, th, h=1e-6):
+    """2x2 matrix dF/dtheta (mm per rad) at joint angles th = (theta1, theta2), by finite differences."""
+    p0 = leg.fk(*th)["F"]
+    J = np.zeros((2, 2))
+    for k in range(2):
+        t = np.array(th, float); t[k] += h
+        J[:, k] = (leg.fk(*t)["F"] - p0) / h
+    return J
+
+
+def static_torque_kgfcm(leg, th, foot_load_kgf, side_kgf=0.0):
+    """Static servo torques (kgf*cm) that balance a ground reaction on the foot (virtual work, tau = J^T R).
+    foot_load_kgf: upward vertical reaction; side_kgf: horizontal reaction (+X). Ignores leg mass, inertia, friction."""
+    G = 9.80665
+    R = np.array([side_kgf * G, foot_load_kgf * G])        # newtons
+    return foot_jacobian(leg, th).T @ R / (G * 10.0)       # N*mm -> kgf*cm
+
+
+def roll_foot(x, y, phi, z=None):
+    """Leg-plane foot (x, y), lying at Z = FOOT_Z, rolled by phi (rad, about +X through the roll axis) -> world (X, Y, Z)."""
+    z = FOOT_Z if z is None else z
+    dy, dz = y - ROLL_Y, z - ROLL_Z
+    c, s = np.cos(phi), np.sin(phi)
+    return np.array([x, ROLL_Y + dy * c - dz * s, ROLL_Z + dy * s + dz * c])
+
+
+def roll_ik(target):
+    """World foot (X, Y, Z) -> (phi rad, leg-plane foot (x, y)), foot below the roll axis. None if out of reach."""
+    X, Y, Z = target
+    dyt, dzt = Y - ROLL_Y, Z - ROLL_Z
+    dz = FOOT_Z - ROLL_Z
+    r2 = dyt ** 2 + dzt ** 2
+    if r2 < dz ** 2:
+        return None
+    dy = -np.sqrt(r2 - dz ** 2)
+    phi = np.arctan2(dzt, dyt) - np.arctan2(dz, dy)
+    return float(np.arctan2(np.sin(phi), np.cos(phi))), np.array([X, ROLL_Y + dy])
+
+
+def sign_test(prefix, amp=10.0, hold=1.0, ramp=1.0, gap=0.5):
+    """Staged test of the three motor signs from the start pose. Each stage ramps one motor to +amp deg (cosine ramp),
+    holds, and returns, with the other two at 0:  roll, then servo 1, then servo 2.  Writes <prefix>_motor1_deg.csv,
+    <prefix>_motor2_deg.csv, <prefix>_roll_deg.csv (no header) and <prefix>_expected_foot.csv (time, X, Y, Z, stage)
+    with the foot position the model predicts if the SolidWorks motor directions match the model's sign convention."""
+    leg = Leg()
+    th0 = np.array(leg.ik(np.array(START_FOOT, float)))
+    dt = 0.05
+    stage_len = gap + ramp + hold + ramp
+    T = 3 * stage_len + gap
+    ts = np.arange(0, T + 1e-9, dt)
+
+    def prof(t, k):
+        u = t - (k * stage_len + gap)
+        if u < 0 or u > 2 * ramp + hold:
+            return 0.0
+        if u < ramp:
+            return amp * 0.5 * (1 - np.cos(np.pi * u / ramp))
+        if u < ramp + hold:
+            return amp
+        return amp * 0.5 * (1 + np.cos(np.pi * (u - ramp - hold) / ramp))
+
+    d = {name: np.array([prof(t, k) for t in ts]) for k, name in enumerate(("roll", "motor1", "motor2"))}
+    for name in ("motor1", "motor2", "roll"):
+        with open(f"{prefix}_{name}_deg.csv", "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\r\n")
+            for t, v in zip(ts, d[name]):
+                w.writerow([f"{clean(t):.4f}", f"{clean(v):.4f}"])
+
+    def foot_at(i):
+        th = th0 + np.radians([S1 * d["motor1"][i], S2 * d["motor2"][i]])
+        F = leg.fk(*th)["F"]
+        return roll_foot(F[0], F[1], ROLL_SIGN * np.radians(d["roll"][i]))
+
+    with open(f"{prefix}_expected_foot.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["time_s", "X_mm", "Y_mm", "Z_mm", "stage"])
+        for i, t in enumerate(ts):
+            P3 = foot_at(i)
+            st = "roll" if d["roll"][i] > 0 else "servo1" if d["motor1"][i] > 0 else "servo2" if d["motor2"][i] > 0 else "-"
+            w.writerow([f"{t:.2f}", f"{P3[0]:.2f}", f"{P3[1]:.2f}", f"{P3[2]:.2f}", st])
+    out = []
+    for k, name in enumerate(("roll", "motor1", "motor2")):
+        t_hold = k * stage_len + gap + ramp + hold / 2
+        out.append((name, t_hold, foot_at(int(round(t_hold / dt)))))
+    return T, out
+
+
+def pose_hold_tables(prefix, roll_deg=20.0, dt=0.1, move=0.5, hold=1.0, lead=0.5, period=4.0, n=800,
+                     stride=115.0, lift=25.0, duty=0.75):
+    """Interference-inspection tables. Visits (gait pose) x (roll -roll_deg, 0, +roll_deg) in turn: a cosine move of
+    `move` s, then a `hold` s hold, so each pose can be paused and inspected. Gait poses: start of stance, mid-stance
+    (t = 1.5 s), end of stance (3.0 s) and top of the swing (3.5 s) of the baseline gait from START_FOOT.
+    Writes <prefix>_motor1_deg.csv, <prefix>_motor2_deg.csv, <prefix>_roll_deg.csv (no header, dt spacing) and
+    <prefix>_schedule.csv (pose number, label, hold window, displacements, expected foot X, Y, Z)."""
+    leg = Leg()
+    Fs = np.array(START_FOOT, float)
+    ev = evaluate(leg, d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty))
+    gait = []
+    for tt, label in ((0.0, "start of stance"), (1.5, "mid-stance"), (3.0, "end of stance"), (3.5, "top of swing")):
+        k = int(round(tt / period * n))
+        gait.append((label, tt, ev["d1"][k], ev["d2"][k]))
+    poses = []
+    for label, tt, d1, d2 in gait:
+        for r in (-roll_deg, 0.0, roll_deg):
+            poses.append((label, tt, d1, d2, r))
+    # key frames: (time, d1, d2, roll)
+    keys = [(0.0, 0.0, 0.0, 0.0), (lead, 0.0, 0.0, 0.0)]
+    t = lead
+    sched = []
+    for i, (label, tt, d1, d2, r) in enumerate(poses, 1):
+        keys.append((t + move, d1, d2, r))
+        keys.append((t + move + hold, d1, d2, r))
+        sched.append((i, label, tt, t + move, t + move + hold, d1, d2, r))
+        t += move + hold
+    T = t
+    ts = np.arange(0, T + 1e-9, dt)
+
+    def val(time, col):
+        for (t0, *a), (t1, *b) in zip(keys[:-1], keys[1:]):
+            if t0 - 1e-9 <= time <= t1 + 1e-9:
+                if t1 - t0 < 1e-9 or abs(a[col] - b[col]) < 1e-12:
+                    return a[col]
+                u = (time - t0) / (t1 - t0)
+                if (t1 - t0) > hold - 1e-9 and abs(t1 - t0 - hold) < 1e-9:
+                    return a[col]
+                return a[col] + (b[col] - a[col]) * 0.5 * (1 - np.cos(np.pi * u))
+        return keys[-1][col + 1]
+
+    cols = {"motor1": 0, "motor2": 1, "roll": 2}
+    for name, c in cols.items():
+        with open(f"{prefix}_{name}_deg.csv", "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\r\n")
+            for tm in ts:
+                w.writerow([f"{clean(tm):.4f}", f"{clean(val(tm, c)):.4f}"])
+    with open(f"{prefix}_schedule.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["pose", "gait_pose", "gait_time_s", "hold_start_s", "hold_end_s", "servo1_deg", "servo2_deg", "roll_deg",
+                    "foot_X", "foot_Y", "foot_Z"])
+        th0 = np.array(leg.ik(Fs))
+        for (i, label, tt, h0, h1, d1, d2, r) in sched:
+            th = th0 + np.radians([S1 * d1, S2 * d2])
+            F = leg.fk(*th)["F"]
+            P3 = roll_foot(F[0], F[1], ROLL_SIGN * np.radians(r))
+            w.writerow([i, label, f"{tt:.1f}", f"{h0:.2f}", f"{h1:.2f}", f"{d1:.2f}", f"{d2:.2f}", f"{r:.1f}",
+                        f"{P3[0]:.2f}", f"{P3[1]:.2f}", f"{P3[2]:.2f}"])
+    return T, sched
+
+
+def foot_force_tables(prefix, kgf, period=4.0, duty=0.75, cycles=2, dt=0.1, ramp=0.2, stride=115.0, lift=25.0, sway=30.0, n=800):
+    """P2 loading tables for the baseline gait. Writes <prefix>_force_N.csv (time, upward vertical foot force in newtons:
+    full load during stance, 0 during swing, cosine ramps of `ramp` s at each end of the stance) and
+    <prefix>_expected_torque.csv: the static servo torques (N*m) that this force alone should produce, for the planar set
+    and for the roll-sway set (leg weight, inertia and friction not included). Roll torque = force x lateral distance of
+    the foot from the roll axis; servo 1 and 2 see only the force component in the leg plane (force x cos(roll))."""
+    leg = Leg()
+    Fs = np.array(START_FOOT, float)
+    G = 9.80665
+    path = d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty)
+    evs = {"planar": evaluate(leg, path, 0.0), "sway": evaluate(leg, path, sway)}
+    stance = duty * period
+
+    def g(t):
+        u = t % period
+        if u >= stance:
+            return 0.0
+        if u < ramp:
+            return 0.5 * (1 - np.cos(np.pi * u / ramp))
+        if u > stance - ramp:
+            return 0.5 * (1 + np.cos(np.pi * (u - (stance - ramp)) / ramp))
+        return 1.0
+
+    ts = np.arange(0, cycles * period + 1e-9, dt)
+    F0 = kgf * G
+    with open(f"{prefix}_force_N.csv", "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\r\n")
+        for t in ts:
+            w.writerow([f"{clean(t):.4f}", f"{clean(F0 * g(t)):.4f}"])
+    with open(f"{prefix}_expected_torque.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["time_s", "force_N", "planar_servo1_Nm", "planar_servo2_Nm", "planar_roll_Nm",
+                    "sway_servo1_Nm", "sway_servo2_Nm", "sway_roll_Nm"])
+        peak = {k: np.zeros(3) for k in evs}
+        for t in ts:
+            k = int(round(((t % period) / period) * n)) % n
+            Fn = F0 * g(t)
+            row = [f"{t:.2f}", f"{Fn:.3f}"]
+            for name, ev in evs.items():
+                phi = ev["phi"][k]
+                th = ev["th"][k]
+                tq = static_torque_kgfcm(leg, th, Fn / G * np.cos(phi)) * 0.0980665
+                zf = FOOT_Z + (sway * np.sin(2 * np.pi * k / n) if name == "sway" else 0.0)
+                roll = Fn * (zf - ROLL_Z) / 1000.0
+                vals = np.array([abs(tq[0]), abs(tq[1]), abs(roll)])
+                peak[name] = np.maximum(peak[name], vals)
+                row += [f"{abs(tq[0]):.3f}", f"{abs(tq[1]):.3f}", f"{abs(roll):.3f}"]
+            w.writerow(row)
+    return peak
+
+
+def softstart_tables(prefix, ease=1.0, cycles=2, period=4.0, duty=0.75, stride=115.0, lift=25.0, sway=30.0, dt=0.04,
+                     loads=(1.5, 2.25), ramp=0.2, n=800):
+    """Soft-start versions of the baseline tables, so the solver never sees a velocity step. Real time t maps to gait time
+    tau(t) = t^2/(2 ease) for t < ease and t - ease/2 afterwards (zero speed at t = 0, full speed from t = ease). The run lasts
+    cycles*period + ease/2 seconds. Writes <prefix>_planar_motor1/motor2_deg.csv, <prefix>_sway_motor1/motor2/roll_deg.csv,
+    <prefix>_roll_zero_deg.csv (roll held at zero) and <prefix>_force_<kgf>kgf_N.csv (force follows gait time)."""
+    leg = Leg()
+    Fs = np.array(START_FOOT, float)
+    path = d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty)
+    evs = {"planar": evaluate(leg, path, 0.0), "sway": evaluate(leg, path, sway)}
+    T = cycles * period + ease / 2
+    ts = np.unique(np.append(np.arange(0, T, dt), T))      # last row exactly at the end of the run
+
+    def tau(t):
+        return t * t / (2 * ease) if t < ease else t - ease / 2
+
+    def periodic(arr, tt):
+        x = np.linspace(0, period, n + 1)
+        y = np.concatenate([arr, [arr[0]]])
+        return float(np.interp(tt % period, x, y))
+
+    def write(name, f):
+        with open(f"{prefix}_{name}.csv", "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\r\n")
+            for t in ts:
+                w.writerow([f"{clean(t):.4f}", f"{clean(f(t)):.4f}"])
+
+    for setname, ev in evs.items():
+        write(f"{setname}_motor1_deg", lambda t, e=ev: periodic(e["d1"], tau(t)))
+        write(f"{setname}_motor2_deg", lambda t, e=ev: periodic(e["d2"], tau(t)))
+    write("sway_roll_deg", lambda t: periodic(evs["sway"]["d3"], tau(t)))
+    write("roll_zero_deg", lambda t: 0.0)
+    stance = duty * period
+
+    def g(u):
+        u = u % period
+        if u >= stance:
+            return 0.0
+        if u < ramp:
+            return 0.5 * (1 - np.cos(np.pi * u / ramp))
+        if u > stance - ramp:
+            return 0.5 * (1 + np.cos(np.pi * (u - (stance - ramp)) / ramp))
+        return 1.0
+
+    for kgf in loads:
+        tag = f"{kgf:g}".replace(".", "p")
+        write(f"force_{tag}kgf_N", lambda t, k=kgf: k * 9.80665 * g(tau(t)))
+    return T
+
+
+def clean(x, nd=4):
+    return round(float(x), nd) + 0.0           # +0.0 turns -0.0 into 0.0
+
+
+def write_tables(leg, xc, depth, stride, lift, duty, period, cycles, samples, prefix, header=False, sway=0.0):
+    path = d_path(leg, samples, xc, depth, stride, lift, duty)
+    ev = evaluate(leg, path, sway)
+    rows = []
+    for c in range(cycles):
+        for k in range(samples):
+            rows.append((c * period + k * period / samples, ev["d1"][k], ev["d2"][k], ev["d3"][k]))
+    rows.append((cycles * period, ev["d1"][0], ev["d2"][0], ev["d3"][0]))
+    names = ((1, "motor1"), (2, "motor2")) + (((3, "roll"),) if sway else ())
+    for idx, name in names:
+        with open(f"{prefix}_{name}_deg.csv", "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\r\n")
+            if header:
+                w.writerow(["time_s", "displacement_deg"])
+            for r in rows:
+                w.writerow([f"{clean(r[0]):.4f}", f"{clean(r[idx]):.4f}"])
+    with open(f"{prefix}_foot_path.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["sample", "X_mm", "Y_mm", "motor1_deg", "motor2_deg", "min_mu_deg", "knee_deg", "Z_mm", "roll_deg"])
+        for k in range(samples):
+            w.writerow([k, f"{path[k,0]:.2f}", f"{path[k,1]:.2f}", f"{clean(ev['d1'][k],3):.3f}",
+                        f"{clean(ev['d2'][k],3):.3f}", f"{ev['mu'][k].min():.1f}", f"{ev['knee'][k]:.1f}",
+                        f"{FOOT_Z + (sway * np.sin(2 * np.pi * k / samples) if sway else 0.0):.2f}", f"{clean(ev['d3'][k],3):.3f}"])
+    return path, ev
+
+
+def check(leg):
+    p = {k: np.array(v) for k, v in PINS.items()}
+    print("pair   from pins   stated")
+    for k, s in STATED.items():
+        print(f"{k:5s} {np.linalg.norm(p[k[0]]-p[k[1]]):9.2f} {s:8.2f}")
+
+
+def selftest(leg):
+    f = leg.fk(*leg.th0)
+    print("reference foot error:", np.linalg.norm(f["F"] - leg.F0))
+    r = leg.ik(leg.F0)
+    print("IK at reference pose vs reference angles (deg):", np.degrees(np.array(r) - leg.th0))
+    rng = np.random.default_rng(1); worst = 0; n = 0
+    for _ in range(2000):
+        t = leg.th0 + np.radians(rng.uniform(-15, 15, 2))
+        pose = leg.fk(*t)
+        if pose is None:
+            continue
+        r = leg.ik(pose["F"])
+        if r is None:
+            continue
+        worst = max(worst, np.degrees(abs(np.angle(np.exp(1j*(r[0]-t[0]))))), np.degrees(abs(np.angle(np.exp(1j*(r[1]-t[1]))))))
+        n += 1
+    print(f"round trip: {n} poses, worst angle error {worst:.2e} deg")
+    # roll transform round trip
+    rw = 0.0
+    for _ in range(1000):
+        phi = np.radians(rng.uniform(-30, 30)); x = rng.uniform(-120, 120); y = rng.uniform(-230, -150)
+        r = roll_ik(roll_foot(x, y, phi))
+        rw = max(rw, abs(r[0] - phi) * 57.29578, np.linalg.norm(r[1] - np.array([x, y])))
+    print(f"roll round trip: worst error {rw:.2e} (deg or mm)")
+    # combined path: FK of the solved joints, then the roll, must land on the requested world target
+    n3 = 80
+    path3 = d_path(leg, n3, float(leg.F0[0] - leg.H[0]) - 57.5, float(leg.H[1] - leg.F0[1]), 115, 25, 0.75)
+    e3 = evaluate(leg, path3, 30.0)
+    w3 = 0.0
+    for k in range(n3):
+        pose = leg.fk(*e3["th"][k])
+        got = roll_foot(pose["F"][0], pose["F"][1], e3["phi"][k])
+        want = np.array([path3[k, 0], path3[k, 1], FOOT_Z + 30.0 * np.sin(2 * np.pi * k / n3)])
+        w3 = max(w3, np.linalg.norm(got - want))
+    print(f"3-DOF path check (sway 30 mm): worst foot error {w3:.2e} mm")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--softstart", action="store_true",
+                    help="write soft-start gait, roll and force tables (1 s ease-in, no velocity step at t = 0)")
+    ap.add_argument("--p2force", type=float, default=None, metavar="KGF",
+                    help="write the P2 foot-force table (kgf per foot in stance) and the expected static torques")
+    ap.add_argument("--poses", action="store_true",
+                    help="write interference-inspection tables: 12 poses (4 gait poses x roll -20, 0, +20 deg), each held for 1 s")
+    ap.add_argument("--signtest", action="store_true",
+                    help="write a staged +10 deg test of the roll, servo 1 and servo 2 directions, plus the expected foot positions")
+    ap.add_argument("--lift", type=float, default=25.0)
+    ap.add_argument("--duty", type=float, default=0.5, help="0.5 trot, 0.75 walk")
+    ap.add_argument("--period", type=float, default=1.0)
+    ap.add_argument("--cycles", type=int, default=3)
+    ap.add_argument("--samples", type=int, default=50)
+    ap.add_argument("--max-range", type=float, default=60.0, help="max total travel per servo (deg)")
+    ap.add_argument("--mu-min", type=float, default=30.0, help="min joint transmission angle (deg)")
+    ap.add_argument("--stride", type=float, default=None,
+                    help="fixed stance stroke (mm); the path then STARTS at the reference pose, so t=0 needs no re-posing")
+    ap.add_argument("--start-foot", type=float, nargs=2, default=None, metavar=("X", "Y"),
+                    help="with --stride: start the path at this measured foot position (assembly mm) instead of the model's reference foot")
+    ap.add_argument("--sway", type=float, default=0.0,
+                    help="lateral foot sway amplitude (mm, one sine per cycle); adds a roll table (<prefix>_roll_deg.csv)")
+    ap.add_argument("--load-kgf", type=float, default=None,
+                    help="vertical foot load (kgf) during stance; prints static servo torques along the path")
+    ap.add_argument("--header", action="store_true", help="write a header row in the motor CSVs")
+    ap.add_argument("--prefix", default="gait")
+    a = ap.parse_args()
+    leg = Leg()
+    if a.check:
+        check(leg); raise SystemExit
+    if a.selftest:
+        selftest(leg); raise SystemExit
+    if a.softstart:
+        T = softstart_tables(a.prefix)
+        print(f"soft-start tables written with prefix {a.prefix}; run the study for {T:.2f} s")
+        raise SystemExit
+    if a.p2force is not None:
+        pk = foot_force_tables(a.prefix, a.p2force)
+        print(f"P2 tables written with prefix {a.prefix} for {a.p2force:.2f} kgf per foot ({a.p2force*9.80665:.1f} N)")
+        for name, v in pk.items():
+            print(f"  {name:6s} peak static torque (foot force only), N*m: servo 1 {v[0]:.3f}, servo 2 {v[1]:.3f}, roll {v[2]:.3f}"
+                  f"   (kgf*cm: {v[0]/0.0980665:.1f}, {v[1]/0.0980665:.1f}, {v[2]/0.0980665:.1f})")
+        raise SystemExit
+    if a.poses:
+        T, sched = pose_hold_tables(a.prefix)
+        print(f"pose tables written with prefix {a.prefix}; run the study for {T:.1f} s")
+        for (i, label, tt, h0, h1, d1, d2, r) in sched:
+            print(f"  pose {i:2d} {label:16s} hold {h0:5.2f}-{h1:5.2f} s  servo1 {d1:+6.2f}  servo2 {d2:+6.2f}  roll {r:+5.1f}")
+        raise SystemExit
+    if a.signtest:
+        T, out = sign_test(a.prefix)
+        print(f"sign test written with prefix {a.prefix}; run the study for {T:.1f} s")
+        for name, t, P3 in out:
+            print(f"  {name:7s} +10 deg held at t = {t:.2f} s: expected foot (X, Y, Z) = {P3[0]:.2f}, {P3[1]:.2f}, {P3[2]:.2f}")
+        raise SystemExit
+    if a.stride is not None:
+        Fs = np.array(START_FOOT, float) if a.start_foot is None else np.array(a.start_foot, float)
+        depth = float(leg.H[1] - Fs[1]); stride = a.stride
+        xc = float(Fs[0] - leg.H[0]) - stride / 2
+        ev = evaluate(leg, d_path(leg, 60, xc, depth, stride, a.lift, a.duty), a.sway)
+        if ev is None:
+            raise SystemExit("this stride is not reachable from the reference pose")
+    else:
+        b = search(leg, a.lift, a.duty, a.mu_min, 30.0, 150.0, a.max_range)
+        if b is None:
+            raise SystemExit("no feasible D path with these limits")
+        stride, xc, depth, ev = b
+    print(f"best stride {stride:.0f} mm  (stance centre {xc:+.0f} mm from hip, {depth:.0f} mm below hip, lift {a.lift:.0f} mm)")
+    print(f"stride / femur = {stride / leg.Lf:.2f}")
+    print(f"servo travel: motor1 {ev['range1']:.1f} deg, motor2 {ev['range2']:.1f} deg;  "
+          f"min joint angle {ev['mu'].min():.0f} deg, max {ev['mu'].max():.0f} deg;  knee {ev['knee'].min():.0f}-{ev['knee'].max():.0f} deg")
+    if a.sway:
+        print(f"roll travel: {ev['d3'].min():+.1f} to {ev['d3'].max():+.1f} deg for a lateral foot sway of +/-{a.sway:.0f} mm")
+    path, _ = write_tables(leg, xc, depth, stride, a.lift, a.duty, a.period, a.cycles, a.samples, a.prefix, a.header, a.sway)
+    print(f"start pose: foot at X={path[0,0]:.1f}, Y={path[0,1]:.1f}, Z={FOOT_Z}")
+    print(f"body speed at {1/a.period:.1f} cycles/s: {stride / (a.duty * a.period) / 1000:.3f} m/s")
+    if a.load_kgf is not None:
+        ns = int(round(a.duty * len(ev["th"])))
+        tq = np.array([static_torque_kgfcm(leg, t, a.load_kgf) for t in ev["th"][:ns]])
+        pk = np.abs(tq).max(0); rms = np.sqrt((tq**2).mean(0))
+        print(f"static torque in stance at {a.load_kgf:.2f} kgf per foot: servo 1 peak {pk[0]:.1f} / rms {rms[0]:.1f} kgf*cm; "
+              f"servo 2 peak {pk[1]:.1f} / rms {rms[1]:.1f} kgf*cm")

@@ -20,3 +20,6 @@ Thumbs.db
 ~$*
 *.SLDPRT.bak
 *.SLDASM.bak
+
+# Handover bundle (contents moved into docs/, scripts/, cad/)
+quadruped_vscode_handover.zip

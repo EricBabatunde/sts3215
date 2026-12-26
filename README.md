@@ -1,15 +1,23 @@
-# STS3215 servo model and leg mounts
+# Fire-fighting quadruped: STS3215 rebuild
 
-A life-size, dimensionally exact CAD model of the Feetech / Waveshare **ST3215 (STS3215) 12 V
-serial bus servo**, plus the printed mounts that carry it in the robot leg: a reusable mount kit,
-the motor hub (hip + knee servos) and the roll servo mount.
+A 12-servo robot dog that walks a CO2 hose and nozzle to a fire (the cylinder stays off board).
+Each leg has two servos driving a planar six-bar linkage and a third servo rolling the whole leg
+sideways. The design mass ceiling is **4.5 kg** for the complete robot. Everything is verified in
+simulation first and built once.
 
-Everything is built in Python with [CadQuery](https://cadquery.readthedocs.io/) and exported as
+- **Binding design reference:** [docs/Fire-Fighting Quadruped Blueprint - System Architecture.md](docs/Fire-Fighting%20Quadruped%20Blueprint%20-%20System%20Architecture.md)
+- **Progress and work in hand:** [HANDOVER.md](HANDOVER.md)
+- **Leg equations, CSV format, SolidWorks Motion set-up:** [docs/rev2_leg_model_and_gait_guide.md](docs/rev2_leg_model_and_gait_guide.md)
+- **Standing rules for Claude Code:** [CLAUDE.md](CLAUDE.md)
+
+This repository holds the current stage, P3 (rework around the STS3215 servo): a life-size,
+dimensionally exact model of the Feetech / Waveshare **ST3215 (STS3215) 12 V** servo, the printed
+mounts that carry it (mount kit, motor hub, roll servo mount), and next the leg linkage. The old leg
+(rev4) used CLS6336 RC servos with ears.
+
+CAD parts are built in Python with [CadQuery](https://cadquery.readthedocs.io/) and exported as
 **STEP AP214**. Every part is native geometry (extrudes, revolves, cuts, holes, fillets), so
 SolidWorks FeatureWorks can recognise features instead of leaving a dead "Imported1" body.
-
-This repo is the first stage of a larger quadruped leg redesign. The old leg (rev4) used CLS6336
-RC servos with ears; the new leg uses the STS3215.
 
 ## Status
 
@@ -28,29 +36,36 @@ make small corrections when the real servos arrive (hole depth, screw lengths).
 ## Repository layout
 
 ```
-cad/                    build scripts (CadQuery)
-  build_all.py          servo: parts -> verify -> assembly -> checks -> log
-  parts/                one script per servo part (st01_... st13_...)
-  assy/                 servo assembly
-  kit/                  mount kit (build_kit.py); interface.py = shared interface numbers
-  hub/                  motor hub (build_hub.py)
-  roll/                 roll servo mount (build_roll.py)
-  lib/                  export library, geometry helpers
-  measure/              STEP inspection tools used to measure the vendor model
+CLAUDE.md, HANDOVER.md   standing rules; progress since blueprint rev 1.2
+docs/                    blueprint (binding), leg and gait guide, images/ (chassis measurements)
+scripts/                 leg_model.py (six-bar kinematics, tables), crawl_stability.py (four-leg
+                         stability, foot loads, torque), step_measure.py, requirements.txt
+cad/                     CadQuery build scripts
+  build_all.py           servo: parts -> verify -> assembly -> checks -> log
+  parts/                 one script per servo part (st01_... st13_...)
+  assy/                  servo assembly
+  kit/                   mount kit (build_kit.py); interface.py = shared interface numbers
+  hub/                   motor hub (build_hub.py)
+  roll/                  roll servo mount (build_roll.py)
+  lib/, measure/         export library, geometry helpers, STEP inspection tools
   verify.py, check_assy.py, compare.py, render.py, make_log.py, flags.py, registry.py
-out/                    generated STEP files (committed so they open without Python)
-  01_STEP_parts/        servo parts, one solid per file
-  03_STEP_assemblies/   ST3215_SERVO.step
-  04_mount_kit/         MK-01..05 + STS3215_MOUNT_KIT_DEMO.step
-  05_motor_hub/         MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
-  06_roll_mount/        RM-01 + ROLL_SERVO_ASSEMBLY.step
-  MEASUREMENT_LOG.md    stated vs measured values, flags, decisions
-*.step / *.STEP / *.stp / *.webp / *.stl   source files (see below)
+  reference_sts3215/     servo source files (see below)
+  reference_24dec/       old CLS6336HV assemblies (rev4) + an STS3215 servo model; comparison only
+  current/               SolidWorks STEP exports from Eric go here
+out/                     generated STEP files (committed so they open without Python)
+  01_STEP_parts/         servo parts, one solid per file
+  03_STEP_assemblies/    ST3215_SERVO.step
+  04_mount_kit/          MK-01..05 + STS3215_MOUNT_KIT_DEMO.step
+  05_motor_hub/          MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
+  06_roll_mount/         RM-01 + ROLL_SERVO_ASSEMBLY.step
+  MEASUREMENT_LOG.md     stated vs measured values, flags, decisions
 ```
 
-`vids/` and `skills/` are local only (see `.gitignore`).
+`vids/`, `skills/` and the handover zip are local only (see `.gitignore`).
 
-## Source files (root)
+## Source files
+
+`cad/reference_sts3215/`:
 
 | File | Use |
 |---|---|
@@ -61,12 +76,15 @@ out/                    generated STEP files (committed so they open without Pyt
 | `ST3215-HS_*.STEP` | HS variant, single body; not used |
 | `STS3215_{Main,Side,End}_bracket.step` | Feetech brackets; reference for the mount design |
 | `servo_holder_v2_bar.stl`, `20231120_163655.webp` | Community holder and a photo of it on a servo; evidence for the 4.5 mm hole depth |
-| `motor assembly.STEP`, `roll servo assembly.STEP`, `rev4 limb assembly.STEP` | The old CLS6336 leg design |
+
+`cad/reference_24dec/`: `motor assembly.STEP`, `roll servo assembly.STEP`, `rev4 limb assembly.STEP`
+(the old CLS6336 leg design, validated in motion studies) and `sts3215 servo.STEP`.
 
 ## Building
 
 Requires the CadQuery env at `~/.venvs/cad` (CadQuery 2.8, OCP, matplotlib), built with
-`uv pip install cadquery matplotlib`.
+`uv pip install cadquery matplotlib`. The leg scripts need `pip install -r scripts/requirements.txt`
+(numpy, scipy).
 
 ```bash
 cd cad

@@ -5,8 +5,9 @@ import cadquery as cq
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_PARTS = os.path.join(ROOT, "out", "01_STEP_parts")
 OUT_ASSY = os.path.join(ROOT, "out", "03_STEP_assemblies")
-VENDOR = os.path.join(ROOT, "ST3215.step")
-VENDOR_C = os.path.join(ROOT, "STS3215_c.step")
+REF = os.path.join(ROOT, "cad", "reference_sts3215")
+VENDOR = os.path.join(REF, "ST3215.step")
+VENDOR_C = os.path.join(REF, "STS3215_c.step")
 
 # material -> RGB (0..1)
 COLOURS = {

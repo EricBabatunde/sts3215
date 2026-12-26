@@ -1,0 +1,486 @@
+# Fire-Fighting Quadruped Blueprint - System Architecture
+
+**Revision:** 1.2 | 24 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
+**Custom instructions last reviewed at revision:** 1.0
+**Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
+**Strictness profile:** Strict (proposed because the robot moves, carries a lithium battery and will be built once; D-18).
+**Supersedes:** `quadruped_phase_plan.md` (revision 2) and `robot_dog_leg_motion_analysis_handover.md`.
+
+A four-legged, 12-servo robot that carries a CO2 hose and nozzle to a fire. It does not carry the extinguisher. Each leg has two servos driving a planar six-bar linkage and a third servo rolling the whole leg sideways. **The most important constraint:** no parts exist and none will be ordered until modelling, simulation and analysis are finished, and the robot will be physically built once. Simulation has to find the mistakes.
+
+**Where things stand in one paragraph.** One complete leg is modelled in SolidWorks and matches a Python kinematic model very closely. Its servo torques have been simulated under load. The chassis is drawn. The servo is now decided (STS3215, 12 V version, replacing the DS3230), as is the standing height (240 mm). The next job is rebuilding the CAD around that servo. The four-leg motor tables have not been generated and wait for the new geometry.
+
+---
+
+## PART I: BASELINE
+
+### 1. Purpose, goals and non-goals
+
+| # | Goal | How success is measured |
+|---|---|---|
+| 1 | Walk forward in a statically stable crawl | Full-body motion study with ground contact: no tipping or slipping, stability margin at least 15 to 20 mm `[assumed]` |
+| 2 | Turn and side-step | Turn in place, arc turn and side-step run clean in the motion study |
+| 3 | Servos survive continuous walking | Torque limits in §5.3 met with real masses |
+| 4 | Carry and aim a CO2 hose and nozzle | Nozzle thrust and hose drag load cases pass |
+| 5 | Tolerate mild slopes and small steps | 10 degree slope and 20 mm step `[assumed]`, proposed and not yet agreed (O11) |
+
+**Non-goals:** carrying a cylinder; rough terrain; running or fast trotting; the outer case for now (screw-on covers, treated as mass only).
+
+**First usable result:** the whole robot crawling forward in SolidWorks Motion Analysis with ground contact.
+
+### 2. How to use this blueprint
+
+Read Part I, then Part II, then `rev2_leg_model_and_gait_guide.md` if the work touches the leg, tables or motion studies. Pick up at **§9.2 Current position**.
+
+| Document | Authority over |
+|---|---|
+| This blueprint | Decisions, phases, limits, chassis, masses, open items, risks |
+| `rev2_leg_model_and_gait_guide.md` | Leg equations, CSV format, SolidWorks Motion set-up, change playbook |
+| `leg_model.py` | Leg geometry values (`PINS`, roll axis, start pose) and table generation |
+| `crawl_stability.py` | Four-leg stability and foot-load estimates |
+
+If a value here disagrees with `leg_model.py` on leg geometry, the script wins and this file needs a diff.
+
+**Re-entry:** when a value changes after a phase passed, use the change-impact matrix (L7).
+
+| Strictness knob | Setting |
+|---|---|
+| Gates | Per stage, Eric confirms the pass |
+| Acceptance criteria | Measurable, with the test method and the recorded result |
+| Independent check | Every generated table is checked by the script's own tests and then against a SolidWorks trace |
+| Diff approval | Show the diff first, apply after approval |
+| Blockers | Must clear before the dependent phase starts |
+
+### 3. Conventions
+
+**Units:** mm, degrees, kg. Servo torque in kgf·cm, with N·m where SolidWorks reports it (1 kgf·cm = 0.0981 N·m). Foot load in kgf (1 kgf = 9.81 N).
+
+**Tags.** `[measured]` = read by Eric in SolidWorks (Measure or Mass Properties), since nothing physical exists. `[simulated]` = SolidWorks Motion Analysis result. `[model]` = computed by `leg_model.py` or `crawl_stability.py`. `[datasheet]` = manufacturer or supplier page. `[assumed]` = not verified. `[simulated]` and `[model]` extend the usual three tags because most numbers here come from one of them.
+
+**Leg frame** (used by `leg_model.py`; defined for the right leg that was built): origin on the roll servo mount, X forward, Y up, Z to the robot's right (outboard for a right leg). This is the SolidWorks Front plane of the limb assembly. The earlier "old frame" had its origin on the right motor hub: old + (105.15, 9.75, 30) = current.
+
+**Chassis assembly frame** (`chassisv2`): its axes differ from the leg frame. From the screenshots: Y up, Z along the body toward the front, X across the body.
+
+| Leg frame | Chassis assembly frame |
+|---|---|
+| X (forward) | Z |
+| Y (up) | Y |
+| Z (right) | -X |
+
+**Motor signs, right leg** `[simulated]`, staged sign test, 4 December 2026:
+
+| Motor | Positive table value means | In code |
+|---|---|---|
+| Servo 1 (femur) | Clockwise in the Front view | `S1 = -1` |
+| Servo 2 (crank) | Anticlockwise in the Front view | `S2 = +1` |
+| Roll | Foot swings outboard (+Z, toward the viewer) | `ROLL_SIGN = -1` |
+
+**Motor signs, all four legs (D-15).** One set of leg tables serves all legs only if the arrows are set like this:
+- Servos 1 and 2: the same directions as above **viewed from the robot's right side, for all four legs**. A mirrored left leg traces the same path in the side view, so seen from its own outer side its servo 1 turns anticlockwise. The advice given earlier in the chat ("clockwise viewed from the leg's outer side") was wrong for left legs.
+- Roll: positive swings the foot **outboard** on every leg. Front and rear roll servos face opposite ways, so their arrows will differ.
+- To move the body sideways, all four feet shift the same way in space, so left and right legs get **opposite** roll values.
+- Run the staged sign test on every leg before any gait run.
+
+**File names:** the prefix states the gait, for example `s115_duty80_...`. Tables made before the ST3215 rework are for the old geometry and must not be reused after it.
+
+### 4. System architecture overview
+
+Principles:
+1. **The CAD is measured, the model is derived.** Link lengths are never typed by hand; they come from pin coordinates. This is what removed the early 5 mm errors.
+2. **Every table is predicted before it is run.** The script writes the expected foot path, and the SolidWorks trace is compared with it.
+3. **One leg model, four legs.** Legs differ only by phase, side and motor direction.
+4. **Slow and statically stable first.** At least three feet stay down.
+5. **Keep weight off the servos by geometry** (standing height, foot placement) before choosing stronger servos.
+
+```
+ gait parameters -> foot path per leg -> roll inverse -> leg inverse -> 12 joint displacements
+ (stride, lift,      (phase offsets,      (sideways       (six-bar)        |
+  duty, height)       body sway)           shift)                          +-> SolidWorks Data Points tables
+                                                                           +-> later: controller -> servo bus -> 12 servos
+                                                                                              ^
+                                       position, load, current, temperature feedback --------+
+ CO2 source (off board) -> hose -> valve + nozzle on the chassis
+```
+
+**Safe state:** not yet defined. A legged robot falls if torque is cut while standing, so the likely safe state is a controlled lowering, with a power cut as the last resort (O13).
+
+### 5. Stacks
+
+#### 5.1 Leg mechanism (one leg)
+
+```
+ servo 2 crank C->A -> short link A->Q -> rocker plate (turns freely about H) -> long link P->B -> lever K->B on the tibia
+ servo 1 -> femur H->K ; tibia pivots at K ; foot F is fixed on the tibia
+```
+
+Pin centres at the model reference pose, leg frame `[measured]`, agreed with the model to 0.01 to 0.1 mm:
+
+| Point | X | Y | | Point | X | Y |
+|---|---|---|---|---|---|---|
+| H hip | 95.15 | 24.25 | | P rocker, long link | 62.75 | 52.49 |
+| C servo 2 | 115.15 | -4.75 | | B lever pin | -14.10 | -53.60 |
+| A crank pin | 147.55 | 8.40 | | K knee | 14.18 | -77.45 |
+| Q rocker, short link | 129.77 | 49.73 | | F foot | 108.18 | -178.68 |
+
+- Lengths `[model]` from the pins: femur 130.0, tibia (knee to foot) 138.1, long link 131.0, short link 45.0, crank 35.0, lever 37.0, rocker arms 43.0 each.
+- Foot Z 53.77 at roll 0. Roll axis runs along X at (Y, Z) = (9.75, 10.0), 14.5 mm below the hip `[measured]`. The foot is 43.77 mm outboard of it.
+- Start pose of the existing tables: foot (122.24, -188.43, 53.77), hip 212.7 mm above the foot, foot 27 mm ahead of the hip.
+- Single-servo closure limits from the reference pose `[model]`: servo 1 +65 / -55 degrees, servo 2 +71 / -81 degrees.
+- Roll range: +/-20 degrees inspected with no interference `[simulated]`; minimum clearance value never recorded (O9).
+
+These values belong to the CLS6336HV stand-in CAD and **will change** with the ST3215 rework.
+
+#### 5.2 Chassis
+
+| Item | Value |
+|---|---|
+| Structure | Two shoulder plates (front and rear), top and bottom shoulder rails and covers, two side-mounted roll servo assemblies, each holding one front and one rear roll servo facing its hub |
+| Left to right roll axis spacing | 106.0 mm `[measured]` |
+| Front to rear hub planes | 210.3 mm `[measured]`, between the hubs' Right planes |
+| Roll axis above the chassis underside | 37.75 mm `[measured]` |
+| Hub orientation | Front and rear hubs on the same side face the same way; the left side mirrors the right (Eric, 24 December 2026) |
+| Hip axis relative to its hub plane | 10 mm behind it, on front and rear alike, from the hub coordinates and the wheelbase screenshot |
+| Hip axes, fore and aft of the chassis centre | +95.15 (front), -115.15 (rear) mm `[model]`. The hips' midpoint is therefore 10 mm behind the chassis centre |
+| Foot track at roll 0 | 193.5 mm `[model]` (106 + 2 x 43.77) |
+| Ground clearance | hip height above foot minus 52.25 mm: 160 mm now, 188 mm at a 240 mm hip height `[model]` |
+| Chassis centre of mass | (0.00, -37.64, -144.15) mm in the chassis frame `[measured]`. The origin cannot be on the underside as described, because a point 37.64 mm below it would be outside the chassis. Position of the origin to be confirmed (O5) |
+
+#### 5.3 Servos
+
+| | STS3215 / ST3215, 12 V version (**decided**, D-05) | DS3230 (superseded, for reference) |
+|---|---|---|
+| Stall torque | 30 kgf·cm at 12 V `[datasheet]` | 34.5 at 6.8 V, 29.5 at 5 V `[datasheet]` |
+| Rated (continuous) load | 10 kgf·cm `[datasheet]` | Not published; half of stall, 17.25, used `[assumed]` |
+| No-load speed | 0.222 s/60° `[datasheet]` | 0.17 s/60° at 6.8 V `[datasheet]` |
+| Supply | 6 to 12.6 V: 3S LiPo directly | 4.8 to 6.8 V: needs a regulator |
+| Currents | no-load 0.2 A, rated 0.9 A, stall 2.7 A `[datasheet]` | Published figures contradict each other |
+| Feedback | Position, speed, load, voltage, temperature, current | None |
+| Control | Serial bus, IDs 0 to 253, up to 1 Mbps | One PWM signal per servo, 500 to 2500 µs |
+| Backlash | 0.5° or less `[datasheet]` | Not published |
+| Output | 25T, 5.9 mm | 25T |
+| Protection | None stated | IP66 |
+| Mass | 55 ± 1 g `[datasheet]` | About 60 g `[assumed]` |
+| Case size | 45.2 x 24.7 x 35 mm `[datasheet]` | See leg guide §7.2 |
+| Operating temperature | -20 to 60 °C `[datasheet]` | See leg guide §7.2 |
+| Order code | STS3215-C018 `[datasheet]` | Not applicable |
+
+Source for the ST3215: https://docs.waveshare.com/ST3215_Servo (read December 2026). Mass, case size, temperature and order code: https://evelta.com/sts3215-c018-12v-30kg-cm-dual-shaft-ttl-serial-servo-metal-gears-magnetic-encoder/ (supplier listing, read 24 December 2026). The 7.4 V version (19.5 stall, 5 rated) is too weak. STS3215 (Feetech) and ST3215 (Waveshare) are treated as the same servo. **When ordering, check the listing says 12 V and 30 kg·cm**, because the 7.4 V version is sold under the same name.
+
+**Limits used for every torque result:**
+
+| | Continuous (rms over a cycle) | Peak |
+|---|---|---|
+| ST3215 12 V | 10 kgf·cm (rated load) | 24 kgf·cm (80% of stall) |
+| DS3230 at 6.8 V | 17.25 kgf·cm (50% of stall) | 27.6 kgf·cm (80% of stall) |
+
+#### 5.4 Gait
+
+| | Existing tables | **Decided** for the STS3215 (D-06, D-07) |
+|---|---|---|
+| Stride, lift | 115 mm, 25 mm | Same |
+| Duty (share of the cycle on the ground) | 0.75 | 0.80 |
+| Cycle | 4 s, body speed 0.038 m/s | 4 s, body speed 0.036 m/s |
+| Hip height above foot | 212.7 mm | 240 mm |
+| Foot ahead of hip at touchdown | 27 mm | 67.5 mm (centres the footprint under the chassis centre) |
+| Lift order | not applicable, one leg | FL, RR, FR, RL, a quarter cycle apart |
+| Start foot in the leg frame | (122.24, -188.43) | (162.65, -215.75), current geometry only |
+
+#### 5.5 Crawl stability and foot loads `[model]`
+
+From `crawl_stability.py`: level ground, centre of mass at the chassis centre, 4.5 kg robot. "Sway" is an ideal sideways body shift of up to 25 mm, about 6 degrees of roll, repositioned instantly. Treat those rows as an upper bound.
+
+| Case | Worst margin | Servo 1 peak / rms (kgf·cm) | Servo 2 peak / rms | Mass limit for 10 kgf·cm rms |
+|---|---|---|---|---|
+| Existing stance, duty 0.75 | **-29.9 mm (tips)** | not meaningful | not meaningful | not applicable |
+| 212.7 mm, centred, duty 0.8 | 2.7 mm | 23.9 / 13.8 | 23.5 / 13.1 | 3.3 kg |
+| 235 mm, centred, duty 0.8 | 2.7 mm | 19.7 / 11.2 | 19.7 / 10.7 | 4.0 kg |
+| 240 mm, centred, duty 0.8 | 2.7 mm | 18.5 / 10.5 | 18.8 / 10.1 | 4.3 kg |
+| **240 mm, centred, duty 0.8, sway** | **19.4 mm** | **17.2 / 9.5** | **16.3 / 9.0** | **4.8 kg** |
+| 245 mm, centred, duty 0.8, sway | 19.4 mm | 16.0 / 8.8 | 15.3 / 8.4 | 5.1 kg |
+| 240 mm, sway, centre of mass 15 mm forward | 8.5 mm | 19.2 / 10.3 | 14.7 / 8.9 | 4.4 kg |
+
+What this means:
+1. **The crawl needs body sway.** Without it the margin is about zero, whatever the height.
+2. **Feet do not share the load equally.** One foot carries up to about half the robot (2.25 to 2.35 kgf at 4.5 kg), not a third. Earlier chat figures that assumed a third were optimistic: 235 mm does not carry 4.5 kg with the ST3215 unless the sway is close to ideal.
+3. **Centre of mass position matters.** 15 mm forward costs about 11 mm of margin, so battery position is a design variable.
+4. At 240 mm the smallest joint angle is 52 degrees and the knee reaches 137 degrees (limits 30 and 150). At 245 mm they are 47 and 143. 240 mm is the balance point.
+
+These figures leave out leg mass, inertia, friction, hose drag and nozzle thrust. The full-body study (P4, P6) has the final word.
+
+#### 5.6 Mass budget
+
+| Item | Mass |
+|---|---|
+| Four hub-and-leg groups at about 378 g | 1.51 kg `[measured]`, PLA solid at 1.24 g/cm3, 10 g per leg of bearings and screws estimated |
+| Chassis with four roll servos | 0.547 kg `[measured]`, 307 g without them, chassis bearings neglected |
+| Electronics including battery | 1.0 kg `[assumed]`, Eric's allowance |
+| **Identified total** | **3.06 kg** |
+| Left for covers, hose, nozzle, valve, wiring | 1.44 kg to the 4.5 kg design mass |
+
+Per leg: roll servo assembly 97.92 g; motor assembly 168.19 g; leg linkage 200.05 g; SolidWorks limb total 468.29 g. These include 60 g per servo.
+
+#### 5.7 Power, control and sensing (not designed)
+
+- **Battery:** 3S LiPo (D-19), replacing the 2S 5200 mAh first planned. A 3S pack of the same capacity is about half as heavy again; it must stay inside the 1.0 kg electronics allowance. Capacity to be sized in P6.
+- **Current estimate, ST3215** `[model]`: about 10 A average at 12 V for 12 servos at the old stance with 1.5 kgf per foot, about 13.5 A at 2.25 kgf. Redo after the stance changes. All 12 stalled is 32 A.
+- **Foot contact:** infer from servo load and current. Keep a pocket in the foot and a wire channel in the tibia so a switch or force sensor can be added (D-08).
+- **Controller, IMU, camera or thermal sensing, operator link:** not chosen (O10).
+
+#### 5.8 Safety and failsafe
+
+**BLOCKER for P8 and P10 (O13).** None of these has been designed yet:
+- emergency stop that does not depend on the main software;
+- battery fuse, over-discharge cut-off, charging arrangement;
+- behaviour on lost operator link, controller reset or servo fault;
+- servos inactive at power-up until commanded, then a slow move to the start pose;
+- a stand or tether for first tests.
+
+**BLOCKER for P9 (O14).** CO2 discharge is very cold, displaces breathable air in enclosed spaces and can build up static. Cylinder, valve rating, discharge rate and who operates it are unspecified. A purpose-made extinguisher and rated fittings should be used, not printed pressure parts.
+
+**Heat:** the CAD material is PLA, which softens at roughly 60 °C `[assumed]`. That conflicts with working near a fire (O12).
+
+### 6. Platform and environment
+
+- **CAD and motion:** SOLIDWORKS Premium 2022 SP1.0 on Windows, with Motion Analysis. Eric is CSWA certified and comfortable with it; motion studies were new to him in this project.
+- **Scripts:** Python 3 with NumPy; `crawl_stability.py` also needs SciPy.
+- **Physical parts and test equipment:** none available for this project. Do not propose bench tests as the next step before P10.
+
+### 7. Interfaces
+
+| ID | Between | What crosses | State |
+|---|---|---|---|
+| I-01 | SolidWorks CAD and `leg_model.py` | Eight pin centres (X, Y), foot Z, roll axis (Y, Z), leg frame, mm | Defined; repeat after rework |
+| I-02 | `leg_model.py` and Motion Analysis | Data Points CSVs: time s, displacement degrees, no header | Defined, validated |
+| I-03 | Motion Analysis and `leg_model.py` | Trace Path and torque CSV exports | Defined, validated |
+| I-04 | Hub and roll servo disc | Roll axis, screws, second bearing in the shoulder plate | Drawn; repeat for the ST3215 |
+| I-05 | Roll servo assemblies and chassis | Screw positions, load path | Drawn; positions needed for FEA |
+| I-06 | Controller and servos | Serial bus, 12 IDs, position command, load feedback | Servo side known; controller open, O10 |
+| I-07 | Battery and servos | 3S direct with fuse | Voltage decided; fuse and cut-off open, O13 |
+| I-08 | Hose, valve and nozzle with chassis | Mount, thrust, drag, relay signal | Undefined, O14 |
+
+### 8. Inventory
+
+Nothing purchased. CAD assemblies on Eric's computer: `rev1.5 leg assembly`, `motor assembly`, `roll servo assembly`, `rev4 limb assembly`, `chassisv2`. Servo CAD is a CLS6336HV stand-in.
+
+| Item | Decision | Reason |
+|---|---|---|
+| Leg linkage, rocker, tibia, femur | Keep, adjust to new shaft positions | Validated mechanism |
+| Motor hub, roll servo mount, servo pockets | Redesign for the ST3215 | New housing |
+| Chassis plates and covers | Keep, refit | Mount spacing may shift |
+| All existing CSV tables | Retire after rework | Old geometry and stance |
+| Earlier five-bar `leg_model.py` | Retire | Wrong mechanism; same file name as the current one |
+
+### 9. Phased plan
+
+#### 9.1 Overview
+
+| Phase | Goal | Gate | State |
+|---|---|---|---|
+| P0 | Requirements and actuator sizing | A mass, stance and servo that meet §5.3 | Passed for the STS3215 at 4.5 kg on `[model]` figures with sway, about 5% continuous margin; confirm in P3-3 |
+| P1 | Roll servo and three-axis leg | No interference over the roll range, model matches CAD | Passed 6 December 2026 |
+| P2 | Single leg, virtual | Torque inside limits with real masses | Passed for the DS3230, 7 December 2026; **repeat** after rework |
+| **P3** | **Chassis and ST3215 rework** | New geometry validated, mass and centre of mass known | **In progress** |
+| P4 | Four-leg assembly and phasing | Walks in simulation with ground contact, margin met | Not started |
+| P5 | Turning and side-stepping | Each manoeuvre clean | Not started |
+| P6 | Full motion analysis | All load cases inside limits | Not started |
+| P7 | FEA | Safety factors met | Not started |
+| P8 | Electronics, power, control | Design reviewed, O13 closed | Not started |
+| P9 | Spray system | O14 closed, thrust load case passed | Not started |
+| P10 | Order, build, staged bring-up | Walks, turns, sprays within limits | Not started |
+| P11 | Documentation upkeep | Files match the design | Continuous |
+
+#### 9.2 Current position (start here)
+
+Servo, battery voltage, stance and hub orientation are settled. **Next is stage P3-1:** get the STS3215 CAD and rebuild the servo pockets, hub and roll mount around it. The four-leg tables wait for P3-3, because the pin positions will change.
+
+#### Phase P3: chassis and ST3215 rework
+
+**Entry:** D-05 and D-06 closed (met 24 December 2026). **Exit:** all stages passed.
+
+| Stage | Work | Acceptance |
+|---|---|---|
+| P3-1 | Get the ST3215 CAD and drawing (Waveshare resources). Rebuild servo pockets, hub, roll mount, horns, chassis fit. Keep the link pin geometry where possible | Fits with no interference; adjustable or slotted servo mounting where practical |
+| P3-2 | Set the new start pose. Read all eight pins, foot X, Y, Z and the roll axis in one sitting. Update `leg_model.py` | `--check` within about 0.4 mm; `--selftest` errors about 1e-13 |
+| P3-3 | Regression on one limb: staged sign test, 12-pose interference at +/-20 degrees, 10 N foot-load test, soft-start torque runs with real masses | Trace within 0.5 mm; no interference, **minimum clearance recorded**; torques inside §5.3 at the per-foot loads from §5.5 |
+| P3-4 | Chassis frame, hip positions, masses and positions of battery, electronics, covers, hose. Total centre of mass | O5 to O7 closed; centre of mass within 10 mm of the chassis centre, or the foot placement adjusted to suit |
+
+**Script work needed in P3-2:** `leg_model.py --poses`, `--p2force` and `--softstart` have the old gait built in (115 mm, duty 0.75, 1.5 and 2.25 kgf defaults). They need duty, start foot and load exposed as arguments before they are reused.
+
+#### Phase P4: four-leg assembly and phasing
+
+**Entry:** P3 passed. **Exit:** forward crawl with ground contact, no tip or slip, margin at least 15 mm `[assumed]`, no leg-to-leg or leg-to-chassis contact.
+
+| Stage | Work | Acceptance |
+|---|---|---|
+| P4-1 | Design a smooth sway pattern (the §5.5 sway is ideal and unlimited in speed) | Margin met through the whole cycle; roll speed achievable |
+| P4-2 | Generate 12 motor tables with phase offsets and a soft start. The robot must begin from a pose with all feet down, so each leg's first sample differs | Self-check of foot positions in the body frame |
+| P4-3 | Sign test on all four legs in the full assembly | Every foot moves as predicted |
+| P4-4 | Walk with the body fixed, then with ground contact, gravity and friction | Traces match; exit criteria met |
+
+**Note:** with the body fixed, tables can be checked by foot traces. With contact on, bushed joints and contact stiffness affect forces, so check that vertical foot forces add up to the robot's weight.
+
+#### Later phases
+
+- **P5:** rotate foot targets about the body centre for turning; use roll for the sideways part. More loaded roll is needed than in walking, so check roll torque.
+- **P6:** stand, crawl, turn, side-step, slope, step, nozzle thrust, hose drag, each at the design mass and a 6 kg stress case. Record peak and rms torque, speed and power per servo. Size the battery from this.
+- **P7:** femur, tibia, rocker, lever, both links (buckling of the long link), horns, hub, roll mount and bearings, chassis mounts, foot. Dynamic factor 2, safety factor 2 for metal and 3 for prints `[assumed]`. Include the whole weight on one foot as a stumble case. Bushed joints give stiffness-dependent reactions, so do not take FEA loads from them unchecked.
+- **P8:** controller, bus driver, 3S battery, fuse, emergency stop, torque limiting from servo feedback, firmware (table playback first, live inverse kinematics later). Convert displacements to bus counts: 4096 per 360 degrees `[datasheet]`.
+- **P9:** nozzle position and aiming, valve and relay, hose routing, thrust calculation.
+- **P10:** order one servo, horn and bearing set first and test-fit the prints before ordering the rest. Then bench power, legs suspended, standing, crawl on a tether, turning, spray outdoors.
+
+#### Documentation to collect
+
+| Document | Why | Needed by |
+|---|---|---|
+| ST3215 dimension drawing and CAD | Pockets and shaft position | P3-1 |
+| ST3215 memory table and protocol (Waveshare) | Control and load feedback | P8 |
+| Waveshare open-source 12-servo robot dog files | Mounting reference only | P3-1 |
+| Bearing data for 61705 and 623 | Fits | P3-1, P7 |
+| CO2 extinguisher and valve data | Thrust, safety | P9 |
+| Filament data sheet | FEA strength, heat limit | P7 |
+
+### 10. Forward dependencies
+
+| ID | Input | Needed in | How to get it cheaply | State |
+|---|---|---|---|---|
+| F-01 | ST3215 drawing | P3-1 | Download from Waveshare | Open |
+| F-02 | Chassis origin and hub plane positions in the chassis frame | P3-4 | Two Measure readings | Open |
+| F-03 | Battery and electronics positions | P3-4 | Place dummy blocks with mass in CAD | Open |
+| F-04 | Extinguisher size and discharge rate | P6, P9 | Read from the label | Open |
+| F-05 | Minimum link-to-mount clearance | P3-3 | Measure, end of stance, roll +20 | Open |
+
+### 11. Assumptions register
+
+| ID | Assumption | If wrong | Verified in |
+|---|---|---|---|
+| A-01 | Closed: servo confirmed as the 12 V STS3215 | | Confirmed 24 Dec 2026 |
+| A-02 | Closed: hubs on one side face the same way, the left side mirrors the right | | Confirmed 24 Dec 2026 |
+| A-03 | Centre of mass is at the chassis centre | Margin drops by roughly 0.7 mm per mm of offset | P3-4 |
+| A-04 | Ground friction is enough to stop slipping | Feet scuff | P4-4 |
+| A-05 | Solid PLA masses are conservative | Real parts are lighter | P10 |
+| A-06 | Rated load is the right continuous limit for the ST3215 | Servos overheat or the design is over-cautious | P10 |
+
+### 12. Glossary
+
+- **Duty:** share of the step cycle a foot is on the ground.
+- **Stability margin:** distance from the centre of mass, seen from above, to the nearest edge of the shape formed by the feet on the ground. Negative means tipping.
+- **Sway:** sideways body shift made by the roll servos.
+- **Transmission (joint) angle:** angle between two links at a pin. Near 0 or 180 degrees the linkage locks.
+- **rms torque:** the steady torque that would heat a motor as much as the varying one.
+- **Data Points:** the SolidWorks motor option that follows a table.
+
+---
+
+## PART II: LIVING STATE
+
+### L1. Revision log
+
+| Rev | Date | Summary | Diffs applied | Gates rerun |
+|---|---|---|---|---|
+| 1.2 | 24 December 2026 | STS3215 mass, case size, temperature limit and order code added; validated limb assembly named as rev4 | B-P3-05, B-P3-06 | None |
+| 1.1 | 24 December 2026 | Servo, battery voltage, stance and hub orientation confirmed by Eric; P3 entry met | B-P3-01 to B-P3-04 | None |
+| 1.0 | 24 December 2026 | First blueprint, consolidated from the project chat and phase plan. Adds the unequal foot-load analysis, the 10 mm hip offset the corrected left-leg motor directions and the corrected body speed (stride / (duty x cycle), not stride / cycle) | None | None |
+
+### L2. Blueprint diff register
+
+| ID | Section | Old | New | Reason | Affects custom instructions? | State |
+|---|---|---|---|---|---|---|
+| B-P3-01 | §5.3, D-05 | ST3215 proposed | STS3215 12 V decided for all 12 | Eric confirmed | No | Applied |
+| B-P3-02 | §5.7, D-19 | 2S battery planned | 3S battery | 12 V servo; Eric agreed | No | Applied |
+| B-P3-03 | §5.4, D-06, D-07 | Stance proposed | 240 mm, centred, duty 0.8, sway decided | Eric agreed | No | Applied |
+| B-P3-04 | §5.2, A-02 | Hub orientation assumed | Same way on each side, left mirrors right | Eric confirmed | No | Applied |
+| B-P3-05 | §5.3 | Mass about 55 g `[assumed]`; no size, temperature or order code | 55 ± 1 g, 45.2 x 24.7 x 35 mm, -20 to 60 °C, order code STS3215-C018 `[datasheet]` | Supplier listing found; Eric approved | No | Applied |
+| B-P3-06 | §8 | `rev3 limb assembly` | `rev4 limb assembly` | Simulations were run on rev4, and its pins match the model within 0.04 mm; Eric approved | No | Applied |
+
+### L3. Decision register
+
+| ID | Decision | Reason | State |
+|---|---|---|---|
+| D-01 | Planar six-bar leg, two servos | Validated in motion study | Decided |
+| D-02 | Third servo is a roll axis along the body | Sideways foot placement, needed for the crawl | Decided |
+| D-03 | Keep the 43.77 mm roll offset | Works; the 12.5 degree tilt that would remove it is not needed for walking. Revisit if loaded outward roll in P5 or P6 nears the limits | Decided |
+| D-04 | Design mass 4.5 kg including hose and nozzle | 23 kg then 15 kg were far beyond the servos | Decided |
+| D-05 | Servo: STS3215 (ST3215) 12 V for all 12, replacing the DS3230 | Load and temperature feedback, simple wiring; Eric accepts the CAD rework and loss of IP rating | Decided, 24 Dec 2026 |
+| D-06 | Hip height 240 mm | Lowest that carries 4.5 kg with the ST3215 with a little spare, given good sway | Decided, 24 Dec 2026 |
+| D-07 | Centred stance, duty 0.8, with sway | The existing stance tips | Decided, 24 Dec 2026 |
+| D-08 | Foot contact from servo load, with provision for a sensor | Avoids foot wiring at first | Proposed |
+| D-09 | Baseline step: 115 mm stride, 25 mm lift, 4 s cycle | Eric's choice | Decided |
+| D-10 | CO2, supplied by hose from off board | Eric's choice | Decided |
+| D-11 | Stand-in CAD now, refine to real parts before printing | Parts not available | Decided |
+| D-12 | All verification virtual until the design is finished; one physical build | Budget | Decided |
+| D-13 | Case deferred, mass only | Not structural | Decided |
+| D-14 | Correct motor direction in the tables, not by flipping CAD arrows, on the validated leg | Keeps the CAD untouched | Decided |
+| D-15 | Motor direction convention for four legs, §3 | One table set for all legs | Proposed |
+| D-16 | Electronics allowance 1.0 kg including battery | Eric's figure | Decided |
+| D-17 | Safe state and emergency stop | Not discussed yet | Open, closes in P8 |
+| D-18 | Strictness: Strict | One-shot build, battery, moving machine | Default, applies unless Eric changes it |
+| D-19 | Battery: 3S LiPo | Direct supply to the 12 V servos | Decided, 24 Dec 2026 |
+
+### L4. Open items
+
+| ID | Item | Default | Owner phase | State |
+|---|---|---|---|---|
+| O1 | Confirm servo model | STS3215 12 V | P3 | Closed, B-P3-01 |
+| O2 | Confirm hip height, stance, duty, sway | 240 mm, centred, 0.8, yes | P3 | Closed, B-P3-03 |
+| O3 | Battery: 2S planned, 3S needed | 3S | P8 | Closed, B-P3-02 |
+| O4 | Confirm hub orientation and hip positions on all four legs | A-02 | P3-4 | Closed, B-P3-04; re-measure after rework |
+| O5 | Where is the chassis origin? Restate the centre of mass from the underside and the chassis centre | Centre of mass at the chassis centre | P3-4 | Open |
+| O6 | Battery and electronics positions | Chassis centre | P3-4 | Open |
+| O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
+| O8 | Roll mount screw positions | None | P7 | Open |
+| O9 | Minimum clearance, long link to roll mount | None | P3-3 | Open |
+| O10 | Controller, sensors, operator link | None | P8 | Open |
+| O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
+| O12 | How close to a fire, and which material | Not PLA near heat | P7, P9 | Open |
+| O13 | **BLOCKER:** emergency stop, fuse, failsafe, safe state | None | P8 | Open |
+| O14 | **BLOCKER:** CO2 source, valve, discharge rate, operating rules, thrust | None | P9 | Open |
+| O15 | Nozzle fixed or aimed | Fixed, aimed by the body | P9 | Open |
+
+### L5. Risk register
+
+| ID | Risk | First check | Mitigation | State |
+|---|---|---|---|---|
+| R1 | One build, no test fit | Real part dimensions | Slotted mounts, one-servo test fit first, spares | Open |
+| R2 | ST3215 continuous torque margin is about 5% at 4.5 kg | P3-3 torque runs | Keep mass down, 240 mm stance, good sway | Open |
+| R3 | Crawl tips because the sway or centre of mass is off | `crawl_stability.py` with the real centre of mass | Move the battery, adjust foot placement, raise duty | Open |
+| R4 | Printed parts soften or crack near fire or CO2 | O12 | Shielding, tougher material, distance | Open |
+| R5 | Hose drag and thrust push sideways on the roll servos | P6 load cases | Low, central nozzle mount; strain relief | Open |
+| R6 | Backlash in 12 servos and 623 bearings adds foot wobble | P7, P10 | Preload, tight pins | Open |
+| R7 | Wrong motor direction on a mirrored leg | Sign test per leg | D-15 | Open |
+| R8 | Old tables or the old five-bar script used by mistake | File header | Keep only current files in the project | Open |
+
+### L6. Gate and results log
+
+| Stage | Date | Result | Evidence |
+|---|---|---|---|
+| P1 planar model | 30 Nov 2026 | Trace within 0.08 mm of the planned path (140 mm stride), 0.06 mm (duty 0.75) | Trace exports |
+| P1 frame check | 4 Dec 2026 | All pins, axes and foot within 0.01 to 0.1 mm | Eric's readings |
+| P1 sign test | 4 Dec 2026 | Servos 1 and 2 within 0.01 mm; roll reversed, corrected; whole trace 0.27 mm rms | Trace export |
+| P1 foot load, 10 N at the start pose | 5 Dec 2026 | Servo 1 0.822, servo 2 0.916, roll 0.418 N·m, against 0.822, 0.915, 0.438 predicted | Eric's readings |
+| P1 interference, 12 poses | 6 Dec 2026 | None at +/-20 degrees roll. A first inspection had reported contact; Eric found that set-up was flawed | Eric's inspection |
+| P2 torque runs, gravity on | 7 Dec 2026 | Table below | Torque exports |
+| P3 chassis readings | 13 Dec 2026 | §5.2 | Screenshots |
+
+P2 torque, old stance, peak / rms in kgf·cm `[simulated]`:
+
+| Foot load | Servo 1 | Servo 2 | Roll |
+|---|---|---|---|
+| None | 1.3 / 1.0 | 0.2 / 0.2 | 0.3 / 0.3 |
+| 1.5 kgf, no roll | 15.3 / 11.9 | 13.0 / 7.4 | 5.6 / 4.7 |
+| 1.5 kgf, 30 mm sway | 15.5 / 11.6 | 12.8 / 7.0 | 10.1 / 6.2 |
+| 2.25 kgf, no roll | 23.5 / 18.2 | 19.6 / 11.1 | 8.6 / 7.1 |
+| 2.25 kgf, 30 mm sway | 23.9 / 17.7 | 19.3 / 10.6 | 15.4 / 9.4 |
+
+The simulation read 1 to 7% below the model on servos 1 and 2 and 7 to 14% below on the roll, so the model is slightly cautious.
+
+### L7. Change-impact matrix
+
+| If you change | Rerun |
+|---|---|
+| Servo body, hub, any pin or link | P3-2 measurement, model checks, P3-3, then every table |
+| Hip height, foot placement, duty, stride | `crawl_stability.py`, tables, torque runs. No new pin readings |
+| Robot mass or centre of mass | `crawl_stability.py`, foot-load values, torque runs |
+| Assembly origin | Shift `PINS`, `FOOT_Z`, `START_FOOT`, roll axis. Joint tables do not change |
+| Motor or hinge mate | Sign test for that motor |
+| Roll axis or mount | Roll constants, clearance check, sign test |
