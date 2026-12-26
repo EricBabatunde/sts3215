@@ -131,7 +131,7 @@ Pin centres at the model reference pose, leg frame `[measured]`, agreed with the
 
 These values belong to the CLS6336HV stand-in CAD and **will change** with the ST3215 rework.
 
-**STS3215 hub (B-P3-09, 26 December 2026):** the rebuilt motor hub (CadQuery, `cad/hub/`) places servo 2 (C) at H + (27.5, -36.0), so H to C is 45.30 instead of 35.23 `[model]`. The crank, short link and rocker Q arm (`Servo CAM offset mod`) are re-optimised for servo torque. Femur, tibia, lever, long link and the rocker P arm are held relative to H. New pins are read in P3-2.
+**STS3215 hub (B-P3-09, 26 December 2026):** the rebuilt motor hub (CadQuery, `cad/hub/`) places servo 2 (C) at H + (27.5, -36.0), so H to C is 45.30 instead of 35.23 `[model]`. The crank, short link and rocker Q arm (`Servo CAM offset mod`) are re-optimised for servo torque. Femur, tibia, lever, long link and the rocker P arm are held relative to H. New pins are read in P3-2. **B-P3-11:** the rocker P arm, long link and lever are freed as well, optimised jointly with the knee drive (servo 2 travel capped at 45 deg per gait cycle); H, K, femur and tibia length held.
 
 #### 5.2 Chassis
 
@@ -382,7 +382,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
-| 1.3 | 26 December 2026 | STS3215 hub moves C (H to C 45.30); linkage to be re-optimised for torque; mount masses remeasured | B-P3-09, B-P3-10 | P3-2, P3-3 and every table will be rerun (L7) |
+| 1.3 | 26 December 2026 | STS3215 hub moves C (H to C 45.30); linkage (knee drive, rocker P arm, long link, lever) to be re-optimised for torque; mount masses remeasured | B-P3-09, B-P3-10, B-P3-11 | P3-2, P3-3 and every table will be rerun (L7) |
 | 1.2 | 24 December 2026 | STS3215 mass, case size, temperature limit and order code added; validated limb assembly named as rev4 | B-P3-05, B-P3-06 | None |
 | 1.1 | 24 December 2026 | Servo, battery voltage, stance and hub orientation confirmed by Eric; P3 entry met | B-P3-01 to B-P3-04 | None |
 | 1.0 | 24 December 2026 | First blueprint, consolidated from the project chat and phase plan. Adds the unequal foot-load analysis, the 10 mm hip offset the corrected left-leg motor directions and the corrected body speed (stride / (duty x cycle), not stride / cycle) | None | None |
@@ -397,6 +397,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | B-P3-04 | §5.2, A-02 | Hub orientation assumed | Same way on each side, left mirrors right | Eric confirmed | No | Applied |
 | B-P3-05 | §5.3 | Mass about 55 g `[assumed]`; no size, temperature or order code | 55 ± 1 g, 45.2 x 24.7 x 35 mm, -20 to 60 °C, order code STS3215-C018 `[datasheet]` | Supplier listing found; Eric approved | No | Applied |
 | B-P3-09 | §5.1, handover §5.2 | Hold all pin positions; H to C 35.23 | C moves with the new hub (H to C 45.30). Crank, short link and rocker Q arm (`Servo CAM offset mod`) re-optimised for servo torque; femur, tibia, lever, long link and rocker P arm held relative to H | STS3215 hub layout; Eric asked for a torque-optimised linkage | No | Applied |
+| B-P3-11 | §5.1 | Rocker P arm, long link and lever held relative to H (B-P3-09) | Also free, optimised jointly with the knee drive for servo 1 and servo 2 rms (servo 2 travel capped at 45 deg per gait cycle); H, K, femur and tibia length held | Servo 1 limits the robot mass; first run -11% servo 1 rms [model] | No | Applied |
 | B-P3-10 | §5.6 | Hub 45.1 g; roll servo mount 36.6 g | Remeasured: +285 g per robot for the new mounts and kits `[model]` | New STS3215 mounts | No | Applied |
 | B-P3-06 | §8 | `rev3 limb assembly` | `rev4 limb assembly` | Simulations were run on rev4, and its pins match the model within 0.04 mm; Eric approved | No | Applied |
 

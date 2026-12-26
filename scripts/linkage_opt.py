@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Knee-drive linkage optimisation for the STS3215 hub (blueprint B-P3-09).
+Knee-drive linkage optimisation for the STS3215 hub (blueprint B-P3-09, B-P3-11).
 
-Held (relative to H): femur H->K, tibia + foot, lever K->B, long link P->B, rocker P arm (H->P).
+Held (relative to H): femur H->K, tibia + foot. With --free-p (B-P3-11) the rocker P arm (length, angle) and the
+lever K->B (length, angle on the tibia) are free as well and the long link P->B follows; otherwise they are held.
 Fixed by the new motor hub: C = H + (27.5, -36.0)  (servo 2 axis, from cad/hub/mh01_motor_hub.py).
 Free: crank length CR and its angle at the reference pose, rocker Q arm length rq and its angle to the P arm.
 The short link length A->Q follows from those at the reference pose (geometry stays pin-derived).
@@ -28,6 +29,8 @@ HIP_CLR = 24.0     # short-link centreline to H: 61705 bearing r 16 + 623 link e
 MAX_TRAVEL = 1e9   # servo 2 travel cap over one gait cycle (deg), --max-travel
 ROCK_CLR = 15.0    # crank-arm centreline to the rocker plate (triangle H, Q, P): half widths + margin
 N = 160
+FEM_CLR = 14.0     # long-link centreline to the femur centreline: femur half width ~9 + link half width ~5
+LP_MAX = 180.0     # long link soft cap (buckling, mass); P7 checks buckling
 
 
 def seg_dist(P, A, B):
@@ -58,9 +61,15 @@ def seg_tri(A, B, T):
     return d if d > 1e-9 else 0.0
 
 
-def pins_for(CR, thA, rq, dqp, base=L.PINS, c_rel=C_REL):
+def pins_for(CR, thA, rq, dqp, rp=None, pa=None, lv=None, ba=None, base=L.PINS, c_rel=C_REL):
+    """pins from the design variables; rp/pa = rocker P arm length / world angle (deg), lv/ba = lever K->B length /
+    world angle (deg), all at the reference pose. Q is placed relative to the P arm (angle dqp)."""
     p = {k: np.array(v, float) for k, v in base.items()}
     H = p["H"]
+    base = dict(base)
+    if rp is not None:
+        p["P"] = H + rp * L.u(np.radians(pa)); base["P"] = tuple(p["P"])
+        p["B"] = p["K"] + lv * L.u(np.radians(ba)); base["B"] = tuple(p["B"])
     C = H + c_rel
     A = C + CR * L.u(np.radians(thA))
     Q = H + rq * L.u(L.ang(p["P"] - H) + np.radians(dqp))
@@ -108,16 +117,17 @@ def assess(pins):
     tq = {k: LOADS[k][:, None] * unit for k in LOADS}
     rms = np.max([np.sqrt((t**2).mean(0)) for t in tq.values()], axis=0)
     peak = np.max([np.abs(t).max(0) for t in tq.values()], axis=0)
-    mu, knee, c_hip, c_rock = [], [], [], []
+    mu, knee, c_hip, c_rock, c_fem = [], [], [], [], []
     for p in ps + pss:
         m, k = leg.metrics(p)
         mu.append(min(m)); knee.append(k)
         c_hip.append(seg_dist(p["H"], p["A"], p["Q"]))                         # short link to the hip bearing
+        c_fem.append(seg_seg(p["P"], p["B"], p["H"], p["K"]))                    # long link to the femur
         c_rock.append(seg_tri(p["C"], p["A"], (p["H"], p["Q"], p["P"])))         # crank arm to the rocker plate
     d2 = np.degrees(th[:, 1] - th[0, 1])
     d2s = np.degrees(ths[:, 1] - th[0, 1])
     return dict(leg=leg, rms=rms, peak=peak, mu=min(mu), mu_gait=min(mu[:len(ps)]), knee=(min(knee), max(knee)),
-                c_hip=min(c_hip), c_rock=min(c_rock), d2=(d2.min(), d2.max()), travel=np.ptp(d2),
+                c_hip=min(c_hip), c_rock=min(c_rock), c_fem=min(c_fem), d2=(d2.min(), d2.max()), travel=np.ptp(d2),
                 travel_all=np.ptp(np.r_[d2, d2s]), LQ=leg.LQ, CR=leg.CR, rq=leg.rq)
 
 
@@ -126,15 +136,17 @@ def report(tag, r):
     print(f"   servo 1 peak {r['peak'][0]:.1f} / rms {r['rms'][0]:.2f}   servo 2 peak {r['peak'][1]:.1f} / rms {r['rms'][1]:.2f} kgf*cm")
     print(f"   min transmission angle {r['mu']:.1f} (gait {r['mu_gait']:.1f}); knee {r['knee'][0]:.0f}..{r['knee'][1]:.0f}; "
           f"servo 2 travel gait {r['travel']:.1f} deg, with stand-up {r['travel_all']:.1f} deg")
-    print(f"   clearance short link to H {r['c_hip']:.1f}; crank arm to rocker plate {r['c_rock']:.1f} (planar, centrelines)")
+    print(f"   long link {r['leg'].LP:.2f}, lever {r['leg'].LV:.2f}, rocker P arm {r['leg'].rp:.2f}; robot mass at 10 kgf*cm rms: "
+          f"servo 1 {MASS * 10 / r['rms'][0]:.2f} kg, servo 2 {MASS * 10 / r['rms'][1]:.2f} kg")
+    print(f"   clearance short link to H {r['c_hip']:.1f}; crank arm to rocker plate {r['c_rock']:.1f}; long link to femur {r['c_fem']:.1f} (planar, centrelines)")
 
 
-def cost(x):
+def cost(x, max_travel=1e9, mu_min=30.0):
     with np.errstate(all="ignore"):
-        return float(_cost(x))
+        return float(_cost(x, max_travel, mu_min))
 
 
-def _cost(x):
+def _cost(x, max_travel, mu_min):
     """mean and max of the two rms torques, a little peak, plus constraint penalties (module level for multiprocessing)."""
     try:
         r = assess(pins_for(*x))
@@ -142,10 +154,12 @@ def _cost(x):
         return 1e3
     if r is None or not np.all(np.isfinite(r["rms"])):
         return 1e3
-    pen = max(0, MU_MIN - r["mu"]) * 2
+    pen = max(0, mu_min - r["mu"]) * 2
     pen += max(0, 30 - r["knee"][0]) + max(0, r["knee"][1] - 150)
     pen += max(0, HIP_CLR - r["c_hip"]) * 2 + max(0, ROCK_CLR - r["c_rock"]) * 2
-    pen += max(0, r["travel"] - MAX_TRAVEL) * 0.5
+    pen += max(0, r["travel"] - max_travel) * 0.5
+    pen += max(0, r["leg"].LP - LP_MAX) * 0.5
+    pen += max(0, FEM_CLR - r["c_fem"]) * 2
     return 0.5 * r["rms"].mean() + 0.5 * r["rms"].max() + 0.02 * r["peak"].max() + pen
 
 
@@ -156,6 +170,7 @@ def main():
     ap.add_argument("--max-travel", type=float, default=None, help="cap on servo 2 travel over the gait (deg)")
     ap.add_argument("--mu-min", type=float, default=None, help="minimum transmission angle (deg), default 30")
     ap.add_argument("--tag", default="best")
+    ap.add_argument("--free-p", action="store_true", help="B-P3-11: also free the rocker P arm and the lever")
     a = ap.parse_args()
     global MAX_TRAVEL, MU_MIN
     if a.max_travel:
@@ -170,10 +185,14 @@ def main():
     print(f"constraints: transmission >= {MU_MIN}, short link to H >= {lim_hip:.1f}, crank to rocker >= {lim_rock:.1f}")
 
     bounds = [(15, 50), (-180, 180), (25, 60), (-175, -30)]
-    res = differential_evolution(cost, bounds, seed=a.seed, popsize=25, maxiter=150, tol=1e-7, polish=True, workers=-1, updating="deferred")
+    if a.free_p:
+        H, K = np.array(L.PINS["H"]), np.array(L.PINS["K"])
+        pa0 = np.degrees(L.ang(np.array(L.PINS["P"]) - H)); ba0 = np.degrees(L.ang(np.array(L.PINS["B"]) - K))
+        bounds += [(30, 60), (pa0 - 60, pa0 + 60), (25, 50), (ba0 - 60, ba0 + 60)]
+    res = differential_evolution(cost, bounds, args=(MAX_TRAVEL, MU_MIN), seed=a.seed, popsize=25, maxiter=150, tol=1e-7, polish=True, workers=-1, updating="deferred")
     x = res.x
     r = assess(pins_for(*x))
-    print(f"\nbest x = CR {x[0]:.3f}, crank angle {x[1]:.2f} deg, rq {x[2]:.3f}, Q arm angle to P arm {x[3]:.2f} deg; cost {res.fun:.3f}")
+    print(f"\nbest x = {np.round(x, 3).tolist()}; cost {res.fun:.3f}")
     report("NEW", r)
     p = pins_for(*x)
     print("new pins (old leg frame, H held):", {k: tuple(round(float(c), 2) for c in v) for k, v in p.items()})
