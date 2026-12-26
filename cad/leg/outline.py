@@ -16,6 +16,15 @@ def frame(a, b):
     return (lambda s, t=0.0: (a[0] + s * ux - t * uy, a[1] + s * uy + t * ux)), L
 
 
+def touching(c0, d0, c1, d1, left=True):
+    """centre at distance d0 from c0 and d1 from c1, on the left (or right) of c0 -> c1: the centre of an arc
+    that touches two others directly (d = R + r for a concave arc between two eyes, R - r for a crown)."""
+    at, D = frame(c0, c1)
+    s = (d0 ** 2 - d1 ** 2 + D ** 2) / (2 * D)
+    h = math.sqrt(d0 ** 2 - s ** 2)
+    return at(s, h if left else -h)
+
+
 def belt_segments(circles):
     """-> [("L", p0, p1) | ("A", p0, pmid, p1)] in order, zero-length lines dropped."""
     n, lines = len(circles), []
@@ -28,7 +37,10 @@ def belt_segments(circles):
         phi = math.asin(max(-1.0, min(1.0, k / d)))
         a = math.atan2(dy, dx) - phi
         nx, ny = -math.sin(a), math.cos(a)                       # left normal of the tangent line
-        lines.append(((x0 - r0 * s0 * nx, y0 - r0 * s0 * ny), (x1 - r1 * s1 * nx, y1 - r1 * s1 * ny)))
+        p, q = (x0 - r0 * s0 * nx, y0 - r0 * s0 * ny), (x1 - r1 * s1 * nx, y1 - r1 * s1 * ny)
+        if math.dist(p, q) < 1e-3:                               # arcs that touch directly: one shared point
+            p = q = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        lines.append((p, q))
     segs = []
     for i in range(n):
         x, y, r, s = circles[i]

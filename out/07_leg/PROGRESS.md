@@ -15,3 +15,5 @@ Recorded here as the brief asks. Each one has a working choice so the job can go
 ## Log
 
 - **2026-12-26, LG-01 KNEE_CRANK**: built. One valid solid, AP214, plane / cylinder / cone faces only, pin holes on C and A, Z 33.10 to 41.40, 6.6 g solid PLA. Four M3x8 into the disc, 2.40 engagement, tip at 30.70. No open issue.
+- **2026-12-26, LG-02 SHORT_LINK**: built, all part checks pass, 8.1 g. One 623ZZ per eye from the underside, dia 6.0 bore above. Hardware (screws, washer, nut, sleeve, insert, bushing, bearings) built in `hardware/`. No open issue.
+- **2026-12-26, LG-03 ROCKER v1**: built, all part checks pass, 19.6 g. This is the rev4 shape re-laid on the new arms. It will change after the sweep. Open issue: the 61705 is trapped between seat and lip, as in rev4, so it must go in during the print (pause at Z 42.00).
