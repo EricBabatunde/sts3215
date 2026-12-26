@@ -27,7 +27,10 @@ SolidWorks FeatureWorks can recognise features instead of leaving a dead "Import
 | Mount kit (MK-xx) | Done. Sleeve + ears, supplied M2x6 self-tappers, M3 bolts into captive nuts |
 | Motor hub (MH-xx) | First draft, waiting for review |
 | Roll servo mount (RM-xx) | First draft, waiting for review |
-| Leg / disc couplers, new linkage, cable paths | Not started |
+| Knee linkage re-optimisation | Done (blueprint rev 1.3, B-P3-09/11): joint45 pins, servo 2 travel 45° per step |
+| Leg layer heights (Z stack) | Done: `cad/leg/leg_interface.py` (rev4 stack + 0.65, new hip spacer and knee crank) |
+| Leg parts (crank, links, rocker, femur, tibia) | Briefed for a cloud session: `docs/tasks/leg_rebuild_brief.md`, branch `leg-rebuild` |
+| Cable paths | Not started |
 | Stress analysis (all parts and assemblies) | Planned, run by you in SolidWorks |
 
 All parts are designed for **FDM printing in PLA**. The approach is to build everything now and
@@ -246,6 +249,6 @@ No ribs or reinforcement have been added yet; results from this pass decide wher
 
 1. Review the hub and roll mount.
 2. Stress analysis of all parts and assemblies (you, SolidWorks).
-3. Leg / disc couplers and the new knee linkage.
+3. Leg parts on branch `leg-rebuild` (brief: `docs/tasks/leg_rebuild_brief.md`), then review and merge.
 4. Cable paths into the body.
 5. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.
