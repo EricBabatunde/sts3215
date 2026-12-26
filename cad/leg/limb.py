@@ -43,6 +43,11 @@ class Body:
         m.beginModel(len(v), len(f)); m.addSubModel(np.array([p.toTuple() for p in v]), np.array(f)); m.endModel()
         return m
 
+    @functools.cached_property
+    def corners(self):
+        """mesh points, for quick boxes in any orientation."""
+        return np.array([p.toTuple() for p in self.shape.tessellate(0.02, 0.2)[0]])
+
     @functools.lru_cache(None)
     def round_about(self, pin):
         """is the body a solid of revolution about this pin's axis? (every edge a circle on the axis or a seam)"""
@@ -199,6 +204,8 @@ def is_joint(a, b):
             return "H bearing seat"
         if x.startswith("LB-01") and y.startswith("LG-04"):
             return f"{tx} bushing"
+        if x.startswith("LG-04_") and y[:5] in ("LG-03", "LG-06"):
+            return "bushed link on the pin boss edge"
         if x.startswith("BR-02") and tx in ("A", "Q", "P", "B") and y[:5] in ("LG-01", "LG-03", "LG-06", "LF-01", "LF-07"):
             return f"{tx} bearing" if y.startswith("LG") or (ta == tb) else None
         if x.startswith("BR-02") and tx[:1] == "K" and y.startswith("LF-04"):
@@ -240,6 +247,12 @@ def static_check(leg):
     return n, fails
 
 
+def _tf(loc):
+    m = loc.wrapped.Transformation()
+    return fcl.Transform(np.array([[m.Value(r, c) for c in (1, 2, 3)] for r in (1, 2, 3)]),
+                         np.array([m.Value(r, 4) for r in (1, 2, 3)]))
+
+
 def mesh_distance(a, ta, b, tb):
     r = fcl.DistanceResult()
     d = fcl.distance(fcl.CollisionObject(a.mesh, ta), fcl.CollisionObject(b.mesh, tb), fcl.DistanceRequest(), r)
@@ -263,11 +276,7 @@ def sweep(leg, cap=5.0):
     locs = [pose_locs(p) for _, p in P]
     plan = [{g: plan_move(g, p) for g in list(GROUP_PART) + ["STATIC"]} for _, p in P]
 
-    def tf(loc):
-        m = loc.wrapped.Transformation()
-        return fcl.Transform(np.array([[m.Value(r, c) for c in (1, 2, 3)] for r in (1, 2, 3)]),
-                             np.array([m.Value(r, 4) for r in (1, 2, 3)]))
-    T = [{g: tf(l) for g, l in d.items()} for d in locs]
+    T = [{g: _tf(l) for g, l in d.items()} for d in locs]
     hulls = {}
 
     def hull(b, i):
@@ -318,40 +327,55 @@ def gait_extremes():
             max(g, key=lambda t: t[1]["F"][1])]
 
 
-def roll_check(leg, angles=(-20.0, 20.0), at=None, cap=25.0):
-    """the whole limb (hub, kits, leg) rolled about the roll axis against RM-01 and the roll servo kits."""
+def roll_check(leg, at, angles=(-20.0, 20.0), hub_at=("ref",), cap=6.0):
+    """the limb rolled about the roll axis against RM-01 and the roll servo kits. `at` = [(name, pose)]; the hub
+    side is rolled too, by 20 deg only, at the poses named in hub_at (it does not depend on the leg pose).
+    -> rows [angle, pose, min distance of any leg body (or None: above cap), leg body, fixed body], clashes,
+    number of booleans. Same reasoning as sweep(): meshes prove the clear pairs, exact booleans settle the rest."""
+    TOUCH = 0.05
     static, disc = hub_bodies()
     fixed = roll_bodies()
-    fixed = [b for b in fixed if "ST-08" not in b.name and "ST-07" not in b.name] + \
-            [b for b in fixed if "ST-08" in b.name or "ST-07" in b.name]
-    hub_side = [b for b in static if not b.name.startswith("BR-01")]
-    boxes = {b.name: b.shape.BoundingBox() for b in fixed}
-    out = []
-
-    def gap(p, q):
-        return math.sqrt(sum(max(0.0, getattr(p, k + "min") - getattr(q, k + "max"),
-                                 getattr(q, k + "min") - getattr(p, k + "max")) ** 2 for k in "xyz"))
+    hub_side = [b for b in static if not b.name.startswith("BR-01")]          # BR-01 sits on the RM-01 journal
+    eye = fcl.Transform()
+    fb = [(f, f.corners.min(0), f.corners.max(0)) for f in fixed]
+    rows, clashes, nb = [], [], 0
     for ang in angles:
         R = L.roll_about_axis(ang)
-        for pn, pose in (at or gait_extremes()):
+        for pn, pose in at:
             loc = pose_locs(pose)
-            mv = [(b, b.shape.moved(R * loc[b.group])) for b in leg + disc + (hub_side if pn == "ref" else [])]
-            best, clash = [cap, None, None], []
-            cand = []
-            for b, s in mv:
-                bb = s.BoundingBox()
-                cand += [(gap(bb, boxes[f.name]), b, s, f) for f in fixed]
-            for g, b, s, f in sorted(cand, key=lambda t: t[0]):
-                if g <= 0.0:
-                    v, _ = common_volume(s, f.shape)
-                    if v is None or v > TOL_V:
-                        clash.append((b.name, f.name, v))
-                if b.name[:2] in ("LG", "LF", "LB", "BR") and g < best[0]:
-                    d = min_distance(s, f.shape)
-                    if d < best[0]:
-                        best = [d, b.name, f.name]
-            out.append((ang, pn, best, clash))
-    return out
+            best = (cap, None, None, None)
+            for b in leg + disc + (hub_side if pn in hub_at and abs(ang) == 20 else []):
+                l = R * loc[b.group]
+                T = _tf(l)
+                pts = b.corners @ np.array(T.getRotation()).T + np.array(T.getTranslation())
+                lo, hi = pts.min(0), pts.max(0)
+                for f, flo, fhi in fb:
+                    if np.linalg.norm(np.maximum(0, np.maximum(lo - fhi, flo - hi))) > cap:
+                        continue
+                    d = mesh_distance(b, T, f, eye)
+                    if d <= TOUCH or (np.all(lo >= flo - .1) and np.all(hi <= fhi + .1)) or \
+                            (np.all(flo >= lo - .1) and np.all(fhi <= hi + .1)):
+                        nb += 1
+                        v, _ = common_volume(b.shape.moved(l), f.shape)
+                        if v is None or v > TOL_V:
+                            clashes.append((ang, pn, b.name, f.name, v))
+                    if b in leg and d < best[0]:
+                        best = (d, b, f, l)
+            if best[1] is None:
+                rows.append((ang, pn, None, None, None))
+            else:
+                d = min_distance(best[1].shape.moved(best[3]), best[2].shape)
+                rows.append((ang, pn, d, best[1].name, best[2].name))
+    return rows, clashes, nb
+
+
+def roll_limit(leg, name, pose, gap=0.0, a0=20.0, step=0.25):
+    """largest roll angle, counting down from a0, at which body `name` is more than `gap` from RM-01."""
+    b = next(x for x in leg if x.name == name)
+    rm, eye, a = roll_bodies()[0], fcl.Transform(), a0
+    while a > 0 and mesh_distance(b, _tf(L.roll_about_axis(a) * pose_locs(pose)[b.group]), rm, eye) <= gap + 0.02:
+        a -= step
+    return a
 
 
 def hub_rules(leg):

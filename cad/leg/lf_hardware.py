@@ -1,7 +1,7 @@
 """Leg hardware: LF-xx fasteners and sleeves, LB-01 bushing, BR-02 / BR-03 bearings (simple envelopes).
 
-Each class: PN, NAME, MAT, build() (axis on +Z at the origin, lower face or bearing face at Z 0 as noted) and
-STEEL = density for the mass table. Threads are cosmetic: shanks at nominal 3.0, nut bores 3.0, as in the kit.
+Each class: PN, NAME, MAT, build() (axis on +Z at the origin, lower face or bearing face at Z 0 as noted).
+Threads are cosmetic: shanks at nominal 3.0, nut bores 3.0, as in the kit.
 Sizes: ISO 7380-1, ISO 7046, ISO 7089, ISO 4032, SKF 623 and 61705 [datasheet, from leg_interface]; rev4
 bushing and insert [measured]. Bearings are one solid annulus each, as BR-01; catalogue masses are in MASS_G.
 """
@@ -13,6 +13,14 @@ from leg.leg_common import cylz, conez, hexz, SLEEVE_OD, SLEEVE_ID, WASHER_ID, W
 
 O0 = (0.0, 0.0)
 RHO = {"steel": 7.85e-3, "steel_black": 7.85e-3, "brass": 8.4e-3}      # g/mm3 [assumed]
+# catalogue masses, g [datasheet]: skf.com product pages, "product net weight" 0.0015 kg for 623 and 0.0079 kg
+# for W 61705 (stainless; no page found for the plain 61705, same 25 x 32 x 4 size). The 623-2Z shields are
+# not in the 623 figure.
+MASS_G = {"BR-02": 1.5, "BR-03": 7.9}
+
+
+def mass_g(cls, shape):
+    return MASS_G.get(cls.PN) or shape.Volume() * RHO[cls.MAT]
 
 
 def _button(length):
