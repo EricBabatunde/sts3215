@@ -182,11 +182,12 @@ Z_CAP_UNDER = NEW_STACK["links"][1] + CLR_Z_LAYER # 51.70 washer underside over 
 # 3. BOUGHT-OUT PARTS                                                                        [datasheet]
 # =====================================================================================================
 BEARINGS = {
-    "623ZZ": dict(d=3.0, D=10.0, B=4.0, inner_ring_od=5.1, outer_ring_id=7.9),    # short link A and Q, knee
+    "623ZZ": dict(d=3.0, D=10.0, B=4.0, inner_ring_od=5.1, outer_ring_id=7.9),    # A, Q, knee (+ P, B in LG-04B)
     "61705": dict(d=25.0, D=32.0, B=4.0, inner_ring_od=27.35, outer_ring_id=29.0),  # rocker on the femur boss
     "625-2Z": dict(d=5.0, D=16.0, B=5.0),                                          # hub journal (BR-01, done)
 }
-# rev4 bushings (kept at P and B) [measured]: OD 5.0, ID 3.0, length 10.0, flush with both link faces
+# rev4 bushings [measured]: OD 5.0, ID 3.0, length 10.0, flush with both link faces. Used at P and B by
+# LG-04 LONG_LINK; the variant LG-04B LONG_LINK_623ZZ uses a 623ZZ per eye instead (same stack as A and Q)
 BUSHING = dict(od=5.0, id=3.0, length=10.0)
 M3 = dict(clear=3.4, head_iso7380=(5.7, 1.65), head_iso4762=(5.5, 3.0), nut_af=5.5, nut_t=2.4,
           standard_lengths=(6, 8, 10, 12, 16, 20, 25, 30))

@@ -15,7 +15,8 @@ prove there are no interferences over the gait and stand-up range.
 - When everything passes, open a **draft** pull request to `main`, with the summary described in section 10.
 - Outputs go in `out/07_leg/`:
   - one STEP per part
-  - `RIGHT_FRONT_LIMB_ASSEMBLY.step`
+  - `RIGHT_FRONT_LIMB_ASSEMBLY.step` (long link with bushings, LG-04) and
+    `RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step` (long link with bearings, LG-04B)
   - `renders/*.png`, committed so they can be viewed on GitHub
   - `LEG_LOG.md`
   - `PROGRESS.md`
@@ -107,14 +108,14 @@ move the old part rigidly using its own pin pair.
 | 8 | Hobbypark 25T Servohorn mod | **LG-01 KNEE_CRANK** (with body 30, servo2 rod washer) |
 | 18 | 1^45mm link rod_leg_1_servo2 | **LG-02 SHORT_LINK** |
 | 12 | Servo CAM offset mod | **LG-03 ROCKER** |
-| 22 | link rod_1-8^link rod_1_leg_1 | **LG-04 LONG_LINK** |
+| 22 | link rod_1-8^link rod_1_leg_1 | **LG-04 LONG_LINK** (bushings) and **LG-04B LONG_LINK_623ZZ** (bearings) |
 | 10 | RIGHT upper leg | **LG-05 FEMUR** (keeps the FUNAAB inscription) |
 | 19 | realLegRIGHT Lower Leg simple | **LG-06 TIBIA** |
 | 11 | Upper leg bearing washer | **LG-07 HIP_SPACER** |
 | 21 | Foot low profile | **LG-08 FOOT** (last, optional; see section 9) |
 | 13–15 | w_61705 | BR-03 BEARING_61705 (simple annulus, as BR-01) |
-| 25, 26 | SKF 623 | BR-02 BEARING_623ZZ (knee ×2, short link ×2) |
-| 16, 17, 23, 24 | bushings | LB-01 BUSHING_5x3x10 (P and B only) |
+| 25, 26 | SKF 623 | BR-02 BEARING_623ZZ (knee ×2, short link ×2, plus long link ×2 in the LG-04B variant) |
+| 16, 17, 23, 24 | bushings | LB-01 BUSHING_5x3x10 (P and B, LG-04 variant only) |
 | 27–32, 20 | screws, insert | LF-xx fasteners at standard lengths |
 
 **Resemble** means: the same layout and silhouette, with the same kind of plates, forks, pockets and bosses,
@@ -147,9 +148,18 @@ Do them in this order. Commit and push after each one.
    - Run the sweep with v1.
    - **v2:** change the dimensions the sweep or the stack require: outline, pockets, eye sizes. Commit v1
      first, then v2 replaces it. Record what changed and why in `LEG_LOG.md`.
-4. **LG-04 LONG_LINK.** P→B, 139.01, end pads at 41.40–51.40, mid web at 42.40–50.40, rev4 bushings at P and B.
+4. **LG-04 LONG_LINK, in two variants.** Eric will review both and pick one, so build and check both.
+   - Common to both: P→B 139.01, end pads at 41.40–51.40, mid web at 42.40–50.40, same outline and theme.
    - It runs alongside the femur in the same Z band. The tightest planar clearance is 14.6 mm between
      centrelines [model], so check the real outlines in the sweep.
+   - **LG-04 LONG_LINK:** rev4 bushings (LB-01) at P and B.
+   - **LG-04B LONG_LINK_623ZZ:** one 623ZZ per eye at P and B. Use exactly the same eye stack as the short
+     link: bearing pressed in from the underside, flush; Ø6.0 bore above; LF-xx SPACER_5x3.2 sleeve up to
+     51.70; washer + bolt head.
+     - The eye bosses grow to about Ø15 (2.5 mm wall around the Ø10 seat). Re-check the femur clearance and
+       the rocker P pocket (Ø29 in rev4) with the larger eye.
+   - The seats at P (rocker) and B (tibia lever) are the same for both variants (41.10 + Ø5.0 pin boss to
+     41.40), so the rocker and tibia need no variant.
 5. **LG-05 FEMUR.** H→K 130.0.
    - Plate 46.00–56.00. Hub boss Ø24.85 from 38.00, fitting the 61705 bore. Shoulder at 42.05 over the inner ring.
    - Knee: two Ø10 bores for the 623s, floors at 48.30 and 53.70.
@@ -167,7 +177,7 @@ Do them in this order. Commit and push after each one.
 
 **Pin joints A, Q, P, B all follow one rule** (`leg_interface` "pin joints"):
 - The link floats with 0.30 mm gaps below (to the seat at 41.10) and above (to the washer at 51.70).
-- Only the clamped stack (623ZZ inner ring, or bushing) touches the Ø5.0 pin boss and the washer.
+- Only the clamped stack (623ZZ inner ring + spacer sleeve, or bushing) touches the Ø5.0 pin boss and the washer.
 - The nut is captive in the underside of the seat part.
 
 **No threads in PLA.** Use captive hex nuts, as in rev4 (Default). Heat-set inserts are the alternative.
@@ -231,7 +241,7 @@ Do them in this order. Commit and push after each one.
    - Z extents equal to `NEW_STACK`
 3. **Static assembly at the reference pose:** zero common volume (> 1e-3 mm³ fails) between every pair, and
    between every leg part and every hub, kit, servo and screw part.
-4. **Sweep:**
+4. **Sweep** (run it once for each long-link variant):
    - all 40 `gait_poses()` and 20 `stand_poses()`
    - pairs: every moving part against the static hub side, and every pair of leg parts that move relative to each other
    - pass condition: zero common volume
@@ -243,9 +253,10 @@ Do them in this order. Commit and push after each one.
    - centre pockets reach ≥ 36.00
    - spigots are within r 10.50 below 33.80
 7. **Mass:** each printed part at solid PLA 1.24 g/cm³ [assumed, solid], plus the rev4 equivalent from the
-   reference STEP, so the later weight pass has a baseline.
+   reference STEP, so the later weight pass has a baseline. Give both long-link variants with their
+   bearings or bushings, sleeves and fasteners (bearing masses from the SKF catalogue).
 8. **Renders**, committed in `out/07_leg/renders/`:
-   - each part in 4 views, beside its rev4 body
+   - each part in 4 views, beside its rev4 body (LG-04 and LG-04B side by side as well)
    - the limb assembly from +Z at the reference pose, at both gait extremes and at the two stand-up extremes
    - a section through each pin stack, A, Q, P, B, H, K, cut on the plane through the pin parallel to YZ
    Look at every render before committing it.
@@ -264,7 +275,8 @@ Do them in this order. Commit and push after each one.
   - flags
 - **Flags: record them, don't decide them.** Anything that needs Eric's decision goes in one list in
   `LEG_LOG.md` and the PR description, each with a recommendation. Known ones to start the list:
-  - pivots P and B: rev4 bushings (Default) or 623ZZ
+  - pivots P and B: LG-04 (bushings) or LG-04B (623ZZ). Give a side-by-side table: mass, min clearance to
+    the femur and rocker, eye size, part count. Recommend one; Eric decides
   - theme colours
   - LG-08 foot
   - FOOT_Z_REF 54.42 against `leg_model.FOOT_Z` 53.77: it is updated in P3-2, not now
