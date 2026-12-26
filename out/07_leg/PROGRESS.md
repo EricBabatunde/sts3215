@@ -11,6 +11,7 @@ Recorded here as the brief asks. Each one has a working choice so the job can go
 | D1 | LG-04 bushings: `BUSHING` length is 10.0, so on the 41.40 pin boss they end at 51.40. The washer is specified at 51.70, so 0.30 is left open and the joint could not be clamped. | Keep the bought 10.0 bushing. At P and B of LG-04 only, the washer sits on the bushing at 51.40 and the link has a 0.30 recess under it. The link still floats 0.30 each side. |
 | D2 | Check 6 says nothing outside r 10.50 of its axis may be below 35.40. `NEW_STACK` puts the hip spacer flange (dia 29) at 33.80 and the knee screw tip at 33.78. | Build to `NEW_STACK`. Check these two against the real screw heads instead and report the clearances. |
 | D3 | Pin bolt tips "no lower than the underside" of the seat part. At B the tibia lever starts at 37.00, and the standard M3x16 ends at 36.20. | Accept 0.80 of bolt showing under the lever. It is above 35.40 and B never passes over the hub. |
+| D4 | The brief calls the rev4 FUNAAB letters raised. In the rev4 STEP they are engraved, 2.0 deep. | Raised letters from a 2.0 deep pocket, as section 8 asks. Height, strokes and direction are the measured ones. The strokes are 1.14 wide, under the 1.6 wall rule, and raised strokes are more fragile than engraved ones. |
 
 ## Log
 
@@ -18,3 +19,4 @@ Recorded here as the brief asks. Each one has a working choice so the job can go
 - **2026-12-26, LG-02 SHORT_LINK**: built, all part checks pass, 8.1 g. One 623ZZ per eye from the underside, dia 6.0 bore above. Hardware (screws, washer, nut, sleeve, insert, bushing, bearings) built in `hardware/`. No open issue.
 - **2026-12-26, LG-03 ROCKER v1**: built, all part checks pass, 19.6 g. This is the rev4 shape re-laid on the new arms. It will change after the sweep. Open issue: the 61705 is trapped between seat and lip, as in rev4, so it must go in during the print (pause at Z 42.00).
 - **2026-12-26, LG-04 LONG_LINK and LG-04B LONG_LINK_623ZZ**: both built, all part checks pass, 9.2 g and 10.8 g. Same web; eyes dia 10 (bushings) and dia 15 (bearings). LG-04 carries the washer recess from D1. The web is 1.0 above the bed when an eye face is down, as in rev4, so it needs support.
+- **2026-12-26, LG-05 FEMUR**: built, all part checks pass. It has a waist on the long-link side, because the shorter rocker arm brings the long link close at the lowest and highest stand-up poses. FUNAAB is its own function. Four M3x20 into the disc, 2.40 engagement.

@@ -12,7 +12,8 @@ from verify import verify_part
 from leg import leg_interface as L
 
 OUT = os.path.join(ROOT, "out", "07_leg")
-PARTS = ["lg01_knee_crank", "lg02_short_link", "lg03_rocker", "lg04_long_link", "lg04b_long_link_623zz"]
+PARTS = ["lg01_knee_crank", "lg02_short_link", "lg03_rocker", "lg04_long_link", "lg04b_long_link_623zz",
+         "lg05_femur"]
 RHO_PLA = 1.24e-3                      # g/mm3, solid PLA [assumed]
 ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
 
