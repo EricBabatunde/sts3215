@@ -12,7 +12,7 @@ from verify import verify_part
 from leg import leg_interface as L
 
 OUT = os.path.join(ROOT, "out", "07_leg")
-PARTS = ["lg01_knee_crank"]
+PARTS = ["lg01_knee_crank", "lg02_short_link"]
 RHO_PLA = 1.24e-3                      # g/mm3, solid PLA [assumed]
 ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
 
@@ -56,6 +56,22 @@ def check_part(m, s, path):
     return not errs
 
 
+def build_hardware():
+    """LF / LB / BR parts: export and re-import checks."""
+    from leg import lf_hardware as H
+    ok = True
+    for h in H.ALL:
+        s = h.build()
+        p = export_part(s, label(h), h.MAT, os.path.join(OUT, "hardware", label(h) + ".step"))
+        errs, nf, size = verify_part(p, label(h), h.MAT, s)
+        if set(nf) - ANALYTIC:
+            errs.append(f"faces {nf}")
+        ok &= not errs
+        print(f"{'ok  ' if not errs else 'FAIL'} {label(h):24s} size={size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} "
+              f"{'; '.join(errs)}")
+    return ok
+
+
 def build_parts(only=None, pictures=True):
     ok, built = True, {}
     for name in PARTS:
@@ -74,5 +90,7 @@ def build_parts(only=None, pictures=True):
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     ok, _ = build_parts(only)
+    if not only or only == "HW":
+        ok &= build_hardware()
     print("ALL OK" if ok else "FAILURES")
     sys.exit(0 if ok else 1)
