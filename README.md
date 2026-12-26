@@ -42,7 +42,7 @@ out/                    generated STEP files (committed so they open without Pyt
   01_STEP_parts/        servo parts, one solid per file
   03_STEP_assemblies/   ST3215_SERVO.step
   04_mount_kit/         MK-01..05 + STS3215_MOUNT_KIT_DEMO.step
-  05_motor_hub/         MH-01, MH-02 + MOTOR_HUB_ASSEMBLY.step
+  05_motor_hub/         MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
   06_roll_mount/        RM-01 + ROLL_SERVO_ASSEMBLY.step
   MEASUREMENT_LOG.md    stated vs measured values, flags, decisions
 *.step / *.STEP / *.stp / *.webp / *.stl   source files (see below)
@@ -144,12 +144,24 @@ All interface numbers (clearances, ear hole positions, nut depth, keep-outs) liv
 |---|---|---|
 | MH-01 | Motor hub, 72 x 65.3 x 40 + 3 mm boss | 1 |
 | MH-02 | Screw M3x6 pan (supplied with servo), hub to roll disc | 4 |
+| BR-01 | Bearing SKF 625 (5 x 16 x 5), bought out, on the hub's far-end journal | 1 |
 
 Two kitted servos side by side, one turned end-for-end, both discs on top (hip and knee). The axes
 are 27.5 mm apart along the hub and 36 mm across. A Ø22 x 3 mm raised boss at the roll end bolts
 to the roll servo's drive disc; the screws go in from inside the hub. The hub also has side
 windows, and a T-shaped cable opening in the floor: a 13.9 x 60 mm window under both servos'
 connectors and a 16 mm wide channel running out under the boss at the roll end.
+
+The far end of the hub carries a **bearing journal** on the roll axis for an SKF 625 bearing,
+whose outer ring sits in an outer shoulder of the chassis. This supports the hub at both ends
+(servo disc at one end, bearing at the other) for smooth roll rotation:
+- shoulder Ø7.5 x 1.0 mm: touches only the bearing's inner ring (SKF shaft abutment da min 7.0),
+  so the shields and outer ring run 1 mm clear of the hub face
+- journal Ø5.00 x 5.0 mm (the bearing width), 0.5 mm lead-in chamfer
+- drawn at nominal 5.00; a printed pin usually needs tuning (+0.05..0.1 mm, or sand to a push fit)
+- the screwdriver holes through the far end plate are Ø5.0, leaving solid plastic around the
+  journal root. Bolt the hub to the roll disc **before** the bearing and chassis shoulder go on:
+  the fitted bearing covers those holes.
 
 ### Roll servo mount (`out/06_roll_mount/`)
 
@@ -201,7 +213,8 @@ Mount notes:
 
 All parts and assemblies will get a stress / FEA pass in SolidWorks before printing. Points to
 look at first:
-- the hub boss and its 4 M3 screws (the whole hip/knee module hangs from the roll disc here)
+- the hub boss and its 4 M3 screws, and the Ø5 bearing journal at the far end (the hip/knee
+  module is carried between these two)
 - the kit ears and their M3 bolts into captive nuts, in the hub and in the roll mount flanges
 - the M2 self-tapping screws in the servo case (pull-out from the servo's plastic)
 - thin areas: the roll mount nut-pocket walls (0.45 mm), the hub floor around the cable opening,

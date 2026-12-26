@@ -3,8 +3,7 @@
 Model: lib.geom.pan_screw(3.0, 6.0, 5.6, 2.35) (shank at nominal 3.0, threads cosmetic).
 Inserted from inside the hub: head bearing face on the MH-01 boss top at hub Y 12.60, head toward +Y,
 tip at Y 6.60 (3.0 through the boss, 2.5 through the disc, 0.5 below the disc into free space).
-The disc holes are drawn dia 2.5 (tap drill, flag F-05) -> the 3.0 shank overlaps the disc by the
-thread engagement annulus (expected, reported separately by build_hub.py).
+The disc holes are drawn at nominal M3 dia 3.0 (flag F-05), so the shank meets them line-to-line.
 This part = screw at disc hole (+7, 0); instances() gives all 4 as translations.
 """
 import os, sys

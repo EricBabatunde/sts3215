@@ -1,10 +1,10 @@
 """Build the motor hub: parts -> STEP -> verify -> demo assembly -> interference / access / roll checks.
 
   ~/.venvs/cad/bin/python cad/hub/build_hub.py [--render DIR]
-Outputs: out/05_motor_hub/ (MH-01, MH-02 part STEPs, MOTOR_HUB_ASSEMBLY.step)
+Outputs: out/05_motor_hub/ (MH-01, MH-02, BR-01 part STEPs, MOTOR_HUB_ASSEMBLY.step)
 Assembly frame = hub frame = roll servo frame (see mh01_motor_hub docstring):
   MH-01 at identity, KITTED_STS3215_A at LOC_A, KITTED_STS3215_B at LOC_B, KITTED_STS3215_ROLL at identity,
-  4 x MH-02 at mh02.instances().
+  4 x MH-02 at mh02.instances(), BR-01 on the far-end journal (identity).
 """
 import itertools, math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -15,7 +15,7 @@ from verify import verify_part
 from check_assy import common_volume
 from kit.kitted import build_kitted, place_shapes
 from kit import interface as I
-from hub import mh01_motor_hub as mh01, mh02_screw_m3x6 as mh02
+from hub import mh01_motor_hub as mh01, mh02_screw_m3x6 as mh02, br01_bearing_625 as br01
 
 OUT = os.path.join(ROOT, "out", "05_motor_hub")
 TOL = 1e-3
@@ -57,15 +57,16 @@ def main(render_dir=None):
     ok = True
     hub = mh01.build()
     scr = mh02.build()
+    brg = br01.build()
     # ---- parts ----
-    for m, s in ((mh01, hub), (mh02, scr)):
+    for m, s in ((mh01, hub), (mh02, scr), (br01, brg)):
         lb = f"{m.PN}_{m.NAME}"
         p = export_part(s, lb, m.MAT, os.path.join(OUT, lb + ".step"))
         errs, nf, size = verify_part(p, lb, m.MAT, s)
         ok &= not errs
         print(f"{'ok  ' if not errs else 'FAIL'} {lb:24s} V={s.Volume():9.2f} size={size[0]:.2f} x {size[1]:.2f} x "
               f"{size[2]:.2f} faces={nf} {'; '.join(errs)}")
-        if m is mh01 and any(t not in ("PLANE", "CYLINDER") for t in nf):
+        if m is mh01 and any(t not in ("PLANE", "CYLINDER", "CONE") for t in nf):
             ok = False; print("FAIL hub has non plane/cylinder faces:", nf)
     bb = hub.BoundingBox()
     hi = bb.zmax <= mh01.Z_TOP + 1e-6
@@ -90,6 +91,7 @@ def main(render_dir=None):
         nm = f"{mh02.PN}_{mh02.NAME}-{i + 1}"
         assy.add(scr, name=nm, loc=loc, color=color(mh02.MAT))
         screws.append((nm, scr.moved(loc)))
+    assy.add(brg, name=f"{br01.PN}_{br01.NAME}", color=color(br01.MAT))
     apath = write_assy(assy, os.path.join(OUT, "MOTOR_HUB_ASSEMBLY.step"))
     print("assembly:", os.path.relpath(apath, ROOT))
 
@@ -97,7 +99,8 @@ def main(render_dir=None):
          "A": [("A/" + n, s) for n, s, _ in place_shapes(kit_placed, mh01.LOC_A)],
          "B": [("B/" + n, s) for n, s, _ in place_shapes(kit_placed, mh01.LOC_B)],
          "R": [("R/" + n, s) for n, s, _ in kit_placed],
-         "S": screws}
+         "S": screws,
+         "BRG": [(f"{br01.PN}_{br01.NAME}", brg)]}
     # ---- static interference: every pair between different groups ----
     rows = []
     for ga, gb in itertools.combinations(G, 2):
@@ -127,7 +130,8 @@ def main(render_dir=None):
     # ---- screwdriver access: dia 6.5 along +Y from the screw head seat to beyond the hub ----
     acc = []
     for x, z in mh01.ROLL_HOLES:
-        acc.append((f"driver path dia 6.5 at X {x:+.0f} Z {z:+.0f}", ycyl(6.5, mh01.Y0 + 0.01, mh01.Y1 + 30, x, z)))
+        acc.append((f"driver path dia 6.5 / 4.5 at X {x:+.0f} Z {z:+.0f}",
+                    ycyl(6.5, mh01.Y0 + 0.01, mh01.YMID, x, z).fuse(ycyl(4.5, mh01.YMID, mh01.Y1 + 30, x, z))))
     ok &= judge(cross_pairs(G["HUB"], acc), "screwdriver access (hub alone, kits not yet fitted)")
     hd = cross_pairs(acc, [(n, s) for n, s in screws])
     for na, nb, v in hd:

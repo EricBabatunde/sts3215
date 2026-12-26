@@ -15,7 +15,8 @@ Leg servos (kitted STS3215, kit/kitted.py) are placed with LOC_A / LOC_B (servo 
      ears reach |z| 17.0, so >= 34.0; 36.0 leaves 2.0 between the facing ears and 1.62 of PLA between
      the two inner captive-nut slots.
 
-Envelope: X -36.0..36.0 (72.0), Y 12.60..77.90 (65.3, + 3.0 boss to Y 9.60), Z -20.0..20.0 (40.0).
+Envelope: X -36.0..36.0 (72.0), Y 12.60..77.90 (65.3, + 3.0 boss to Y 9.60, + 6.0 bearing journal to
+  Y 83.90), Z -20.0..20.0 (40.0).
   The roll axis (X 0, Z 0) is the centre of the roll end face (Y 12.60).
 
 Features (boxes, line/arc extrusions, cylinders and cuts only; 1 mm chamfers on the outer box):
@@ -47,6 +48,15 @@ Features (boxes, line/arc extrusions, cylinders and cuts only; 1 mm chamfers on 
     16 x 6 channel from it along the floor through the bottom of the roll end plate (cables leave at the
     roll end, below the boss)
   9 big side windows (both side faces) 38.0 x 26.0, R4 corners
+ 10 bearing journal on the far end face, on the roll axis, for an SKF 625 (5 x 16 x 5) whose outer
+    ring sits in an outer shoulder of the chassis: shoulder dia 7.5 x 1.0 (Y 77.90..78.90; SKF da min
+    7.0, below the inner ring OD, so only the inner ring touches the hub and the shields/outer ring
+    run 1.0 clear of the end face), journal dia 5.00 x 5.0 (Y 78.90..83.90 = bearing width), 0.5 x 45
+    lead-in chamfer on the tip. Nominal 5.00 = line-to-line; tune for the printer (a printed pin
+    usually needs +0.05..0.1, or ream/sand to a push fit). The screwdriver tunnels in the far end
+    plate are dia 5.0 (shaft only), leaving a dia 9.0 solid core around the journal root.
+    Assembly order: bolt the hub to the roll disc (driver through the far plate) before the bearing
+    and the chassis shoulder go on: the fitted bearing covers the far tunnels.
 ASSUMPTIONS: PLA, 0.2 pocket clearance as in the kit; disc screw = supplied M3x6 pan head; nuts MK-05.
 """
 import math, os, sys
@@ -72,7 +82,8 @@ BOSS_D, BOSS_H = 22.0, 3.0
 Y_BOSS = I.DISC_FACE_Y                                   # 9.60 boss face on the roll disc
 Y0 = Y_BOSS + BOSS_H                                     # 12.60 hub roll end face = screw head seat
 ROLL_HOLE_D = 3.4
-TUNNEL_D = 6.6                                           # counterbore + screwdriver tunnel
+TUNNEL_D = 6.6                                           # counterbore + screwdriver tunnel (roll end plate)
+TUNNEL_FAR_D = 5.0                                       # screwdriver shaft only (far end plate, around the journal)
 CENTRE_D, CENTRE_DEPTH = 6.8, 2.8
 ROLL_HOLES = [(7.0, 0.0), (-7.0, 0.0), (0.0, 7.0), (0.0, -7.0)]   # (X, Z), = disc holes
 
@@ -94,6 +105,12 @@ NUT_Z1 = ZT + I.NUT_Y1                                   # 17.00
 WIN_SIDE = (26.25, 64.25, -13.0, 13.0, 4.0)              # side windows y0, y1, z0, z1, r
 CABLE_WIN = (38.3, 52.2, 30.0, 2.0)                      # floor window y0, y1, |x|, corner r (widened 8.9 -> 13.9)
 CABLE_CH = (8.0, -14.0)                                  # channel |x|, top Z (widened 12 -> 16)
+YMID = (CAV_Y0 + CAV_Y1) / 2                             # tunnel diameter change, inside the cavity
+# ---- bearing journal (far end, SKF 625: d 5, D 16, B 5; da min 7.0) ----------------------------
+BRG_D, BRG_OD, BRG_B = 5.0, 16.0, 5.0
+SHOULDER_D, SHOULDER_H = 7.5, 1.0
+JOURNAL_D, JOURNAL_L, JOURNAL_CH = BRG_D, BRG_B, 0.5
+Y_J0 = Y1 + SHOULDER_H                                   # 78.90 bearing inner-ring face
 
 
 def to_hub(loc, p):
@@ -159,7 +176,13 @@ def build():
     s = s.cut(ycyl(CENTRE_D, Y_BOSS - 0.1, Y_BOSS + CENTRE_DEPTH))
     for x, z in ROLL_HOLES:
         s = s.cut(ycyl(ROLL_HOLE_D, Y_BOSS - 0.1, Y0 + 0.1, x, z))
-        s = s.cut(ycyl(TUNNEL_D, Y0, Y1 + 1.0, x, z))
+        s = s.cut(ycyl(TUNNEL_D, Y0, YMID, x, z))
+        s = s.cut(ycyl(TUNNEL_FAR_D, YMID, Y1 + 1.0, x, z))
+    # bearing journal on the far end face (SKF 625 inner ring): shoulder + journal, tip lead-in chamfer
+    s = s.fuse(ycyl(SHOULDER_D, Y1 - 0.01, Y1 + SHOULDER_H))
+    j = cq.Solid.makeCylinder(JOURNAL_D / 2, JOURNAL_L, cq.Vector(0, Y_J0, 0), cq.Vector(0, 1, 0))
+    j = cq.Workplane().add(j).faces(">Y").edges().chamfer(JOURNAL_CH).val()
+    s = s.fuse(j)
     return s.clean()
 
 
