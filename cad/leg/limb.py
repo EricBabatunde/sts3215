@@ -15,7 +15,7 @@ from check_assy import common_volume, TOL_V
 from leg import leg_interface as L, lf_hardware as H
 from leg.leg_common import S, PIN, disc_points, Z_PIN_HEAD, Z_NUT_TOP, Z_NUT_TOP_LEVER
 from leg import (lg01_knee_crank as lg01, lg02_short_link as lg02, lg03_rocker as lg03, lg04_long_link as lg04,
-                 lg04b_long_link_623zz as lg04b, lg05_femur as lg05, lg06_tibia as lg06, lg07_hip_spacer as lg07)
+                 lg04b_long_link_623zz as lg04b, lg05_femur as lg05, lg06_tibia as lg06, lg07_hip_spacer as lg07, lg08_foot as lg08)
 
 VARIANTS = {"LG-04": lg04, "LG-04B": lg04b}
 GROUP_PART = dict(FEMUR="FEMUR", CRANK="KNEE_CRANK", ROCKER="ROCKER", SHORT="SHORT_LINK", LONG="LONG_LINK",
@@ -93,7 +93,7 @@ def leg_bodies(variant="LG-04"):
 
     long_ = VARIANTS[variant]
     for m, g in ((lg01, "CRANK"), (lg02, "SHORT"), (lg03, "ROCKER"), (long_, "LONG"), (lg05, "FEMUR"),
-                 (lg07, "FEMUR"), (lg06, "TIBIA")):
+                 (lg07, "FEMUR"), (lg06, "TIBIA"), (lg08, "TIBIA")):
         add(m, g)
     # disc screws
     for i, p in enumerate(disc_points("C")):
@@ -123,6 +123,8 @@ def leg_bodies(variant="LG-04"):
     add(H.Nut, "TIBIA", _at(PIN["K"], lg06.Z_KNEE_NUT - nut_t), "K")
     ins = cq.Location(cq.Plane(origin=(PIN["F"][0], lg06.Y_PAD, L.Z_LEG_MID), xDir=(1, 0, 0), normal=(0, 1, 0)))
     add(H.Insert, "TIBIA", ins, "F")
+    add(H.ScrewCrank, "TIBIA", cq.Location(cq.Plane(origin=(PIN["F"][0], lg08.Y_HEAD, L.Z_LEG_MID), xDir=(1, 0, 0),
+                                                    normal=(0, -1, 0))), "F")
     return out
 
 

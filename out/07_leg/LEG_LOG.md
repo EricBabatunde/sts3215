@@ -7,7 +7,7 @@ Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed]
 
 | Check | LG-04 (bushings) | LG-04B (623ZZ) |
 |---|---|---|
-| 3 Static, reference pose | 123 close pairs, 0 interferences | 128 close pairs, 0 interferences |
+| 3 Static, reference pose | 128 close pairs, 0 interferences | 133 close pairs, 0 interferences |
 | 4 Sweep, 40 gait + 20 stand-up poses | 0 interferences | 0 interferences |
 | 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
 | 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
@@ -25,7 +25,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 190.0 g, 32 hardware parts | 193.5 g, 34 hardware parts |
+| Whole leg, printed + hardware | 192.6 g, 33 hardware parts | 196.2 g, 35 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -39,7 +39,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | # | Flag | Recommendation |
 |---|---|---|
 | F1 | Pivots P and B: bushings (LG-04) or 623ZZ (LG-04B). See the side-by-side table above. | **LG-04B.** Same joint as A and Q, no reamed running fit, 0.30 clear on both faces, and D1 disappears. It costs 3.6 g and two more parts per leg, and leaves 1.09 instead of 1.55 to the femur. |
-| F2 | **Roll at full stand-up height.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled +20 deg. It is free up to 18.75 deg, and has 0.5 mm left at 18.00 deg. Every other pose is clear at both +-20 deg. This is outside the poses the brief lists for the roll check, so check 5 passes. | Limit roll to +15 deg above 240 stand height, or keep roll at 0 during stand-up. No part change. |
+| F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to 18.75 deg, and has 0.5 mm left at 18.00 deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | Limit inboard roll to 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
 | F4 | Knee screw: the M3x30 in `NEW_STACK` ends 3.22 below the fork. | Use M3x25. It still passes right through the captive nut and needs no part change. |
 | F5 | Knee: each 623ZZ has 0.30 to the fork face and nothing sits on its inner ring, as in rev4. Tightening the screw bends the forks in by 0.30 each. | Add dia 5.0 x 0.30 bosses inside both forks, as on the link pins. It changes LG-06 only. |
@@ -49,8 +49,8 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F9 | Pin screw tips at B show 0.80 (LG-04B) or 1.10 (LG-04) under the lever (D3). | Accept: they never pass over the hub. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | Theme colours: `pla_red` structure, `pla_grey` links. | Keep. |
-| F12 | LG-08 foot: not built. The tibia has its pad and insert hole ready. | Build it next, with the rev4 pad size. |
-| F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. | Update `leg_model.py` in P3-2, not now. |
+| F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
+| F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. Both sit 3.42 outboard of the foot axis: the rev4 foot axis is at Z 50.35 [measured], and 53.77 is the outer edge of its contact ring. | Update `leg_model.py` in P3-2, not now, and decide then whether the trace point should be the foot centre (Z 51.00 here). It moves the foot track by 6.84 in total. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | Take it into the gait tables in P3-2. |
 | F15 | The tibia is 68.1 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`, which are not in `scripts/requirements.txt`. | Add them when you next touch that file. |
@@ -69,10 +69,11 @@ Solid PLA at 1.24 g/cm3 [assumed, solid]. Rev4 is the same density on the rev4 S
 | LG-05 FEMUR | 41.7 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
 | LG-06 TIBIA | 68.1 | 61.2 | 19 |
-| **Printed, with LG-04** | **156.1** | **143.4** | |
-| **Printed, with LG-04B** | **157.6** | **143.4** | |
+| LG-08 FOOT | 2.0 | 1.8 | 21 |
+| **Printed, with LG-04** | **158.1** | **145.2** | |
+| **Printed, with LG-04B** | **159.6** | **145.2** | |
 
-The foot is not in either column.
+The foot is counted as solid PLA in both columns.
 
 | Hardware | g each | LG-04 | LG-04B |
 |---|---|---|---|
@@ -80,14 +81,14 @@ The foot is not in either column.
 | BR-03_BEARING_61705 | 7.90 | 1 | 1 |
 | LB-01_BUSHING_5x3x10 | 1.06 | 2 | 0 |
 | LF-01_SCREW_M3x16_ISO7380 | 1.11 | 4 | 4 |
-| LF-02_SCREW_M3x8_ISO7380 | 0.66 | 4 | 4 |
+| LF-02_SCREW_M3x8_ISO7380 | 0.66 | 5 | 5 |
 | LF-03_SCREW_M3x20_ISO7380 | 1.33 | 4 | 4 |
 | LF-04_SCREW_M3x30_ISO7046 | 1.79 | 1 | 1 |
 | LF-05_WASHER_M3_ISO7089 | 0.12 | 4 | 4 |
 | LF-06_NUT_M3_ISO4032 | 0.36 | 5 | 5 |
 | LF-07_SPACER_5x3.2 | 0.57 | 2 | 4 |
 | LF-08_INSERT_M3x4 | 0.23 | 1 | 1 |
-| **Total (g)** | | **33.9** | **35.9** |
+| **Total (g)** | | **34.5** | **36.6** |
 
 Bearings [datasheet]: SKF product pages, 623 at 0.0015 kg and W 61705 at 0.0079 kg. The first is the open 623, so the shields are not included. The second is the stainless type; no SKF page was found for the plain 61705. Other hardware is volume x density: steel 7.85, brass 8.4 g/cm3 [assumed].
 
@@ -190,7 +191,7 @@ A/ is the hip servo with its mount kit, B/ the knee-drive servo.
 
 ## 6. Roll clearances
 
-Nearest leg part to RM-01 or a roll servo kit. Over 6.0 is not measured.
+Nearest leg part to RM-01 or a roll servo kit. Over 6.0 is not measured. The sign is that of `leg_interface.roll_about_axis`: + swings the foot **inboard**, the opposite of the blueprint's joint sign (positive = outboard).
 
 | Roll | Pose | LG-04 | LG-04B | Nearest pair (LG-04B) |
 |---|---|---|---|---|
@@ -284,6 +285,14 @@ Stated values come from the brief or `leg_interface.py`.
 - **Chosen:** lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20 to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
 - **Changed from rev4:** lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
 - **Print:** inboard face (37.00) on the bed; the slot, the tapered face and the ankle need support (as rev4).
+
+### LG-08 FOOT
+
+- **Stated:** round pad dia 17.87 with 2.2 slots, on the tibia pad, M3 insert LF-08 in the tibia. Contact face at F (Y -175.18), 8.0 below the pad face.
+- **Measured:** dia 18.0 (17.87 across the slots) x 8.0 high, four rim slots 2.2 wide, a waist groove and ten different edge radii (24 torus faces), screw recess dia 6.0 x 4.0, hole dia 2.2, contact ring from r 3.0 to 3.42.
+- **Chosen:** straight side 4.0 high, one R4.0 edge, slots 1.0 deep and full height, screw recess dia 6.6 x 4.0, hole dia 3.4, screw M3x8 ISO 7380-1 (LF-02): 4.0 of thread, the full length of the insert.
+- **Changed from rev4:** plain profile so FeatureWorks can rebuild it; hole 2.2 -> 3.4 because an M3 screw does not pass through 2.2; contact ring from r 3.3 to 4.9.
+- **Print:** tibia side on the bed, no support. Material open: solid PLA mass is given for comparison.
 
 ## 8. Bought parts
 

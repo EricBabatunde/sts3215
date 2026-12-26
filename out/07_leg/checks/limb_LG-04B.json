@@ -1,5 +1,5 @@
 {
- "static_pairs": 128,
+ "static_pairs": 133,
  "static_fails": [],
  "clashes": [],
  "booleans": 78,
@@ -1009,6 +1009,12 @@
    0.0
   ],
   [
+   "LG-08_FOOT",
+   "TIBIA",
+   43.95224534005236,
+   0.0
+  ],
+  [
    "LF-02_SCREW_M3x8_ISO7380@C1",
    "CRANK",
    null,
@@ -1210,6 +1216,12 @@
    "LF-08_INSERT_M3x4@F",
    "TIBIA",
    51.0,
+   0.0
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@F",
+   "TIBIA",
+   50.0,
    0.0
   ]
  ],

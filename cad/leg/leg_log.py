@@ -9,7 +9,7 @@ FLAGS = """
 | # | Flag | Recommendation |
 |---|---|---|
 | F1 | Pivots P and B: bushings (LG-04) or 623ZZ (LG-04B). See the side-by-side table above. | **LG-04B.** Same joint as A and Q, no reamed running fit, 0.30 clear on both faces, and D1 disappears. It costs {dm:.1f} g and two more parts per leg, and leaves {fb:.2f} instead of {fa:.2f} to the femur. |
-| F2 | **Roll at full stand-up height.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled +20 deg. It is free up to {r0:.2f} deg, and has 0.5 mm left at {r5:.2f} deg. Every other pose is clear at both +-20 deg. This is outside the poses the brief lists for the roll check, so check 5 passes. | Limit roll to +15 deg above 240 stand height, or keep roll at 0 during stand-up. No part change. |
+| F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to {r0:.2f} deg, and has 0.5 mm left at {r5:.2f} deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | Limit inboard roll to 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
 | F4 | Knee screw: the M3x30 in `NEW_STACK` ends 3.22 below the fork. | Use M3x25. It still passes right through the captive nut and needs no part change. |
 | F5 | Knee: each 623ZZ has 0.30 to the fork face and nothing sits on its inner ring, as in rev4. Tightening the screw bends the forks in by 0.30 each. | Add dia 5.0 x 0.30 bosses inside both forks, as on the link pins. It changes LG-06 only. |
@@ -19,8 +19,8 @@ FLAGS = """
 | F9 | Pin screw tips at B show 0.80 (LG-04B) or 1.10 (LG-04) under the lever (D3). | Accept: they never pass over the hub. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | Theme colours: `pla_red` structure, `pla_grey` links. | Keep. |
-| F12 | LG-08 foot: not built. The tibia has its pad and insert hole ready. | Build it next, with the rev4 pad size. |
-| F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. | Update `leg_model.py` in P3-2, not now. |
+| F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
+| F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. Both sit 3.42 outboard of the foot axis: the rev4 foot axis is at Z 50.35 [measured], and 53.77 is the outer edge of its contact ring. | Update `leg_model.py` in P3-2, not now, and decide then whether the trace point should be the foot centre (Z 51.00 here). It moves the foot track by 6.84 in total. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | Take it into the gait tables in P3-2. |
 | F15 | The tibia is {tb:.1f} g against {to:.1f} g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`, which are not in `scripts/requirements.txt`. | Add them when you next touch that file. |
@@ -90,7 +90,7 @@ def write():
         t.append(f"| {m.PN} {m.NAME} | {ms['part'][m.PN]:.1f} | {ms['rev4'][m.PN]:.1f} | {', '.join(map(str, m.OLD))} |")
     old = sum(g for k, g in ms["rev4"].items() if k != "LG-04B")
     t += [f"| **Printed, with LG-04** | **{pr['LG-04']:.1f}** | **{old:.1f}** | |", f"| **Printed, with LG-04B** | **{pr['LG-04B']:.1f}** | **{old:.1f}** | |", "",
-          "The foot is not in either column.", "", "| Hardware | g each | LG-04 | LG-04B |", "|---|---|---|---|"]
+          "The foot is counted as solid PLA in both columns.", "", "| Hardware | g each | LG-04 | LG-04B |", "|---|---|---|---|"]
     allhw = sorted(set(ms["variant"]["LG-04"]) | set(ms["variant"]["LG-04B"]))
     for k in allhw:
         c = [ms["variant"][v].get(k, [0, 0]) for v in d]
@@ -113,7 +113,8 @@ def write():
         c = [("%.2f" % e[v][0], e[v][1]) if v in e else ("-", "") for v in d]
         t.append(f"| {a} : {b} | {c[0][0]} | {c[0][1]} | {c[1][0]} | {c[1][1]} |")
     t += ["", "Touching on purpose: " + ", ".join(sorted(joints)) + ".", "", "A/ is the hip servo with its mount kit, B/ the knee-drive servo.", "",
-          "## 6. Roll clearances", "", "Nearest leg part to RM-01 or a roll servo kit. Over 6.0 is not measured.", "",
+          "## 6. Roll clearances", "", "Nearest leg part to RM-01 or a roll servo kit. Over 6.0 is not measured. The sign is that of `leg_interface.roll_about_axis`: + swings the foot **inboard**, "
+          "the opposite of the blueprint's joint sign (positive = outboard).", "",
           "| Roll | Pose | LG-04 | LG-04B | Nearest pair (LG-04B) |", "|---|---|---|---|---|"]
     for a, b in zip(roll["LG-04"]["rows"], roll["LG-04B"]["rows"]):
         f = lambda r: f"{r[2]:.2f}" if r[2] is not None else "> 6"

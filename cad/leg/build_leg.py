@@ -14,7 +14,7 @@ from leg import leg_interface as L
 
 OUT = os.path.join(ROOT, "out", "07_leg")
 PARTS = ["lg01_knee_crank", "lg02_short_link", "lg03_rocker", "lg04_long_link", "lg04b_long_link_623zz",
-         "lg05_femur", "lg07_hip_spacer", "lg06_tibia"]
+         "lg05_femur", "lg07_hip_spacer", "lg06_tibia", "lg08_foot"]
 RHO_PLA = 1.24e-3                      # g/mm3, solid PLA [assumed]
 ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
 
@@ -47,6 +47,9 @@ def check_part(m, s, path):
     for p in m.PINS_USED:
         d = min((((x - L.PINS[p][0]) ** 2 + (y - L.PINS[p][1]) ** 2) ** 0.5 for _, x, y in cyl), default=9.9)
         worst = max(worst, d)
+    if m.PN == "LG-08":                        # its axis is along Y: bore axis through F, contact face at F
+        c = back.BoundingBox()
+        worst = max(abs((c.xmin + c.xmax) / 2 - L.PINS["F"][0]), abs(c.ymin - L.PINS["F"][1]))
     if worst > 0.01:
         errs.append(f"pin hole off by {worst:.3f}")
     b = back.BoundingBox()
