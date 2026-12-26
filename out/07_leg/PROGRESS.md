@@ -1,0 +1,17 @@
+# Right front limb rebuild: progress
+
+Branch `leg-rebuild`. Newest entry at the bottom. Pictures are in `renders/`. Dates are UTC.
+
+## Where the brief and the interface file disagree
+
+Recorded here as the brief asks. Each one has a working choice so the job can go on; each needs a yes or no from Eric.
+
+| # | Disagreement | Working choice |
+|---|---|---|
+| D1 | LG-04 bushings: `BUSHING` length is 10.0, so on the 41.40 pin boss they end at 51.40. The washer is specified at 51.70, so 0.30 is left open and the joint could not be clamped. | Keep the bought 10.0 bushing. At P and B of LG-04 only, the washer sits on the bushing at 51.40 and the link has a 0.30 recess under it. The link still floats 0.30 each side. |
+| D2 | Check 6 says nothing outside r 10.50 of its axis may be below 35.40. `NEW_STACK` puts the hip spacer flange (dia 29) at 33.80 and the knee screw tip at 33.78. | Build to `NEW_STACK`. Check these two against the real screw heads instead and report the clearances. |
+| D3 | Pin bolt tips "no lower than the underside" of the seat part. At B the tibia lever starts at 37.00, and the standard M3x16 ends at 36.20. | Accept 0.80 of bolt showing under the lever. It is above 35.40 and B never passes over the hub. |
+
+## Log
+
+- **2026-12-26, LG-01 KNEE_CRANK**: built. One valid solid, AP214, plane / cylinder / cone faces only, pin holes on C and A, Z 33.10 to 41.40, 6.6 g solid PLA. Four M3x8 into the disc, 2.40 engagement, tip at 30.70. No open issue.
