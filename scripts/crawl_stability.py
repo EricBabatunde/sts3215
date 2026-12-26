@@ -36,8 +36,8 @@ def margin(pts):
     return min(-e[2] for e in ConvexHull(pts).equations)     # centre of mass at the origin
 
 
-def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=0.0, mass=4.5, n=400):
-    leg = L.Leg()
+def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=0.0, mass=4.5, n=400, leg=None):
+    leg = leg or L.Leg()
     ev = L.evaluate(leg, L.d_path(leg, n, start - stride / 2, depth, stride, lift, duty))
     if ev is None:
         return None
@@ -67,7 +67,7 @@ def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=
                 rms=np.max([np.sqrt((t**2).mean(0)) for t in tq.values()], axis=0),
                 peak=np.max([np.abs(t).max(0) for t in tq.values()], axis=0),
                 joint=ev["mu"].min(), knee=(ev["knee"].min(), ev["knee"].max()),
-                d1=(ev["d1"].min(), ev["d1"].max()), d2=(ev["d2"].min(), ev["d2"].max()))
+                d1=(ev["d1"].min(), ev["d1"].max()), d2=(ev["d2"].min(), ev["d2"].max()), load=load, ev=ev)
 
 
 if __name__ == "__main__":
