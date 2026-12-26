@@ -1,0 +1,62 @@
+{
+ "ST-01_MIDDLE_CASE": {
+  "ref": "vendor ST3215.step body 0 ZK",
+  "ref_vol": 13066.894312941231,
+  "vol": 13067.17382360615,
+  "missing": 0.0,
+  "extra": 0.3885460689552956,
+  "pct": 0.0029735150499417915,
+  "n": 80000,
+  "adjusted": true
+ },
+ "ST-02_TOP_COVER": {
+  "ref": "vendor body 1 SG (voids filled)",
+  "ref_vol": 8693.914696802658,
+  "vol": 8694.255086292866,
+  "missing": 0.8020687683812329,
+  "extra": 1.7378156648260046,
+  "pct": 0.029214508328927188,
+  "n": 80000,
+  "adjusted": true
+ },
+ "ST-03_BOTTOM_COVER": {
+  "ref": "vendor body 2 XG (voids filled)",
+  "ref_vol": 9454.080323669044,
+  "vol": 9456.04655756656,
+  "missing": 2.956024979213338,
+  "extra": 5.123776630636453,
+  "pct": 0.08546364461936466,
+  "n": 80000,
+  "adjusted": true
+ },
+ "ST-04_DRIVE_HORN": {
+  "ref": "vendor body 6 driven horn",
+  "ref_vol": 727.916080353925,
+  "vol": 728.0630502718834,
+  "missing": 0.20736000460802056,
+  "extra": 0.16588800368641646,
+  "pct": 0.05127624163941502,
+  "n": 80000,
+  "adjusted": true
+ },
+ "ST-05_IDLER_HORN": {
+  "ref": "vendor body 7 idler horn",
+  "ref_vol": 547.0418784673527,
+  "vol": 547.0418517971889,
+  "missing": 0.4322304000003787,
+  "extra": 0.10805760000009468,
+  "pct": 0.0987653818230879,
+  "n": 80000,
+  "adjusted": true
+ },
+ "ST-07_CONNECTOR_HOUSING": {
+  "ref": "remodel STS3215_c.step body 3, moved -1.0 Y (F-08)",
+  "ref_vol": 146.4146828839005,
+  "vol": 145.92615739961153,
+  "missing": 0.6256026000000019,
+  "extra": 0.14464800000000044,
+  "pct": 0.5260746974473677,
+  "n": 80000,
+  "adjusted": false
+ }
+}

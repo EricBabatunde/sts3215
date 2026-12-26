@@ -1,0 +1,22 @@
+# Large / local-only folders
+vids/
+skills/
+
+# Windows download markers (WSL copies)
+*:Zone.Identifier
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor / OS
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# SolidWorks temp and lock files
+~$*
+*.SLDPRT.bak
+*.SLDASM.bak
