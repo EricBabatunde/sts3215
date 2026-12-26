@@ -42,9 +42,9 @@ Features (boxes, line/arc extrusions, cylinders and cuts only; 1 mm chamfers on 
     screwdriver (dia 6.5 allowed) reaches every head straight along the roll axis through the far
     end plate and the empty cavity (hub is bolted to the roll disc before the kits drop in).
     Centre pocket dia 6.8 x 2.8 deep in the boss face for the disc's centre screw head (to Y 11.95).
-  8 cable opening: floor window under both kits' connector windows (Y 40.8..49.7, X +-30.0: plug zone
+  8 cable opening: floor window under both kits' connector windows (Y 38.3..52.2, X +-30.0, widened for easy wiring: plug zone
     = interface.CABLE_WINDOW, 15 mm below the sleeve back face, sticks 9.7 out of the hub bottom), and a
-    12 x 6 channel from it along the floor through the bottom of the roll end plate (cables leave at the
+    16 x 6 channel from it along the floor through the bottom of the roll end plate (cables leave at the
     roll end, below the boss)
   9 big side windows (both side faces) 38.0 x 26.0, R4 corners
 ASSUMPTIONS: PLA, 0.2 pocket clearance as in the kit; disc screw = supplied M3x6 pan head; nuts MK-05.
@@ -92,8 +92,8 @@ Z_DECK = 11.0                                            # ear deck underside
 NUT_Z0 = ZT + I.NUT_Y0 - I.NUT_POCKET_EXTRA              # 14.40
 NUT_Z1 = ZT + I.NUT_Y1                                   # 17.00
 WIN_SIDE = (26.25, 64.25, -13.0, 13.0, 4.0)              # side windows y0, y1, z0, z1, r
-CABLE_WIN = (40.8, 49.7, 30.0, 2.0)                      # floor window y0, y1, |x|, corner r
-CABLE_CH = (6.0, -14.0)                                  # channel |x|, top Z
+CABLE_WIN = (38.3, 52.2, 30.0, 2.0)                      # floor window y0, y1, |x|, corner r (widened 8.9 -> 13.9)
+CABLE_CH = (8.0, -14.0)                                  # channel |x|, top Z (widened 12 -> 16)
 
 
 def to_hub(loc, p):

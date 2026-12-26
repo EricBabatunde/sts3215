@@ -44,7 +44,7 @@ the mount centre; the tube cavity is open from each kit back (X +-34.35) to the 
 CABLE_DEPTH (15) plug zone is free, and cables leave through the central side windows (X +-26,
 Y -32..4, both +-Z sides) or the bottom centre window into the body.
 
-ASSUMPTIONS: body = top and bottom plates sandwiching the mount (read from the old tabs); M3 bolts
+ASSUMPTIONS: the roll mount is part of the chassis and defines the body (body plates bolt to its tabs); M3 bolts
 everywhere; print upright on one flange face (cavity vertical, no supports except window tops/slots).
 Build: box tube -> flanges -> tabs (boss extrudes) -> cavity cut -> windows -> holes / nut pockets.
 """

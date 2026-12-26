@@ -20,6 +20,7 @@ RC servos with ears; the new leg uses the STS3215.
 | Motor hub (MH-xx) | First draft, waiting for review |
 | Roll servo mount (RM-xx) | First draft, waiting for review |
 | Leg / disc couplers, new linkage, cable paths | Not started |
+| Stress analysis (all parts and assemblies) | Planned, run by you in SolidWorks |
 
 All parts are designed for **FDM printing in PLA**. The approach is to build everything now and
 make small corrections when the real servos arrive (hole depth, screw lengths).
@@ -147,7 +148,8 @@ All interface numbers (clearances, ear hole positions, nut depth, keep-outs) liv
 Two kitted servos side by side, one turned end-for-end, both discs on top (hip and knee). The axes
 are 27.5 mm apart along the hub and 36 mm across. A Ø22 x 3 mm raised boss at the roll end bolts
 to the roll servo's drive disc; the screws go in from inside the hub. The hub also has side
-windows, a floor cable window and a cable channel toward the roll end.
+windows, and a T-shaped cable opening in the floor: a 13.9 x 60 mm window under both servos'
+connectors and a 16 mm wide channel running out under the boss at the roll end.
 
 ### Roll servo mount (`out/06_roll_mount/`)
 
@@ -157,6 +159,9 @@ windows, a floor cable window and a cable channel toward the roll end.
 
 Two kitted servos end to end, discs facing out at ±72.15 mm (same as the old design). Kits slide
 in from the ends and bolt to the end flanges. Body bolt holes keep the old top positions.
+
+The roll mount is **part of the chassis**: it sets the body/casing geometry, and the body is
+designed around it, not the other way round.
 
 ## Design decisions
 
@@ -169,6 +174,8 @@ in from the ends and bolt to the end flanges. Body bolt holes keep the old top p
 - Old geometry may move; axis spacing follows what the kits need.
 - Discs only: the old 25T horn arm is dropped and the knee linkage will be redesigned.
 - Cable connectors face into the body; cable paths are designed later.
+- Changing motors means the leg dimensions change; the new hub/leg width is accepted as is.
+- The roll mount is part of the chassis and defines the body, not the reverse.
 
 ## Open items
 
@@ -178,20 +185,36 @@ Servo flags (full text in `out/MEASUREMENT_LOG.md`):
 - **F-12** Mounting holes assumed 4.5 mm deep; measure on a real servo (wire or drill bit, one
   hole on each face). This sets the screw reach of the kit.
 
-Mount questions:
-- Cable plugs stick out 9.7 mm below the hub floor: leave room under the hub, make it ~50 mm tall,
-  or use right-angle plugs?
-- The roll mount's bottom body face moved 12 mm down; body assumed to clamp it between top and
-  bottom plates.
-- Hub end faces now at ±75.15 mm; moving the roll discs to ±69.15 would keep the old leg width.
-- Test-print: 0.45 mm webs between the roll mount's ear-nut pockets and its cavity; hub inner nuts
-  are fitted with tweezers; no ribs or strength analysis yet.
+Mount notes:
+- The cable plugs (the cable ends that click into the servo connectors, not modelled) need about
+  15 mm below each servo's back face. In the hub the backs face down, so the plugs and the start of
+  the cables pass through the floor opening and reach about 9.7 mm below the hub's underside. Leave
+  room under the hub for that.
+- Roll mount: the captive nut pockets for the roll servos' kit ears leave a 0.45 mm wall to the
+  tube cavity. The kit sleeve sits right behind that wall, so it is not loaded; check it on the
+  first print.
+- Hub inner nuts are fitted with tweezers; check on the first print.
 - Top body bolts on the roll mount must be short (plate + about 4.5 mm).
 - Whether the leg parts also bolt to the idler (back) disc is still open.
 
+## Stress analysis (planned)
+
+All parts and assemblies will get a stress / FEA pass in SolidWorks before printing. Points to
+look at first:
+- the hub boss and its 4 M3 screws (the whole hip/knee module hangs from the roll disc here)
+- the kit ears and their M3 bolts into captive nuts, in the hub and in the roll mount flanges
+- the M2 self-tapping screws in the servo case (pull-out from the servo's plastic)
+- thin areas: the roll mount nut-pocket walls (0.45 mm), the hub floor around the cable opening,
+  the side windows
+- material: PLA, FDM; use orthotropic or reduced properties across layers (prints are weakest
+  between layers)
+
+No ribs or reinforcement have been added yet; results from this pass decide where they go.
+
 ## Next steps
 
-1. Review the hub and roll mount and answer the open questions.
-2. Leg / disc couplers and the new knee linkage.
-3. Cable paths into the body.
-4. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.
+1. Review the hub and roll mount.
+2. Stress analysis of all parts and assemblies (you, SolidWorks).
+3. Leg / disc couplers and the new knee linkage.
+4. Cable paths into the body.
+5. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.
