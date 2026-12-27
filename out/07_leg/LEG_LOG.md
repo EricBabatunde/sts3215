@@ -25,7 +25,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 192.3 g, 33 hardware parts | 195.9 g, 35 hardware parts |
+| Whole leg, printed + hardware | 191.8 g, 33 hardware parts | 195.3 g, 35 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -43,7 +43,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
 | F4 | **Decided by Eric, 27 December 2026: knee screw M3x25** instead of the rev4 M3x30, which ended 3.22 below the fork. | Closed. Its tip is at 38.78: 0.22 through the captive nut and 1.78 inside the fork. |
 | F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
-| F6 | FUNAAB strokes are 1.14 wide (rev4 size), under the 1.6 wall rule, and raised (D4). | Widen to 1.6, or engrave as in rev4. Both are one function in `lg05_femur.py`. |
+| F6 | **Decided by Eric, 27 December 2026: no FUNAAB letters.** The 2.0 deep pocket stays, blank. | Closed. The stroke width question (D4) goes with it. |
 | F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
 | F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is 0.50 to the kit's M2 heads. | Accept, and add the exception to the rule. |
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | Accept: they never pass over the hub. |
@@ -54,6 +54,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | Take it into the gait tables in P3-2. |
 | F15 | The tibia is 68.1 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`, which are not in `scripts/requirements.txt`. | Add them when you next touch that file. |
+| F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. Not raised before. | Keep the nominal sizes in the CAD. Set one print allowance for all seats at the build phase (P10), when the printer is known. |
 
 ## 4. Masses
 
@@ -66,12 +67,12 @@ Solid PLA at 1.24 g/cm3 [assumed, solid]. Rev4 is the same density on the rev4 S
 | LG-03 ROCKER | 19.2 | 19.4 | 12 |
 | LG-04 LONG_LINK | 9.2 | 7.8 | 22 |
 | LG-04B LONG_LINK_623ZZ | 10.8 | 7.8 | 22 |
-| LG-05 FEMUR | 41.7 | 46.9 | 10 |
+| LG-05 FEMUR | 41.2 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
 | LG-06 TIBIA | 68.1 | 61.2 | 19 |
 | LG-08 FOOT | 2.0 | 1.8 | 21 |
-| **Printed, with LG-04** | **158.1** | **145.2** | |
-| **Printed, with LG-04B** | **159.6** | **145.2** | |
+| **Printed, with LG-04** | **157.5** | **145.2** | |
+| **Printed, with LG-04B** | **159.1** | **145.2** | |
 
 The foot is counted as solid PLA in both columns.
 
@@ -265,9 +266,9 @@ Stated values come from the brief or `leg_interface.py`.
 ### LG-05 FEMUR
 
 - **Stated:** plate Z 46.00..56.00, hub boss dia 24.85 from 38.00, shoulder 42.05, knee bore floors 48.30 / 53.70, pocket floor 54.00, HK 129.996 [model].
-- **Measured:** plate 10.0 thick, straight taper from R15.0 at H to R10.5 at K, 4.0 x 45 top bevel; bolt counterbores dia 6.6 with floor 51.35 (= 52.00 here), centre bore dia 5.7; web hole at K dia 4.5. FUNAAB: 6 letters engraved 2.0 deep, height 12.70, strokes 1.14 (along the text) and 1.30 (across), overall length 66.5, centred on the H-K line, reading from K toward H, tops toward the long link; F starts 34.4 from K.
+- **Measured:** plate 10.0 thick, straight taper from R15.0 at H to R10.5 at K, 4.0 x 45 top bevel; bolt counterbores dia 6.6 with floor 51.35 (= 52.00 here), centre bore dia 5.7; web hole at K dia 4.5. FUNAAB engraved 2.0 deep, strokes 1.14.
 - **Chosen:** hub R13.8, knee eye R10.5 (rev4), waist on the long-link side, M3x20 ISO 7380-1 hip screws, knee web hole dia 6.0 (clear of the 623 inner ring, as in the links).
-- **Changed from rev4:** hub R15 -> R13.8 and the waist, because the shorter rocker P arm brings the long link close (eye 14.6 from the femur line at the lowest stand-up pose, link 18.4 from H at the highest); 0.5 chamfers instead of the 4.0 bevel (theme); no centre bore, which left 0.9 of wall to the counterbores; letters moved 18.2 toward the knee, past the waist, and raised from a pocket as briefed (rev4 has them engraved 2.0 deep).
+- **Changed from rev4:** hub R15 -> R13.8 and the waist, because the shorter rocker P arm brings the long link close (eye 14.6 from the femur line at the lowest stand-up pose, link 18.4 from H at the highest); 0.5 chamfers instead of the 4.0 bevel (theme); no centre bore, which left 0.9 of wall to the counterbores; no FUNAAB letters, the pocket is left blank (Eric, 27 December 2026).
 - **Print:** neither face is flat all over (hub boss below, open pocket above): support needed under the web or plate.
 
 ### LG-07 HIP_SPACER

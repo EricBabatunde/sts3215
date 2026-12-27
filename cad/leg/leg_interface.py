@@ -143,8 +143,7 @@ NEW_STACK = dict(
     femur_boss=(z(37.35), z(55.35)),                    # 38.00..56.00, boss dia 24.85 through the 61705
     femur_shoulder=z(41.40),                            # 42.05, over the 61705 inner ring (0.05 gap)
     femur_plate=(z(45.35), z(55.35)),                   # 46.00..56.00, 10.0 thick, mid-plane 51.00
-    femur_pocket_floor=z(53.35),                        # 54.00 (2.0 deep pockets; FUNAAB letters rise
-                                                        # from this floor to the top face 56.00)
+    femur_pocket_floor=z(53.35),                        # 54.00 (2.0 deep pocket, left blank)
     femur_knee_bore_floors=(z(47.65), z(53.05)),        # 48.30 / 53.70, dia 10 bores for the 623s
     # LG-02 SHORT_LINK and LG-04 LONG_LINK
     links=(z(40.75), z(50.75)),                         # 41.40..51.40, mid-plane 46.40
