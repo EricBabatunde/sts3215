@@ -8,15 +8,15 @@ from leg.build_leg import PARTS, OUT
 FLAGS = """
 | # | Flag | Recommendation |
 |---|---|---|
-| F1 | Pivots P and B: bushings (LG-04) or 623ZZ (LG-04B). See the side-by-side table above. | **LG-04B.** Same joint as A and Q, no reamed running fit, 0.30 clear on both faces, and D1 disappears. It costs {dm:.1f} g and two more parts per leg, and leaves {fb:.2f} instead of {fa:.2f} to the femur. |
+| F1 | **Decided by Eric, 27 December 2026: LG-04B**, 623ZZ at pivots P and B. | Closed. LG-04B has the same joint as A and Q, no reamed running fit and 0.30 clear on both faces. It costs {dm:.1f} g and two more parts per leg, and leaves {fb:.2f} instead of {fa:.2f} to the femur. |
 | F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to {r0:.2f} deg, and has 0.5 mm left at {r5:.2f} deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | Limit inboard roll to 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
 | F4 | Knee screw: the M3x30 in `NEW_STACK` ends 3.22 below the fork. | Use M3x25. It still passes right through the captive nut and needs no part change. |
 | F5 | Knee: each 623ZZ has 0.30 to the fork face and nothing sits on its inner ring, as in rev4. Tightening the screw bends the forks in by 0.30 each. | Add dia 5.0 x 0.30 bosses inside both forks, as on the link pins. It changes LG-06 only. |
 | F6 | FUNAAB strokes are 1.14 wide (rev4 size), under the 1.6 wall rule, and raised (D4). | Widen to 1.6, or engrave as in rev4. Both are one function in `lg05_femur.py`. |
-| F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Goes away with LG-04B. With LG-04, keep the washer at 51.40 and the recess. |
+| F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
 | F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is {sp:.2f} to the kit's M2 heads. | Accept, and add the exception to the rule. |
-| F9 | Pin screw tips at B show 0.80 (LG-04B) or 1.10 (LG-04) under the lever (D3). | Accept: they never pass over the hub. |
+| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | Accept: they never pass over the hub. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | Theme colours: `pla_red` structure, `pla_grey` links. | Keep. |
 | F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
@@ -78,7 +78,7 @@ def write():
     row("Smallest gap to the rocker", lambda v: "0.00: the eye turns on the pin boss edge" if v == "LG-04" else "{2:.2f} (eye over its seat)".format(*gap(v, v, "LG-03")))
     row("Smallest gap to the hip bearing", lambda v: "{2:.2f} at {3}".format(*gap(v, v, "BR-03")))
     row("Running surface", lambda v: "PLA on brass [assumed], reamed fit" if v == "LG-04" else "ball bearing")
-    t += ["", "**Recommendation: LG-04B.** The reasons are in F1. Eric decides.", "", "## 3. Flags for Eric", "",
+    t += ["", "**Chosen: LG-04B** (Eric, 27 December 2026). The current limb is `RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`. LG-04 stays in the tables as the comparison.", "", "## 3. Flags for Eric", "",
           FLAGS.strip().format(dm=pr["LG-04B"] + hw["LG-04B"] - pr["LG-04"] - hw["LG-04"], fa=gap("LG-04", "LG-04", "LG-05")[2],
                                fb=gap("LG-04B", "LG-04B", "LG-05")[2], r0=rall["LG-04B"]["limits"][0][5], r5=rall["LG-04B"]["limits"][0][6],
                                sp=min(r[2] for r in d["LG-04B"]["sweep"] if r[0].startswith("LG-07") and "/" in r[1]),
