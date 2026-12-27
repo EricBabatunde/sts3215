@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.3 | 26 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.4 | 27 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -127,11 +127,13 @@ Pin centres at the model reference pose, leg frame `[measured]`, agreed with the
 - Foot Z 53.77 at roll 0. Roll axis runs along X at (Y, Z) = (9.75, 10.0), 14.5 mm below the hip `[measured]`. The foot is 43.77 mm outboard of it.
 - Start pose of the existing tables: foot (122.24, -188.43, 53.77), hip 212.7 mm above the foot, foot 27 mm ahead of the hip.
 - Single-servo closure limits from the reference pose `[model]`: servo 1 +65 / -55 degrees, servo 2 +71 / -81 degrees.
-- Roll range: +/-20 degrees inspected with no interference `[simulated]`; minimum clearance value never recorded (O9).
+- Roll range: +/-20 degrees inspected with no interference `[simulated]`; minimum clearance value never recorded (O9). **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
 
 These values belong to the CLS6336HV stand-in CAD and **will change** with the ST3215 rework.
 
 **STS3215 hub (B-P3-09, 26 December 2026):** the rebuilt motor hub (CadQuery, `cad/hub/`) places servo 2 (C) at H + (27.5, -36.0), so H to C is 45.30 instead of 35.23 `[model]`. The crank, short link and rocker Q arm (`Servo CAM offset mod`) are re-optimised for servo torque. Femur, tibia, lever, long link and the rocker P arm are held relative to H. New pins are read in P3-2. **B-P3-11:** the rocker P arm, long link and lever are freed as well, optimised jointly with the knee drive (servo 2 travel capped at 45 deg per gait cycle); H, K, femur and tibia length held.
+
+**Pivots P and B (B-P3-12, 27 December 2026):** one 623ZZ bearing at each, as at A and Q (long link LG-04B, `cad/leg/`). Rev4 used bushings.
 
 #### 5.2 Chassis
 
@@ -382,6 +384,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.4 | 27 December 2026 | 623ZZ bearings at pivots P and B; inboard roll limit near full reach | B-P3-12, B-P3-13 | None |
 | 1.3 | 26 December 2026 | STS3215 hub moves C (H to C 45.30); linkage (knee drive, rocker P arm, long link, lever) to be re-optimised for torque; mount masses remeasured | B-P3-09, B-P3-10, B-P3-11 | P3-2, P3-3 and every table will be rerun (L7) |
 | 1.2 | 24 December 2026 | STS3215 mass, case size, temperature limit and order code added; validated limb assembly named as rev4 | B-P3-05, B-P3-06 | None |
 | 1.1 | 24 December 2026 | Servo, battery voltage, stance and hub orientation confirmed by Eric; P3 entry met | B-P3-01 to B-P3-04 | None |
@@ -400,6 +403,8 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | B-P3-11 | §5.1 | Rocker P arm, long link and lever held relative to H (B-P3-09) | Also free, optimised jointly with the knee drive for servo 1 and servo 2 rms (servo 2 travel capped at 45 deg per gait cycle); H, K, femur and tibia length held | Servo 1 limits the robot mass; first run -11% servo 1 rms [model] | No | Applied |
 | B-P3-10 | §5.6 | Hub 45.1 g; roll servo mount 36.6 g | Remeasured: +285 g per robot for the new mounts and kits `[model]` | New STS3215 mounts | No | Applied |
 | B-P3-06 | §8 | `rev3 limb assembly` | `rev4 limb assembly` | Simulations were run on rev4, and its pins match the model within 0.04 mm; Eric approved | No | Applied |
+| B-P3-12 | §5.1 | Pivot type at P and B not stated (rev4 used bushings) | One 623ZZ at each of P and B, as at A and Q (long link LG-04B) | No reamed fit, 0.30 mm clear on both faces; +3.6 g per leg `[model]`; Eric approved | No | Applied |
+| B-P3-13 | §5.1 | Roll range +/-20 degrees, no interference | +/-20 degrees, but inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it | At 250 mm below and 67.5 mm ahead, the long link touches RM-01 at 20 degrees inboard and is free up to 18.75 degrees `[model]`; Eric approved | No | Applied |
 
 ### L3. Decision register
 
