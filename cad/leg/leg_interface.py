@@ -171,7 +171,7 @@ NEW_STACK = dict(
     foot=(z(41.42), z(59.28)),                          # 42.07..59.93, mid-plane 51.00
 )
 Z_LEG_MID = z(50.35)         # 51.00: femur / tibia / foot mid-plane; foot contact ring centre
-FOOT_Z_REF = z(53.77)        # 54.42: Z of the foot trace point (leg_model.FOOT_Z = 53.77 today)
+FOOT_Z_REF = Z_LEG_MID       # 51.00: foot trace point = centre of the flat contact face (F13, P3-2: leg_model.FOOT_Z)
 Z_LINK_MID = z(45.75)        # 46.40: link mid-plane
 
 # ---- pin joints A, Q, P, B (one rule for all four) ----------------------------------------- [Default]

@@ -4,14 +4,12 @@ Branch `leg-rebuild`. Newest entry at the bottom. Pictures are in `renders/`. Da
 
 ## Open flags, to sort out later
 
-Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F9, F11 and F16 are closed.
+Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F9, F11, F13, F14 and F16 are closed.
 
 | # | Flag | Recommendation | When |
 |---|---|---|---|
 | F10 | Only 1.8 of wall beside the disc screw holes in the crank and the hip spacer | Check it in the FEA | FEA (P7) |
 | F12 | The foot (LG-08) has no material chosen | Choose a grippy material | When ground contact is settled |
-| F13 | `leg_model.FOOT_Z` (53.77) is the outer edge of the rev4 contact ring, 3.42 outboard of the foot axis | Update `leg_model.py`, and decide whether to use the foot centre | P3-2 |
-| F14 | The body sits 3.50 lower for the same leg pose | Take it into the gait tables | P3-2 |
 | F15 | The tibia is 68.1 g against 61.2 g in rev4 | Reduce it | Weight pass |
 | F17 | Bearing seats are at exact bearing size | Decided: exact sizes now, Eric adds print allowances | Before printing (P10) |
 
@@ -48,3 +46,4 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 - **2026-12-27, F6 decided**: Eric removed the FUNAAB letters from LG-05 FEMUR. The 2.0 deep pocket stays, blank. This closes D4. Both assemblies rebuilt and every check run again. New flag F17: the bearing seats have no print allowance yet.
 - **2026-12-27, LG-09 BEARING_RETAINER and LG-03 ROCKER v3 (F3)**: Eric asked for a screwed retaining ring. LG-09 has three ears and three M3x8 screws into captive nuts in the rocker. The rocker lost its one-piece lip and gained three screw holes and a small lug. Nearest gaps: ring screws to femur 0.55, long link to ring 2.41. Every check run again and passed. Also closed: F11 (colours) and F16 (requirements). The open flags are listed at the top of this file.
 - **2026-12-27, F8 and F9 closed**: Eric accepted both. The LG-07 flange exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py`, which the hub-rule check now reads; the B screw tip is noted with the pin-joint rule. No geometry changed. Still open: F10, F12 to F15, F17.
+- **2026-12-27, P3-2 pins read, F13 and F14 closed**: pins read from Eric's SolidWorks assembly (`cad/assem24 limb/Assem24_straight.STEP`) agree with the model to 0.002 mm; `leg_model.py` updated (pins, foot Z 51.00 at the contact-face centre, start pose 240 below H and 10 ahead). `--check` within 0.01 mm, `--selftest` about 1e-13. Eric's 0.69 mm at +20 deg roll is the links resting 0.30 low on their seats in that assembly (bearings left out); as designed the gap is 0.99. Still open: F10, F12, F15, F17.

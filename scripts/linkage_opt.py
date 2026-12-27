@@ -23,6 +23,10 @@ import leg_model as L
 import crawl_stability as CS
 
 C_REL = np.array([27.5, -36.0])          # servo 2 axis relative to the hip, new hub [model]
+# rev4 (CLS6336) pins in the limb frame: the fixed baseline of this optimiser (leg_model.PINS holds the STS3215 limb
+# since P3-2). Keeps the joint45 result reproducible: pins_for(*np.load("linkage_opt_joint45.npy")).
+REV4_PINS = dict(H=(95.15, 24.25), C=(115.15, -4.75), A=(147.55, 8.40), Q=(129.77, 49.73),
+                 P=(62.75, 52.49), B=(-14.10, -53.60), K=(14.18, -77.45), F=(108.18, -178.68))
 DEPTH, START, DUTY, SWAY, MASS = 240.0, 67.5, 0.8, 25.0, 4.5
 MU_MIN = 30.0
 HIP_CLR = 24.0     # short-link centreline to H: 61705 bearing r 16 + 623 link eye r 8
@@ -61,7 +65,7 @@ def seg_tri(A, B, T):
     return d if d > 1e-9 else 0.0
 
 
-def pins_for(CR, thA, rq, dqp, rp=None, pa=None, lv=None, ba=None, base=L.PINS, c_rel=C_REL):
+def pins_for(CR, thA, rq, dqp, rp=None, pa=None, lv=None, ba=None, base=REV4_PINS, c_rel=C_REL):
     """pins from the design variables; rp/pa = rocker P arm length / world angle (deg), lv/ba = lever K->B length /
     world angle (deg), all at the reference pose. Q is placed relative to the P arm (angle dqp)."""
     p = {k: np.array(v, float) for k, v in base.items()}
@@ -79,10 +83,10 @@ def pins_for(CR, thA, rq, dqp, rp=None, pa=None, lv=None, ba=None, base=L.PINS, 
 
 
 # loads depend only on the footprint, not on the linkage: compute them once
-_ref = CS.run(DEPTH, START, DUTY, sway=SWAY, mass=MASS, n=N)
+_ref = CS.run(DEPTH, START, DUTY, sway=SWAY, mass=MASS, n=N, leg=L.Leg(REV4_PINS))
 LOADS = _ref["load"]
-PATH = L.d_path(L.Leg(), N, START - 115.0 / 2, DEPTH, 115.0, 25.0, DUTY)
-STAND = [(L.PINS["H"][0] + x, L.PINS["H"][1] - d) for x in (20.0, 67.5) for d in np.arange(160.0, 251.0, 10.0)]
+PATH = L.d_path(L.Leg(REV4_PINS), N, START - 115.0 / 2, DEPTH, 115.0, 25.0, DUTY)
+STAND = [(REV4_PINS["H"][0] + x, REV4_PINS["H"][1] - d) for x in (20.0, 67.5) for d in np.arange(160.0, 251.0, 10.0)]
 
 
 def poses(leg, pts):
@@ -177,7 +181,7 @@ def main():
         MAX_TRAVEL = a.max_travel
     if a.mu_min:
         MU_MIN = a.mu_min
-    old = assess(L.PINS)
+    old = assess(REV4_PINS)
     report("OLD rev4 leg (old C)", old)
     lim_hip, lim_rock = HIP_CLR, ROCK_CLR
     if a.baseline:
@@ -186,8 +190,8 @@ def main():
 
     bounds = [(15, 50), (-180, 180), (25, 60), (-175, -30)]
     if a.free_p:
-        H, K = np.array(L.PINS["H"]), np.array(L.PINS["K"])
-        pa0 = np.degrees(L.ang(np.array(L.PINS["P"]) - H)); ba0 = np.degrees(L.ang(np.array(L.PINS["B"]) - K))
+        H, K = np.array(REV4_PINS["H"]), np.array(REV4_PINS["K"])
+        pa0 = np.degrees(L.ang(np.array(REV4_PINS["P"]) - H)); ba0 = np.degrees(L.ang(np.array(REV4_PINS["B"]) - K))
         bounds += [(30, 60), (pa0 - 60, pa0 + 60), (25, 50), (ba0 - 60, ba0 + 60)]
     res = differential_evolution(cost, bounds, args=(MAX_TRAVEL, MU_MIN), seed=a.seed, popsize=25, maxiter=150, tol=1e-7, polish=True, workers=-1, updating="deferred")
     x = res.x

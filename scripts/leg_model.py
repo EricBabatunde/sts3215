@@ -31,21 +31,28 @@ import csv
 import numpy as np
 
 # ===== EDIT HERE: measured pin centres at one reference pose (mm, Front plane XY) =====
-# NEW FRAME (origin on the roll servo mount) = old frame (origin on the right motor hub) + (105.15, 9.75, 30).
-# Checked against SolidWorks on 4 December 2026: all pins, axes and the foot agree to 0.01 to 0.1 mm.
-PINS = dict(H=(95.15, 24.25), C=(115.15, -4.75), A=(147.55, 8.40), Q=(129.77, 49.73),
-            P=(62.75, 52.49), B=(-14.10, -53.60), K=(14.18, -77.45), F=(108.18, -178.68))
-FOOT_Z = 53.77   # Z of the foot trace point at roll 0 (new frame)
-# start pose of the gait tables: the foot position of the CAD reference pose (foot flat, 9.75 mm lower than the PINS pose)
-START_FOOT = (122.24, -188.43)
+# LIMB FRAME (blueprint leg frame): X forward along the roll axis, Y up, Z outboard; roll axis at (Y 9.75, Z 10.0).
+# P3-2, 27 December 2026: STS3215 limb (cad/leg, joint45 linkage), read from Eric's SolidWorks assembly
+# cad/assem24 limb/Assem24_straight.STEP: circle centres of the mating holes on both parts of every pin,
+# leg at servo 1 +8.22 / servo 2 -21.58 deg from the CAD reference pose.               [measured]
+# NB: that SolidWorks assembly has its origin ON the roll axis: limb frame = SolidWorks frame + (0, 9.75, 10.0).
+# rev4 (CLS6336) pins, for the record: H (95.15, 24.25) C (115.15, -4.75) A (147.55, 8.40) Q (129.77, 49.73)
+#   P (62.75, 52.49) B (-14.10, -53.60) K (14.18, -77.45) F (108.18, -178.68), FOOT_Z 53.77.
+PINS = dict(H=(94.050, 27.750), C=(121.550, -8.250), A=(162.656, 1.750), Q=(134.176, 41.911),
+            P=(69.721, 48.522), B=(-15.398, -61.381), K=(28.454, -84.483), F=(100.743, -202.201))
+# F = centre of the foot's flat contact face (decision F13, 27 December 2026) at roll 0          [measured]
+FOOT_Z = 51.00
+# start pose of the gait tables and motion studies (Eric, 27 December 2026): standing at mid-stance,
+# foot 240 below H and 10 ahead of it                                                           [Default -> decided]
+START_FOOT = (104.05, -212.25)
 
 # ----- roll (third servo) axis: a line along X through (Y, Z), new frame -----
 ROLL_Y, ROLL_Z = 9.75, 10.0     # mm
 ROLL_SIGN = -1.0                # table displacement = ROLL_SIGN x (right-hand rotation about +X). Sign test (4 Dec 2026): the SolidWorks roll motor's positive direction swings the foot toward +Z, so -1
 
-# lengths read in SolidWorks between the actual parts, only used by --check.
-# NB: Measure gives 3D distances; the model uses XY only, so parts in different Z planes read longer.
-STATED = dict(HK=130.31, KF=138.17, PB=131.0, AQ=45.0, HP=43.23, HC=35.23, CA=35.12, KB=37.35)
+# design lengths of the parts (centre to centre, cad/leg/leg_interface.py LENGTHS), only used by --check: they test the
+# pin readings above against the parts as designed. (rev4 used 3D lengths read in SolidWorks here.)
+STATED = dict(HK=129.996, KF=138.143, PB=139.010, AQ=49.234, HP=31.990, HC=45.302, CA=42.304, KB=49.565)
 
 # motor sign: positive Data Points displacement -> world angle sign (+1 anticlockwise, -1 clockwise)
 S1, S2 = -1.0, +1.0     # servo 1 positive = clockwise, servo 2 positive = anticlockwise

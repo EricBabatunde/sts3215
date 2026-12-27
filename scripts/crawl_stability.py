@@ -24,7 +24,7 @@ import leg_model as L
 HUB_SPACING = 210.3       # front hub plane to rear hub plane
 HIP_BEHIND_HUB = 10.0     # hip axis sits this far behind its hub plane (all four hubs face the same way)
 ROLL_AXIS_SPACING = 106.0
-FOOT_OUTBOARD = 43.77     # foot outside its roll axis at roll 0
+FOOT_OUTBOARD = L.FOOT_Z - L.ROLL_Z   # foot outside its roll axis at roll 0 (41.00 since P3-2; rev4 43.77)
 LIFT = {"FL": 0.0, "RR": 0.25, "FR": 0.5, "RL": 0.75}   # cycle fraction at which each foot lifts
 
 

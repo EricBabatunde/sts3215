@@ -38,9 +38,9 @@ You cannot open native SolidWorks files. Ask Eric for a STEP export (AP214) or f
 | Planar leg, roll axis, single-leg torque runs (P1, P2) | Passed on the old servo CAD and the old stance; must be repeated | Blueprint L6 |
 | Servo, battery voltage, stance, hub orientation | Decided | Blueprint D-05 to D-07, D-19, A-02 |
 | Hub, mounts and roll servo assembly | **Rebuilt for the STS3215** | Eric, 26 December 2026 |
-| Interference check of the rebuilt hub and roll mount | **Not done.** No export of the new parts had been received | |
-| Leg, links, `Servo CAM offset mod` and other leg parts | **In progress, Eric is rebuilding these now** | Eric, 26 December 2026 |
-| New pin readings and `leg_model.py` update (P3-2) | Waiting for the leg | |
+| Interference check of the rebuilt hub and roll mount | **Done** in CadQuery and in SolidWorks (limb at roll -20 / 0 / +20 deg): no interference | Eric, 27 December 2026 |
+| Leg, links, `Servo CAM offset mod` and other leg parts | **Done:** LG-01 to LG-09 (`cad/leg/`), all recognised by FeatureWorks | Eric, 27 December 2026 |
+| New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work for `--poses`, `--p2force`, `--softstart` still to do | 27 December 2026 |
 | Four-leg motor tables | Waiting for P3-3 | |
 
 Eric's validated assembly is `rev4 limb assembly`, not rev3. Its seven joint pins match `leg_model.py` within 0.04 mm.
