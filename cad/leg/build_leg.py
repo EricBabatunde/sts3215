@@ -146,15 +146,16 @@ def check_limb(variant):
           f"{nb} exact booleans, {len(rows)} pairs closer than 5 mm {clashes[:5]}")
     print(f"{'ok  ' if not tight else 'FAIL'} {variant} every free pair is at least {MIN_GAP:.2f} apart {tight[:5]}")
     hub = M.hub_rules(leg)
-    # LG-07 flange at 33.80 is NEW_STACK's own value (D2 in PROGRESS.md): judged by its real distances instead
-    low = [(n_, z) for n_, _, z, _ in hub if z is not None and z < L.Z_SWEEP_MIN - 1e-6 and not n_.startswith("LG-07")]
+    # accepted exceptions (LG-07 flange, flag F8) come from leg_interface.SWEEP_MIN_EXCEPTIONS
+    low = [(n_, z) for n_, _, z, _ in hub if z is not None and z < L.Z_SWEEP_MIN - 1e-6
+           and not any(n_.startswith(k) for k in L.SWEEP_MIN_EXCEPTIONS)]
     wide = [(n_, r) for n_, _, _, r in hub if r > L.SPIGOT_R + 1e-6]
     crank = next(b for b in leg if b.name.startswith("LG-01"))
     core = cq.Solid.makeCylinder(3.0, 60.0, cq.Vector(*L.PINS["C"], 0), cq.Vector(0, 0, 1))
     pocket = crank.shape.intersect(core).BoundingBox().zmin
     good = not low and not wide and pocket >= 36.0 - 1e-3
     ok &= good
-    print(f"{'ok  ' if good else 'FAIL'} {variant} hub rules: below {L.Z_SWEEP_MIN} outside r {L.SPIGOT_R}: {low or 'none but LG-07 (D2)'}; "
+    print(f"{'ok  ' if good else 'FAIL'} {variant} hub rules: below {L.Z_SWEEP_MIN} outside r {L.SPIGOT_R}: {low or 'none, except ' + ', '.join(L.SWEEP_MIN_EXCEPTIONS) + ' (accepted, F8)'}; "
           f"spigots {'inside' if not wide else wide} r {L.SPIGOT_R}; crank centre pocket to {pocket:.2f}")
     save("limb_" + variant, dict(static_pairs=n, static_fails=fails, clashes=clashes, booleans=nb, ok=bool(ok),
          sweep=[[a, b, *v] for (a, b), v in sorted(rows.items(), key=lambda kv: kv[1][0])], hub=hub, pocket=pocket))

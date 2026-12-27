@@ -15,8 +15,8 @@ FLAGS = """
 | F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
 | F6 | **Decided by Eric, 27 December 2026: no FUNAAB letters.** The 2.0 deep pocket stays, blank. | Closed. The stroke width question (D4) goes with it. |
 | F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
-| F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is {sp:.2f} to the kit's M2 heads. | Accept, and add the exception to the rule. |
-| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | Accept: they never pass over the hub. |
+| F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit. Its smallest real gap is {sp:.2f} to the kit's M2 heads. | **Closed by Eric, 27 December 2026:** accepted; the exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py` and the hub-rule check reads it from there. |
+| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
 | F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
@@ -63,7 +63,7 @@ def write():
     row("5 Roll -20 to +20 deg, reference pose and gait extremes", lambda v: f"{len(roll[v]['clashes'])} interferences, nearest "
         f"{min(r[2] for r in roll[v]['rows'] if r[2] is not None):.2f}")
     row("5+ Roll +-20 deg, all 60 poses (extra)", lambda v: f"gait clear; {len(rall[v]['limits'])} stand-up pose touches RM-01 (F2)")
-    row("6 Hub rules", lambda v: f"pass, except the LG-07 flange (D2); crank pocket to {d[v]['pocket']:.2f}")
+    row("6 Hub rules", lambda v: f"pass (LG-07 flange accepted, F8); crank pocket to {d[v]['pocket']:.2f}")
     t += ["", "Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes "
           "within 0.01, Z extents) pass for every part. `build_leg.py` prints them.", "",
           "How the sweep works: collision meshes within 0.02 of the surfaces prove which pairs stay apart. Every pair they cannot "

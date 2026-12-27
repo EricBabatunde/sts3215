@@ -11,7 +11,7 @@ Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed]
 | 4 Sweep, 40 gait + 20 stand-up poses | 0 interferences | 0 interferences |
 | 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
 | 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
-| 6 Hub rules | pass, except the LG-07 flange (D2); crank pocket to 36.00 | pass, except the LG-07 flange (D2); crank pocket to 36.00 |
+| 6 Hub rules | pass (LG-07 flange accepted, F8); crank pocket to 36.00 | pass (LG-07 flange accepted, F8); crank pocket to 36.00 |
 
 Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes within 0.01, Z extents) pass for every part. `build_leg.py` prints them.
 
@@ -45,8 +45,8 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
 | F6 | **Decided by Eric, 27 December 2026: no FUNAAB letters.** The 2.0 deep pocket stays, blank. | Closed. The stroke width question (D4) goes with it. |
 | F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
-| F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is 0.50 to the kit's M2 heads. | Accept, and add the exception to the rule. |
-| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | Accept: they never pass over the hub. |
+| F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit. Its smallest real gap is 0.50 to the kit's M2 heads. | **Closed by Eric, 27 December 2026:** accepted; the exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py` and the hub-rule check reads it from there. |
+| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
 | F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
@@ -111,7 +111,7 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-01_KNEE_CRANK : LG-02_SHORT_LINK | 0.30 | ref | 0.30 | ref |
 | LG-02_SHORT_LINK : LG-03_ROCKER | 0.30 | ref | 0.30 | ref |
 | LG-04 / LG-04B LONG LINK : BR-03_BEARING_61705@H | 0.40 | stand dx67.5 h250 | 0.40 | stand dx67.5 h250 |
-| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 30 | 0.50 | gait 30 |
+| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 03 | 0.50 | gait 03 |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@A | 0.50 | all | 0.50 | all |
 | LG-04 / LG-04B LONG LINK : LF-07_SPACER_5x3.2@P | - |  | 0.50 | all |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@Q | 0.50 | all | 0.50 | all |
@@ -129,10 +129,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-05_FEMUR : LF-02_SCREW_M3x8_ISO7380@R3 | 0.55 | gait 00 | 0.55 | gait 00 |
 | LG-07_HIP_SPACER : A/MK-02_STS3215_MOUNT | 0.78 | gait 15 | 0.78 | gait 15 |
 | LG-01_KNEE_CRANK : B/MK-02_STS3215_MOUNT | 0.78 | stand dx20 h180 | 0.78 | stand dx20 h180 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 32 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h180 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h210 | 0.81 | stand dx20 h210 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | gait 30 | 0.81 | gait 30 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 33 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h170 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | stand dx67.5 h230 | 0.81 | stand dx67.5 h230 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h250 | 0.81 | stand dx20 h250 |
 | LF-02_SCREW_M3x8_ISO7380@R2 : A/MK-04_BOLT_M3x10_PAN-1 | 0.95 | ref | 0.95 | ref |
 | LG-04 / LG-04B LONG LINK : LG-05_FEMUR | 1.55 | stand dx67.5 h250 | 1.09 | stand dx20 h160 |
 | LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-1 | 1.13 | stand dx20 h250 | 1.13 | stand dx20 h250 |
@@ -146,15 +146,15 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.55 | gait 00 | 1.55 | gait 00 |
 | LF-06_NUT_M3_ISO4032@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 1.66 | stand dx67.5 h250 | 1.66 | stand dx67.5 h250 |
 | LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-3 | 1.70 | stand dx67.5 h160 | 1.70 | stand dx67.5 h160 |
-| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | gait 28 |
+| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | stand dx67.5 h210 |
 | BR-02_BEARING_623ZZ@B : LF-06_NUT_M3_ISO4032@B | - |  | 1.90 | all |
 | LF-03_SCREW_M3x20_ISO7380@H1 : A/MK-02_STS3215_MOUNT | 2.00 | gait 22 | 2.00 | gait 22 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx20 h250 | 2.00 | stand dx20 h250 |
 | LG-05_FEMUR : LG-06_TIBIA | 2.00 | ref | 2.00 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H2 : A/MK-02_STS3215_MOUNT | 2.00 | gait 35 | 2.00 | gait 35 |
-| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | gait 27 | 2.00 | gait 27 |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 10 | 2.00 | gait 10 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h210 | 2.00 | stand dx67.5 h210 |
-| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | gait 29 | 2.00 | gait 29 |
-| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 05 | 2.00 | gait 05 |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h170 | 2.00 | stand dx67.5 h170 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-13_SCREW_M2x25_PAN-4 | 2.06 | gait 23 | 2.06 | gait 23 |
 | LF-02_SCREW_M3x8_ISO7380@C4 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h160 | 2.06 | stand dx67.5 h160 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h250 | 2.06 | stand dx67.5 h250 |
@@ -166,10 +166,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-02_SCREW_M3x8_ISO7380@C1 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H3 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.14 | gait 28 | 2.14 | gait 28 |
-| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | stand dx67.5 h170 | 2.14 | stand dx67.5 h170 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | gait 36 | 2.14 | gait 36 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 2.25 | stand dx67.5 h250 | 2.25 | stand dx67.5 h250 |
 | LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-1 | 2.30 | gait 00 | 2.30 | gait 00 |
-| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | stand dx20 h220 | 2.30 | stand dx20 h220 |
+| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | gait 23 | 2.30 | gait 23 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C3 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
@@ -187,7 +187,7 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | BR-02_BEARING_623ZZ@A : LF-06_NUT_M3_ISO4032@A | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@Q : LF-06_NUT_M3_ISO4032@Q | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@P : LF-06_NUT_M3_ISO4032@P | - |  | 2.60 | all |
-| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx67.5 h230 | 2.62 | stand dx67.5 h230 |
+| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx20 h170 | 2.62 | stand dx20 h170 |
 | LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.65 | gait 13 | 2.65 | gait 13 |
 | LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.65 | stand dx20 h250 | 2.65 | stand dx20 h250 |
 | LF-06_NUT_M3_ISO4032@R1 : BR-03_BEARING_61705@H | 2.75 | all | 2.75 | all |

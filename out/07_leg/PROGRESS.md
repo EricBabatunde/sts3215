@@ -4,12 +4,10 @@ Branch `leg-rebuild`. Newest entry at the bottom. Pictures are in `renders/`. Da
 
 ## Open flags, to sort out later
 
-Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F7, F11 and F16 are closed.
+Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F9, F11 and F16 are closed.
 
 | # | Flag | Recommendation | When |
 |---|---|---|---|
-| F8 | The hip spacer flange (33.80) is under the 35.40 hub height limit. Its real gap to the kit's M2 heads is 0.50. | Accept, and add the exception to the rule | Any time |
-| F9 | The pin screw tip at B shows 0.80 under the lever. It never passes over the hub. | Accept | Any time |
 | F10 | Only 1.8 of wall beside the disc screw holes in the crank and the hip spacer | Check it in the FEA | FEA (P7) |
 | F12 | The foot (LG-08) has no material chosen | Choose a grippy material | When ground contact is settled |
 | F13 | `leg_model.FOOT_Z` (53.77) is the outer edge of the rev4 contact ring, 3.42 outboard of the foot axis | Update `leg_model.py`, and decide whether to use the foot centre | P3-2 |
@@ -22,7 +20,7 @@ Also to carry forward: the inboard roll limit (blueprint B-P3-13) is not yet in 
 ## Where the brief and the interface file disagree
 
 Recorded here as the brief asks. Each one has a working choice so the job can go on; each needs a yes or no from Eric.
-Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee screw part of D2 (F4). The rest of D2 is F8, and D3 is F9.
+Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee screw part of D2 (F4). The rest of D2 (F8) and D3 (F9) were closed on 27 December 2026.
 
 | # | Disagreement | Working choice |
 |---|---|---|
@@ -49,3 +47,4 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 - **2026-12-27, F4 and F5 decided**: Eric chose an M3x25 knee screw (LF-04) instead of the M3x30, and no bearing bosses in the tibia. The tip now ends at 38.78, inside the fork, so the knee screw part of D2 is closed. The tibia is unchanged. Both assemblies rebuilt and every check run again.
 - **2026-12-27, F6 decided**: Eric removed the FUNAAB letters from LG-05 FEMUR. The 2.0 deep pocket stays, blank. This closes D4. Both assemblies rebuilt and every check run again. New flag F17: the bearing seats have no print allowance yet.
 - **2026-12-27, LG-09 BEARING_RETAINER and LG-03 ROCKER v3 (F3)**: Eric asked for a screwed retaining ring. LG-09 has three ears and three M3x8 screws into captive nuts in the rocker. The rocker lost its one-piece lip and gained three screw holes and a small lug. Nearest gaps: ring screws to femur 0.55, long link to ring 2.41. Every check run again and passed. Also closed: F11 (colours) and F16 (requirements). The open flags are listed at the top of this file.
+- **2026-12-27, F8 and F9 closed**: Eric accepted both. The LG-07 flange exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py`, which the hub-rule check now reads; the B screw tip is noted with the pin-joint rule. No geometry changed. Still open: F10, F12 to F15, F17.
