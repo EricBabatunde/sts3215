@@ -7,7 +7,7 @@ from leg import leg_interface as L, limb as M
 HUB_C = dict(cover=(0.42, 0.43, 0.46), kit=(0.62, 0.64, 0.68))
 SECTION_C = {"LG-01": (0.85, 0.33, 0.10), "LG-02": (0.20, 0.45, 0.70), "LG-03": (0.75, 0.15, 0.12),
              "LG-04": (0.30, 0.55, 0.80), "LG-05": (0.90, 0.55, 0.20), "LG-06": (0.55, 0.20, 0.50),
-             "LG-07": (0.95, 0.80, 0.25), "LB": (0.80, 0.64, 0.25), "BR": (0.35, 0.65, 0.40), "LF": (0.55, 0.56, 0.58),
+             "LG-07": (0.95, 0.80, 0.25), "LG-09": (0.20, 0.70, 0.85), "LB": (0.80, 0.64, 0.25), "BR": (0.35, 0.65, 0.40), "LF": (0.55, 0.56, 0.58),
              "MH": (0.70, 0.72, 0.76)}
 
 
@@ -97,6 +97,30 @@ def sections_sheet():
     return path
 
 
+def retainer_sheet():
+    """the rocker with its bearing and retainer, and a section through H and the 130 deg screw."""
+    import math
+    leg = M.leg_bodies("LG-04B")
+    (hx, hy), col = L.PINS["H"], lambda b: SECTION_C.get(b.name[:5], SECTION_C.get(b.name[:2], HUB_C["kit"]))
+    sel = [(b.shape, col(b)) for b in leg if b.group == "ROCKER" or b.name.startswith("BR-03")]
+    fig, ax = plt.subplots(1, 3, figsize=(21, 7.4))
+    ax[0].imshow(shot(sel, (0, 0, 1), (0, 1, 0), size=(1000, 1000), focus=(98, 36, 42), scale=44))
+    ax[1].imshow(shot(sel, (-0.5, -0.9, 1.1), (0, 0, 1), size=(1000, 1000), focus=(98, 36, 42), scale=44))
+    box = cq.Solid.makeBox(120, 60, 60, cq.Vector(-60, 0, 20)).rotate(cq.Vector(), cq.Vector(0, 0, 1), 130)
+    box = box.moved(cq.Location(cq.Vector(hx, hy, 0)))
+    static, disc = M.hub_bodies()
+    cut = [(b.shape.intersect(box), col(b)) for b in leg + static + disc]
+    a = math.radians(130)
+    ax[2].imshow(shot([c for c in cut if c[0].Solids()], (math.sin(a), -math.cos(a), 0), (0, 0, 1), size=(1400, 1000),
+                      focus=(hx, hy, 43), scale=20))
+    for x, n in zip(ax, ("rocker, 61705 and LG-09 retainer (blue), outboard", "from outboard and below",
+                         "section through H and the 130 deg screw, outboard is up")):
+        x.axis("off"); x.set_title(n)
+    path = os.path.join(OUT, "BEARING_RETAINER_FITTED.png")
+    fig.tight_layout(); fig.savefig(path, dpi=150); plt.close(fig)
+    return path
+
+
 def links_sheet():
     from leg import lg04_long_link as a, lg04b_long_link_623zz as b, rev4
     old = rev4.on_pins(a.OLD, a.PART)
@@ -105,7 +129,7 @@ def links_sheet():
                   ("rev4 body 22", [(old, (0.55, 0.60, 0.68))])], dpi=150)
 
 
-ALL = dict(links=links_sheet, iso=iso_sheet, sections=sections_sheet, poses=lambda: poses_sheet("LG-04"),
+ALL = dict(links=links_sheet, retainer=retainer_sheet, iso=iso_sheet, sections=sections_sheet, poses=lambda: poses_sheet("LG-04"),
            posesB=lambda: poses_sheet("LG-04B"))
 
 

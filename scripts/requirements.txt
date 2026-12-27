@@ -1,3 +1,5 @@
 numpy
 scipy
+shapely                   # only for cad/leg/build_leg.py (limb checks)
+python-fcl                # only for cad/leg/build_leg.py (limb checks)
 cadquery-ocp==8.0.1.1.0   # only for step_measure.py; needs Python 3.11 to 3.14

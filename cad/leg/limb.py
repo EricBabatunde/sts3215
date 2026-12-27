@@ -15,7 +15,7 @@ from check_assy import common_volume, TOL_V
 from leg import leg_interface as L, lf_hardware as H
 from leg.leg_common import S, PIN, disc_points, Z_PIN_HEAD, Z_NUT_TOP, Z_NUT_TOP_LEVER
 from leg import (lg01_knee_crank as lg01, lg02_short_link as lg02, lg03_rocker as lg03, lg04_long_link as lg04,
-                 lg04b_long_link_623zz as lg04b, lg05_femur as lg05, lg06_tibia as lg06, lg07_hip_spacer as lg07, lg08_foot as lg08)
+                 lg04b_long_link_623zz as lg04b, lg05_femur as lg05, lg06_tibia as lg06, lg07_hip_spacer as lg07, lg08_foot as lg08, lg09_bearing_retainer as lg09)
 
 VARIANTS = {"LG-04": lg04, "LG-04B": lg04b}
 GROUP_PART = dict(FEMUR="FEMUR", CRANK="KNEE_CRANK", ROCKER="ROCKER", SHORT="SHORT_LINK", LONG="LONG_LINK",
@@ -93,13 +93,17 @@ def leg_bodies(variant="LG-04"):
 
     long_ = VARIANTS[variant]
     for m, g in ((lg01, "CRANK"), (lg02, "SHORT"), (lg03, "ROCKER"), (long_, "LONG"), (lg05, "FEMUR"),
-                 (lg07, "FEMUR"), (lg06, "TIBIA"), (lg08, "TIBIA")):
+                 (lg07, "FEMUR"), (lg06, "TIBIA"), (lg08, "TIBIA"), (lg09, "ROCKER")):
         add(m, g)
     # disc screws
     for i, p in enumerate(disc_points("C")):
         add(H.ScrewCrank, "CRANK", _at(p, lg01.Z_CB), f"C{i + 1}")
     for i, p in enumerate(disc_points("H")):
         add(H.ScrewHip, "FEMUR", _at(p, lg05.Z_CB), f"H{i + 1}")
+    # bearing retainer: M3x8 into captive nuts in the rocker
+    for i, p in enumerate(lg03.retainer_points()):
+        add(H.ScrewCrank, "ROCKER", _at(p, S["retainer"][1]), f"R{i + 1}")
+        add(H.Nut, "ROCKER", _at(p, Z_NUT_TOP - L.M3["nut_t"]), f"R{i + 1}")
     # bearings
     add(H.Bearing61705, "FEMUR", _at(PIN["H"], S["b61705"][0]), "H")
     for i, (z0, _) in enumerate(S["b623_knee"]):
@@ -204,6 +208,8 @@ def is_joint(a, b):
     for x, y, tx in ((la, lb, ta), (lb, la, tb)):
         if x.startswith("BR-03") and y.startswith("LG-03"):
             return "H bearing seat"
+        if x.startswith("BR-03") and y.startswith("LG-09"):
+            return "retainer on the H bearing"
         if x.startswith("LB-01") and y.startswith("LG-04"):
             return f"{tx} bushing"
         if x.startswith("LG-04_") and y[:5] in ("LG-03", "LG-06"):

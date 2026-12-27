@@ -136,8 +136,10 @@ NEW_STACK = dict(
     # LG-03 ROCKER ('Servo CAM offset mod')
     rocker=(z(34.75), z(43.75)),                        # 35.40..44.40 (underside = Z_SWEEP_MIN)
     rocker_bearing_seat=z(37.35),                       # 38.00 seat shoulder (dia 30..32)
-    rocker_lip=z(41.35),                                # 42.00 retaining lip underside (dia 29..32)
-    rocker_pocket_floor=z(38.75),                       # 39.40 (rev4: 4.0 thick web between P and Q)
+    rocker_top=z(41.35) - 0.10,                         # 41.90 top face round the bearing: 0.10 under the outer
+                                                        # ring, so the retainer clamps the bearing     [Default]
+    # LG-09 BEARING_RETAINER: screwed to the rocker, holds the 61705 outer ring (replaces the rev4 lip)
+    retainer=(z(41.35), z(41.35) + 1.80),               # 42.00..43.80; M3 heads to 45.45, 0.55 under the femur
     rocker_link_seat=z(40.75) - CLR_Z_LAYER,            # 41.10 link seats at P and Q (+ PIN_BOSS to 41.40)
     # LG-05 FEMUR ('RIGHT upper leg')
     femur_boss=(z(37.35), z(55.35)),                    # 38.00..56.00, boss dia 24.85 through the 61705

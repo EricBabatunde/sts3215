@@ -10,7 +10,7 @@ FLAGS = """
 |---|---|---|
 | F1 | **Decided by Eric, 27 December 2026: LG-04B** (blueprint B-P3-12), 623ZZ at pivots P and B. | Closed. LG-04B has the same joint as A and Q, no reamed running fit and 0.30 clear on both faces. It costs {dm:.1f} g and two more parts per leg, and leaves {fb:.2f} instead of {fa:.2f} to the femur. |
 | F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to {r0:.2f} deg, and has 0.5 mm left at {r5:.2f} deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | **Decided by Eric, 27 December 2026** (blueprint B-P3-13): inboard roll at most 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
-| F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
+| F3 | **Decided by Eric, 27 December 2026: screwed retaining ring.** LG-09 BEARING_RETAINER replaces the one-piece lip: three ears, three M3x8 into captive nuts in the rocker (LG-03 v3). | Closed. The 61705 goes in after printing and can be replaced. Fit the ring before the femur, which covers its screws. |
 | F4 | **Decided by Eric, 27 December 2026: knee screw M3x25** instead of the rev4 M3x30, which ended 3.22 below the fork. | Closed. Its tip is at 38.78: 0.22 through the captive nut and 1.78 inside the fork. |
 | F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
 | F6 | **Decided by Eric, 27 December 2026: no FUNAAB letters.** The 2.0 deep pocket stays, blank. | Closed. The stroke width question (D4) goes with it. |
@@ -18,13 +18,13 @@ FLAGS = """
 | F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is {sp:.2f} to the kit's M2 heads. | Accept, and add the exception to the rule. |
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | Accept: they never pass over the hub. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
-| F11 | Theme colours: `pla_red` structure, `pla_grey` links. | Keep. |
+| F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
 | F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
 | F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. Both sit 3.42 outboard of the foot axis: the rev4 foot axis is at Z 50.35 [measured], and 53.77 is the outer edge of its contact ring. | Update `leg_model.py` in P3-2, not now, and decide then whether the trace point should be the foot centre (Z 51.00 here). It moves the foot track by 6.84 in total. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | Take it into the gait tables in P3-2. |
 | F15 | The tibia is {tb:.1f} g against {to:.1f} g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
-| F16 | `build_leg.py` needs `shapely` and `python-fcl`, which are not in `scripts/requirements.txt`. | Add them when you next touch that file. |
-| F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. Not raised before. | Keep the nominal sizes in the CAD. Set one print allowance for all seats at the build phase (P10), when the printer is known. |
+| F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
+| F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
 """
 
 
@@ -35,12 +35,12 @@ def load(stage):
 def notes(m):
     """the labelled paragraphs of a part docstring -> bullets."""
     doc = re.sub(r"\s*\n\s+(?!\d+ )", " ", m.__doc__)
-    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v1", "WASHER RECESS", "ASSEMBLY", "PRINT"]
+    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v2", "FIT", "WASHER RECESS", "ASSEMBLY", "PRINT"]
     out = []
     for k in keys:
-        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|WASHER RECESS|ASSEMBLY:|PRINT:|Features)|$)", doc, re.S)
+        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|WASHER RECESS|ASSEMBLY:|FIT:|PRINT:|Features)|$)", doc, re.S)
         if g:
-            out.append(f"- **{k.capitalize() if k != 'CHANGED FROM v1' else 'Changed from v1'}:** {' '.join(g.group(1).split())}")
+            out.append(f"- **{k.capitalize() if k != 'CHANGED FROM v2' else 'Changed from v2'}:** {' '.join(g.group(1).split())}")
     return "\n".join(out).replace("Changed from rev4", "Changed from rev4").replace("see LEG_LOG print notes.", "support needed under the web or plate.")
 
 
@@ -88,7 +88,7 @@ def write():
           "| Part | New (g) | Rev4 (g) | Rev4 bodies |", "|---|---|---|---|"]
     for n in PARTS:
         m = importlib.import_module("leg." + n)
-        t.append(f"| {m.PN} {m.NAME} | {ms['part'][m.PN]:.1f} | {ms['rev4'][m.PN]:.1f} | {', '.join(map(str, m.OLD))} |")
+        t.append(f"| {m.PN} {m.NAME} | {ms['part'][m.PN]:.1f} | {'%.1f' % ms['rev4'][m.PN] if m.OLD else '-'} | {', '.join(map(str, m.OLD)) or 'new part'} |")
     old = sum(g for k, g in ms["rev4"].items() if k != "LG-04B")
     t += [f"| **Printed, with LG-04** | **{pr['LG-04']:.1f}** | **{old:.1f}** | |", f"| **Printed, with LG-04B** | **{pr['LG-04B']:.1f}** | **{old:.1f}** | |", "",
           "The foot is counted as solid PLA in both columns.", "", "| Hardware | g each | LG-04 | LG-04B |", "|---|---|---|---|"]

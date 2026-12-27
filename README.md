@@ -62,7 +62,7 @@ out/                     generated STEP files (committed so they open without Py
   04_mount_kit/          MK-01..05 + STS3215_MOUNT_KIT_DEMO.step
   05_motor_hub/          MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
   06_roll_mount/         RM-01 + ROLL_SERVO_ASSEMBLY.step
-  07_leg/                LG-01..08, hardware/, two RIGHT_FRONT_LIMB_ASSEMBLY files, renders/, checks/,
+  07_leg/                LG-01..09, hardware/, two RIGHT_FRONT_LIMB_ASSEMBLY files, renders/, checks/,
                          LEG_LOG.md, PROGRESS.md
   MEASUREMENT_LOG.md     stated vs measured values, flags, decisions
 ```
@@ -89,8 +89,8 @@ out/                     generated STEP files (committed so they open without Py
 ## Building
 
 Requires the CadQuery env at `~/.venvs/cad` (CadQuery 2.8, OCP, matplotlib), built with
-`uv pip install cadquery matplotlib`. The leg build also needs `shapely` and `python-fcl`. The leg scripts need `pip install -r scripts/requirements.txt`
-(numpy, scipy).
+`uv pip install cadquery matplotlib`. The leg scripts need `pip install -r scripts/requirements.txt`
+(numpy, scipy, and `shapely` and `python-fcl` for the leg build).
 
 ```bash
 cd cad
@@ -252,8 +252,8 @@ No ribs or reinforcement have been added yet; results from this pass decide wher
 
 ## Next steps
 
-1. Review the hub and roll mount.
+1. Review the hub, the roll mount and the right front limb (open flags: `out/07_leg/PROGRESS.md`).
 2. Stress analysis of all parts and assemblies (you, SolidWorks).
-3. Leg parts on branch `leg-rebuild` (brief: `docs/tasks/leg_rebuild_brief.md`), then review and merge.
+3. Merge branch `leg-rebuild` after the review; mirror the left leg.
 4. Cable paths into the body.
 5. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.

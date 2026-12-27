@@ -2,9 +2,27 @@
 
 Branch `leg-rebuild`. Newest entry at the bottom. Pictures are in `renders/`. Dates are UTC.
 
+## Open flags, to sort out later
+
+Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F7, F11 and F16 are closed.
+
+| # | Flag | Recommendation | When |
+|---|---|---|---|
+| F8 | The hip spacer flange (33.80) is under the 35.40 hub height limit. Its real gap to the kit's M2 heads is 0.50. | Accept, and add the exception to the rule | Any time |
+| F9 | The pin screw tip at B shows 0.80 under the lever. It never passes over the hub. | Accept | Any time |
+| F10 | Only 1.8 of wall beside the disc screw holes in the crank and the hip spacer | Check it in the FEA | FEA (P7) |
+| F12 | The foot (LG-08) has no material chosen | Choose a grippy material | When ground contact is settled |
+| F13 | `leg_model.FOOT_Z` (53.77) is the outer edge of the rev4 contact ring, 3.42 outboard of the foot axis | Update `leg_model.py`, and decide whether to use the foot centre | P3-2 |
+| F14 | The body sits 3.50 lower for the same leg pose | Take it into the gait tables | P3-2 |
+| F15 | The tibia is 68.1 g against 61.2 g in rev4 | Reduce it | Weight pass |
+| F17 | Bearing seats are at exact bearing size | Decided: exact sizes now, Eric adds print allowances | Before printing (P10) |
+
+Also to carry forward: the inboard roll limit (blueprint B-P3-13) is not yet in the gait tables or the firmware, and blueprint item O9 (long link to roll mount, 0.99 at 20 deg inboard in this model) closes at P3-3.
+
 ## Where the brief and the interface file disagree
 
 Recorded here as the brief asks. Each one has a working choice so the job can go on; each needs a yes or no from Eric.
+Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee screw part of D2 (F4). The rest of D2 is F8, and D3 is F9.
 
 | # | Disagreement | Working choice |
 |---|---|---|
@@ -30,3 +48,4 @@ Recorded here as the brief asks. Each one has a working choice so the job can go
 - **2026-12-27, F2 decided, blueprint revision 1.4**: Eric approved B-P3-12 (623ZZ at P and B) and B-P3-13 (inboard roll at most 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it). No geometry changed. The limit still has to go into the gait tables and the firmware.
 - **2026-12-27, F4 and F5 decided**: Eric chose an M3x25 knee screw (LF-04) instead of the M3x30, and no bearing bosses in the tibia. The tip now ends at 38.78, inside the fork, so the knee screw part of D2 is closed. The tibia is unchanged. Both assemblies rebuilt and every check run again.
 - **2026-12-27, F6 decided**: Eric removed the FUNAAB letters from LG-05 FEMUR. The 2.0 deep pocket stays, blank. This closes D4. Both assemblies rebuilt and every check run again. New flag F17: the bearing seats have no print allowance yet.
+- **2026-12-27, LG-09 BEARING_RETAINER and LG-03 ROCKER v3 (F3)**: Eric asked for a screwed retaining ring. LG-09 has three ears and three M3x8 screws into captive nuts in the rocker. The rocker lost its one-piece lip and gained three screw holes and a small lug. Nearest gaps: ring screws to femur 0.55, long link to ring 2.41. Every check run again and passed. Also closed: F11 (colours) and F16 (requirements). The open flags are listed at the top of this file.

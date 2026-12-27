@@ -64,7 +64,8 @@ def sheet(path, rows, dpi=150):
 
 def part_sheet(mod, solid, extra=()):
     from leg import rev4
-    old = rev4.on_pins(mod.OLD, mod.PART)
     rows = [(f"{mod.PN} {mod.NAME}", [(solid, COLOURS[mod.MAT])])] + list(extra)
-    rows.append(("rev4 " + "+".join(f"body {i}" for i in mod.OLD), [(old, (0.55, 0.60, 0.68))]))
+    if mod.OLD:                                # a new part has nothing to compare with
+        old = rev4.on_pins(mod.OLD, mod.PART)
+        rows.append(("rev4 " + "+".join(f"body {i}" for i in mod.OLD), [(old, (0.55, 0.60, 0.68))]))
     return sheet(os.path.join(OUT, f"{mod.PN}_{mod.NAME}.png"), rows)
