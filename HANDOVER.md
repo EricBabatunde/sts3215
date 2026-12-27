@@ -193,6 +193,13 @@ Low poses matter for standing up and lowering. These gaps leave out print tolera
 4. **Assemble the new limb** and check interference at roll -20°, 0° and +20°. Record the minimum clearance (O9, F-05).
 5. **Close P3-1** when everything fits with no interference and Eric confirms. Then go to P3-2.
 
+### 5.5 Right front limb, 27 December 2026
+
+The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/`) on branch `leg-rebuild`, draft pull request 1. This covers steps 2 and 4 of 5.4 in the model; the P3-3 check in SolidWorks is still to do. The current assembly is `out/07_leg/RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`.
+
+- Decisions made by Eric are in blueprint revision 1.4 (B-P3-12, B-P3-13) and in `out/07_leg/LEG_LOG.md`, section 3.
+- **Flags still open** (F10, F12 to F15, F17) are listed at the top of `out/07_leg/PROGRESS.md` with when each one is due. F13 and F14 belong to P3-2.
+
 ## 6. Simulation and motion studies
 
 ### 6.1 The loop

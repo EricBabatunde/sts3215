@@ -95,6 +95,10 @@ SPIGOT_R = 10.50             # anything bolted to a disc stays inside r 10.50 be
 Z_SPIGOT_TOP = Z_M2_HEAD + CLR_Z_MOVING     # 33.80
 Z_SWEEP_MIN = Z_EAR_BOLT + CLR_Z_MOVING + 0.05   # 35.40: lowest underside of any part that sweeps over
                              # the hub outside r 10.50 of its own axis
+SWEEP_MIN_EXCEPTIONS = {    # parts allowed below Z_SWEEP_MIN outside SPIGOT_R (closed flag F8, Eric, 27 Dec 2026)
+    "LG-07": "hip spacer flange (dia 29) from Z_SPIGOT_TOP 33.80: inside r 14.5 of H it passes over the kit A "
+             "M2 heads only (Z 33.30), 0.50 clear = CLR_Z_MOVING; the ear bolt heads start at r 16.8",
+}
 CENTRE_POCKET_D = 7.0        # pocket over the horn screw head in anything bolted to a disc,
 Z_CENTRE_POCKET_TOP = 36.00  # reaching at least this Z (head top 35.45)
 
@@ -136,15 +140,16 @@ NEW_STACK = dict(
     # LG-03 ROCKER ('Servo CAM offset mod')
     rocker=(z(34.75), z(43.75)),                        # 35.40..44.40 (underside = Z_SWEEP_MIN)
     rocker_bearing_seat=z(37.35),                       # 38.00 seat shoulder (dia 30..32)
-    rocker_lip=z(41.35),                                # 42.00 retaining lip underside (dia 29..32)
-    rocker_pocket_floor=z(38.75),                       # 39.40 (rev4: 4.0 thick web between P and Q)
+    rocker_top=z(41.35) - 0.10,                         # 41.90 top face round the bearing: 0.10 under the outer
+                                                        # ring, so the retainer clamps the bearing     [Default]
+    # LG-09 BEARING_RETAINER: screwed to the rocker, holds the 61705 outer ring (replaces the rev4 lip)
+    retainer=(z(41.35), z(41.35) + 1.80),               # 42.00..43.80; M3 heads to 45.45, 0.55 under the femur
     rocker_link_seat=z(40.75) - CLR_Z_LAYER,            # 41.10 link seats at P and Q (+ PIN_BOSS to 41.40)
     # LG-05 FEMUR ('RIGHT upper leg')
     femur_boss=(z(37.35), z(55.35)),                    # 38.00..56.00, boss dia 24.85 through the 61705
     femur_shoulder=z(41.40),                            # 42.05, over the 61705 inner ring (0.05 gap)
     femur_plate=(z(45.35), z(55.35)),                   # 46.00..56.00, 10.0 thick, mid-plane 51.00
-    femur_pocket_floor=z(53.35),                        # 54.00 (2.0 deep pockets; FUNAAB letters rise
-                                                        # from this floor to the top face 56.00)
+    femur_pocket_floor=z(53.35),                        # 54.00 (2.0 deep pocket, left blank)
     femur_knee_bore_floors=(z(47.65), z(53.05)),        # 48.30 / 53.70, dia 10 bores for the 623s
     # LG-02 SHORT_LINK and LG-04 LONG_LINK
     links=(z(40.75), z(50.75)),                         # 41.40..51.40, mid-plane 46.40
@@ -161,7 +166,7 @@ NEW_STACK = dict(
     tibia_upper_fork=(z(57.35), z(64.35)),              # 58.00..65.00
     tibia_ankle=(z(42.35), z(58.35)),                   # 43.00..59.00, mid-plane 51.00
     b623_knee=((z(43.65), z(47.65)), (z(53.05), z(57.05))),   # 44.30..48.30 / 53.70..57.70
-    knee_screw=(z(33.13), z(63.13)),                    # M3x30 ISO 7046, 33.78..63.78
+    knee_screw=(z(63.13) - 25.0, z(63.13)),             # M3x25 ISO 7046, 38.78..63.78 (rev4: M3x30)
     # LG-08 FOOT ('Foot low profile')
     foot=(z(41.42), z(59.28)),                          # 42.07..59.93, mid-plane 51.00
 )
@@ -174,6 +179,8 @@ Z_LINK_MID = z(45.75)        # 46.40: link mid-plane
 # (623ZZ inner ring at A and Q, rev4 bushing at P and B) stands on a PIN_BOSS on the seat and is capped
 # by an M3 washer + bolt head; the bolt ends in a captive M3 nut pocketed in the underside of the seat
 # part, its tip no lower than that underside (the crank and rocker sweep over the hub heads).
+# Exception (closed flag F9, Eric, 27 Dec 2026): at B the standard M3x16 tip shows 0.80 below the tibia lever
+# (Z 36.20); allowed because B never passes over the hub, and the tip stays above Z_SWEEP_MIN.
 PIN_BOSS_D = 5.0                                  # = 623 inner ring OD region / bushing OD
 PIN_BOSS_TOP = NEW_STACK["links"][0]              # 41.40 = link underside
 Z_CAP_UNDER = NEW_STACK["links"][1] + CLR_Z_LAYER # 51.70 washer underside over every link pin

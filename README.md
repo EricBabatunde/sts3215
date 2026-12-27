@@ -29,7 +29,7 @@ SolidWorks FeatureWorks can recognise features instead of leaving a dead "Import
 | Roll servo mount (RM-xx) | First draft, waiting for review |
 | Knee linkage re-optimisation | Done (blueprint rev 1.3, B-P3-09/11): joint45 pins, servo 2 travel 45° per step |
 | Leg layer heights (Z stack) | Done: `cad/leg/leg_interface.py` (rev4 stack + 0.65, new hip spacer and knee crank) |
-| Leg parts (crank, links, rocker, femur, tibia) | Briefed for a cloud session: `docs/tasks/leg_rebuild_brief.md`, branch `leg-rebuild` |
+| Right front limb (LG-xx) | First draft, waiting for review: `out/07_leg/LEG_LOG.md`. No interference over the gait and stand-up range |
 | Cable paths | Not started |
 | Stress analysis (all parts and assemblies) | Planned, run by you in SolidWorks |
 
@@ -50,6 +50,7 @@ cad/                     CadQuery build scripts
   kit/                   mount kit (build_kit.py); interface.py = shared interface numbers
   hub/                   motor hub (build_hub.py)
   roll/                  roll servo mount (build_roll.py)
+  leg/                   right front limb (build_leg.py); leg_interface.py = every number of the leg
   lib/, measure/         export library, geometry helpers, STEP inspection tools
   verify.py, check_assy.py, compare.py, render.py, make_log.py, flags.py, registry.py
   reference_sts3215/     servo source files (see below)
@@ -61,6 +62,8 @@ out/                     generated STEP files (committed so they open without Py
   04_mount_kit/          MK-01..05 + STS3215_MOUNT_KIT_DEMO.step
   05_motor_hub/          MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
   06_roll_mount/         RM-01 + ROLL_SERVO_ASSEMBLY.step
+  07_leg/                LG-01..09, hardware/, two RIGHT_FRONT_LIMB_ASSEMBLY files, renders/, checks/,
+                         LEG_LOG.md, PROGRESS.md
   MEASUREMENT_LOG.md     stated vs measured values, flags, decisions
 ```
 
@@ -87,7 +90,7 @@ out/                     generated STEP files (committed so they open without Py
 
 Requires the CadQuery env at `~/.venvs/cad` (CadQuery 2.8, OCP, matplotlib), built with
 `uv pip install cadquery matplotlib`. The leg scripts need `pip install -r scripts/requirements.txt`
-(numpy, scipy).
+(numpy, scipy, and `shapely` and `python-fcl` for the leg build).
 
 ```bash
 cd cad
@@ -95,6 +98,7 @@ cd cad
 ~/.venvs/cad/bin/python kit/build_kit.py    # mount kit + demo assembly
 ~/.venvs/cad/bin/python hub/build_hub.py    # motor hub + checks (~90 s)
 ~/.venvs/cad/bin/python roll/build_roll.py  # roll servo mount + checks (~100 s)
+~/.venvs/cad/bin/python leg/build_leg.py -j 4   # right front limb + checks, 4 stages at a time (a few minutes)
 ```
 
 Each script ends with `ALL OK` or lists its failures. `make_log.py` reruns the vendor shape
@@ -111,6 +115,7 @@ comparison (slow) and caches it in `cad/compare_results.json`.
 - Mount kit: the servo slides fully in with both discs fitted.
 - Hub: screwdriver access to the disc screws, roll motion ±60° clear of the roll servo's kit.
 - Roll mount: a stand-in hub rolls ±90° without contact.
+- Right front limb: every pair of parts over 40 gait and 20 stand-up poses, and ±20° of roll.
 
 ## Coordinate frame (servo)
 
@@ -247,8 +252,8 @@ No ribs or reinforcement have been added yet; results from this pass decide wher
 
 ## Next steps
 
-1. Review the hub and roll mount.
+1. Review the hub, the roll mount and the right front limb (open flags: `out/07_leg/PROGRESS.md`).
 2. Stress analysis of all parts and assemblies (you, SolidWorks).
-3. Leg parts on branch `leg-rebuild` (brief: `docs/tasks/leg_rebuild_brief.md`), then review and merge.
+3. Merge branch `leg-rebuild` after the review; mirror the left leg.
 4. Cable paths into the body.
 5. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.

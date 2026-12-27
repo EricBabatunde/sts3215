@@ -1,0 +1,323 @@
+# Right front limb: leg log
+
+Written by `cad/leg/leg_log.py`; do not edit by hand. Lengths in mm, limb frame, reference pose. All clearances are [model].
+Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed], [Default] = my choice, open to change.
+
+## 1. Checks
+
+| Check | LG-04 (bushings) | LG-04B (623ZZ) |
+|---|---|---|
+| 3 Static, reference pose | 147 close pairs, 0 interferences | 152 close pairs, 0 interferences |
+| 4 Sweep, 40 gait + 20 stand-up poses | 0 interferences | 0 interferences |
+| 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
+| 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
+| 6 Hub rules | pass (LG-07 flange accepted, F8); crank pocket to 36.00 | pass (LG-07 flange accepted, F8); crank pocket to 36.00 |
+
+Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes within 0.01, Z extents) pass for every part. `build_leg.py` prints them.
+
+How the sweep works: collision meshes within 0.02 of the surfaces prove which pairs stay apart. Every pair they cannot clear gets an exact solid intersection, and more than 1e-3 mm3 fails. The minimum distances are exact, at the poses the meshes pick out.
+
+The disagreements D1 to D4 between the brief and the interface file are in `PROGRESS.md`.
+
+## 2. Pivots P and B: LG-04 or LG-04B
+
+| | LG-04 (bushings) | LG-04B (623ZZ) |
+|---|---|---|
+| Link, solid PLA | 9.2 g | 10.8 g |
+| Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
+| Whole leg, printed + hardware | 196.1 g, 39 hardware parts | 199.7 g, 41 hardware parts |
+| Eye diameter | 10.0 | 15.0 |
+| Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
+| Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
+| Smallest gap to the hip bearing | 0.40 at stand dx67.5 h250 | 0.40 at stand dx67.5 h250 |
+| Running surface | PLA on brass [assumed], reamed fit | ball bearing |
+
+**Chosen: LG-04B** (Eric, 27 December 2026). The current limb is `RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`. LG-04 stays in the tables as the comparison.
+
+## 3. Flags for Eric
+
+| # | Flag | Recommendation |
+|---|---|---|
+| F1 | **Decided by Eric, 27 December 2026: LG-04B** (blueprint B-P3-12), 623ZZ at pivots P and B. | Closed. LG-04B has the same joint as A and Q, no reamed running fit and 0.30 clear on both faces. It costs 3.6 g and two more parts per leg, and leaves 1.09 instead of 1.55 to the femur. |
+| F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to 18.75 deg, and has 0.5 mm left at 18.00 deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | **Decided by Eric, 27 December 2026** (blueprint B-P3-13): inboard roll at most 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
+| F3 | **Decided by Eric, 27 December 2026: screwed retaining ring.** LG-09 BEARING_RETAINER replaces the one-piece lip: three ears, three M3x8 into captive nuts in the rocker (LG-03 v3). | Closed. The 61705 goes in after printing and can be replaced. Fit the ring before the femur, which covers its screws. |
+| F4 | **Decided by Eric, 27 December 2026: knee screw M3x25** instead of the rev4 M3x30, which ended 3.22 below the fork. | Closed. Its tip is at 38.78: 0.22 through the captive nut and 1.78 inside the fork. |
+| F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
+| F6 | **Decided by Eric, 27 December 2026: no FUNAAB letters.** The 2.0 deep pocket stays, blank. | Closed. The stroke width question (D4) goes with it. |
+| F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
+| F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit. Its smallest real gap is 0.50 to the kit's M2 heads. | **Closed by Eric, 27 December 2026:** accepted; the exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py` and the hub-rule check reads it from there. |
+| F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
+| F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
+| F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
+| F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
+| F13 | `FOOT_Z_REF` is 54.42 here and `leg_model.FOOT_Z` is 53.77. Both sit 3.42 outboard of the foot axis: the rev4 foot axis is at Z 50.35 [measured], and 53.77 is the outer edge of its contact ring. | Update `leg_model.py` in P3-2, not now, and decide then whether the trace point should be the foot centre (Z 51.00 here). It moves the foot track by 6.84 in total. |
+| F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | Take it into the gait tables in P3-2. |
+| F15 | The tibia is 68.1 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
+| F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
+| F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
+
+## 4. Masses
+
+Solid PLA at 1.24 g/cm3 [assumed, solid]. Rev4 is the same density on the rev4 STEP volumes, before any weight reduction.
+
+| Part | New (g) | Rev4 (g) | Rev4 bodies |
+|---|---|---|---|
+| LG-01 KNEE_CRANK | 6.6 | 2.7 | 8, 30 |
+| LG-02 SHORT_LINK | 8.1 | 3.1 | 18 |
+| LG-03 ROCKER | 19.2 | 19.4 | 12 |
+| LG-04 LONG_LINK | 9.2 | 7.8 | 22 |
+| LG-04B LONG_LINK_623ZZ | 10.8 | 7.8 | 22 |
+| LG-05 FEMUR | 41.2 | 46.9 | 10 |
+| LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
+| LG-06 TIBIA | 68.1 | 61.2 | 19 |
+| LG-08 FOOT | 2.0 | 1.8 | 21 |
+| LG-09 BEARING_RETAINER | 1.2 | - | new part |
+| **Printed, with LG-04** | **158.8** | **145.2** | |
+| **Printed, with LG-04B** | **160.3** | **145.2** | |
+
+The foot is counted as solid PLA in both columns.
+
+| Hardware | g each | LG-04 | LG-04B |
+|---|---|---|---|
+| BR-02_BEARING_623ZZ | 1.50 | 4 | 6 |
+| BR-03_BEARING_61705 | 7.90 | 1 | 1 |
+| LB-01_BUSHING_5x3x10 | 1.06 | 2 | 0 |
+| LF-01_SCREW_M3x16_ISO7380 | 1.11 | 4 | 4 |
+| LF-02_SCREW_M3x8_ISO7380 | 0.66 | 8 | 8 |
+| LF-03_SCREW_M3x20_ISO7380 | 1.33 | 4 | 4 |
+| LF-04_SCREW_M3x25_ISO7046 | 1.51 | 1 | 1 |
+| LF-05_WASHER_M3_ISO7089 | 0.12 | 4 | 4 |
+| LF-06_NUT_M3_ISO4032 | 0.36 | 8 | 8 |
+| LF-07_SPACER_5x3.2 | 0.57 | 2 | 4 |
+| LF-08_INSERT_M3x4 | 0.23 | 1 | 1 |
+| **Total (g)** | | **37.3** | **39.4** |
+
+Bearings [datasheet]: SKF product pages, 623 at 0.0015 kg and W 61705 at 0.0079 kg. The first is the open 623, so the shields are not included. The second is the stainless type; no SKF page was found for the plain 61705. Other hardware is volume x density: steel 7.85, brass 8.4 g/cm3 [assumed].
+
+## 5. Clearances from the sweep
+
+Smallest distance over all 60 poses, for pairs that move relative to each other. Pairs over 3.0 are left out; `checks/limb_*.json` has all pairs under 5.0. "All" means the pair looks the same in every pose. Seats and running fits, which touch on purpose, are listed below the table.
+
+| Pair | LG-04 | Pose | LG-04B | Pose |
+|---|---|---|---|---|
+| LG-02_SHORT_LINK : LF-05_WASHER_M3_ISO7089@A | 0.30 | all | 0.30 | all |
+| LG-02_SHORT_LINK : LF-05_WASHER_M3_ISO7089@Q | 0.30 | all | 0.30 | all |
+| LG-04 / LG-04B LONG LINK : LG-06_TIBIA | - |  | 0.30 | ref |
+| LG-04 / LG-04B LONG LINK : LF-05_WASHER_M3_ISO7089@P | 0.30 | all | 0.30 | all |
+| LG-04 / LG-04B LONG LINK : LF-05_WASHER_M3_ISO7089@B | 0.30 | all | 0.30 | all |
+| LG-06_TIBIA : BR-02_BEARING_623ZZ@K1 | 0.30 | all | 0.30 | all |
+| LG-06_TIBIA : BR-02_BEARING_623ZZ@K2 | 0.30 | all | 0.30 | all |
+| LG-03_ROCKER : LG-04 / LG-04B LONG LINK | - |  | 0.30 | ref |
+| LG-01_KNEE_CRANK : LG-02_SHORT_LINK | 0.30 | ref | 0.30 | ref |
+| LG-02_SHORT_LINK : LG-03_ROCKER | 0.30 | ref | 0.30 | ref |
+| LG-04 / LG-04B LONG LINK : BR-03_BEARING_61705@H | 0.40 | stand dx67.5 h250 | 0.40 | stand dx67.5 h250 |
+| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 03 | 0.50 | gait 03 |
+| LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@A | 0.50 | all | 0.50 | all |
+| LG-04 / LG-04B LONG LINK : LF-07_SPACER_5x3.2@P | - |  | 0.50 | all |
+| LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@Q | 0.50 | all | 0.50 | all |
+| LG-04 / LG-04B LONG LINK : LF-07_SPACER_5x3.2@B | - |  | 0.50 | all |
+| LG-07_HIP_SPACER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 0.50 | ref | 0.50 | ref |
+| LG-07_HIP_SPACER : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 0.50 | ref | 0.50 | ref |
+| LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-4 | 0.55 | stand dx20 h170 | 0.55 | stand dx20 h170 |
+| LG-01_KNEE_CRANK : B/MK-04_BOLT_M3x10_PAN-1 | 0.55 | gait 32 | 0.55 | gait 32 |
+| LG-01_KNEE_CRANK : B/MK-04_BOLT_M3x10_PAN-2 | 0.55 | ref | 0.55 | ref |
+| LG-03_ROCKER : A/MK-04_BOLT_M3x10_PAN-1 | 0.55 | ref | 0.55 | ref |
+| LG-03_ROCKER : A/MK-04_BOLT_M3x10_PAN-2 | 0.55 | ref | 0.55 | ref |
+| LG-03_ROCKER : A/MK-04_BOLT_M3x10_PAN-3 | 0.55 | gait 00 | 0.55 | gait 00 |
+| LG-03_ROCKER : A/MK-04_BOLT_M3x10_PAN-4 | 0.55 | gait 30 | 0.55 | gait 30 |
+| LG-03_ROCKER : B/MK-04_BOLT_M3x10_PAN-4 | 0.55 | gait 26 | 0.55 | gait 26 |
+| LG-05_FEMUR : LF-02_SCREW_M3x8_ISO7380@R3 | 0.55 | gait 00 | 0.55 | gait 00 |
+| LG-07_HIP_SPACER : A/MK-02_STS3215_MOUNT | 0.78 | gait 15 | 0.78 | gait 15 |
+| LG-01_KNEE_CRANK : B/MK-02_STS3215_MOUNT | 0.78 | stand dx20 h180 | 0.78 | stand dx20 h180 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 33 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h170 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | stand dx67.5 h230 | 0.81 | stand dx67.5 h230 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h250 | 0.81 | stand dx20 h250 |
+| LF-02_SCREW_M3x8_ISO7380@R2 : A/MK-04_BOLT_M3x10_PAN-1 | 0.95 | ref | 0.95 | ref |
+| LG-04 / LG-04B LONG LINK : LG-05_FEMUR | 1.55 | stand dx67.5 h250 | 1.09 | stand dx20 h160 |
+| LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-1 | 1.13 | stand dx20 h250 | 1.13 | stand dx20 h250 |
+| LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-2 | 1.13 | gait 27 | 1.13 | gait 27 |
+| LF-01_SCREW_M3x16_ISO7380@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.35 | gait 03 | 1.35 | gait 03 |
+| LF-02_SCREW_M3x8_ISO7380@R3 : B/MK-04_BOLT_M3x10_PAN-4 | 1.39 | stand dx67.5 h250 | 1.39 | stand dx67.5 h250 |
+| LG-05_FEMUR : LG-09_BEARING_RETAINER | 1.50 | gait 15 | 1.50 | gait 15 |
+| LG-05_FEMUR : LF-04_SCREW_M3x25_ISO7046@K | 1.50 | all | 1.50 | all |
+| LF-06_NUT_M3_ISO4032@R2 : A/MK-04_BOLT_M3x10_PAN-1 | 1.55 | ref | 1.55 | ref |
+| LF-06_NUT_M3_ISO4032@R3 : B/MK-04_BOLT_M3x10_PAN-4 | 1.55 | gait 32 | 1.55 | gait 32 |
+| LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.55 | gait 00 | 1.55 | gait 00 |
+| LF-06_NUT_M3_ISO4032@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 1.66 | stand dx67.5 h250 | 1.66 | stand dx67.5 h250 |
+| LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-3 | 1.70 | stand dx67.5 h160 | 1.70 | stand dx67.5 h160 |
+| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | stand dx67.5 h210 |
+| BR-02_BEARING_623ZZ@B : LF-06_NUT_M3_ISO4032@B | - |  | 1.90 | all |
+| LF-03_SCREW_M3x20_ISO7380@H1 : A/MK-02_STS3215_MOUNT | 2.00 | gait 22 | 2.00 | gait 22 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx20 h250 | 2.00 | stand dx20 h250 |
+| LG-05_FEMUR : LG-06_TIBIA | 2.00 | ref | 2.00 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H2 : A/MK-02_STS3215_MOUNT | 2.00 | gait 35 | 2.00 | gait 35 |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 10 | 2.00 | gait 10 |
+| LF-02_SCREW_M3x8_ISO7380@C2 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h210 | 2.00 | stand dx67.5 h210 |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h170 | 2.00 | stand dx67.5 h170 |
+| LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-13_SCREW_M2x25_PAN-4 | 2.06 | gait 23 | 2.06 | gait 23 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h160 | 2.06 | stand dx67.5 h160 |
+| LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h250 | 2.06 | stand dx67.5 h250 |
+| LF-03_SCREW_M3x20_ISO7380@H2 : A/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h250 | 2.06 | stand dx67.5 h250 |
+| LG-01_KNEE_CRANK : A/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.10 | stand dx67.5 h160 | 2.10 | stand dx67.5 h160 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-3 | 2.10 | gait 00 | 2.10 | gait 00 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.10 | gait 28 | 2.10 | gait 28 |
+| LG-03_ROCKER : B/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.10 | gait 00 | 2.10 | gait 00 |
+| LF-02_SCREW_M3x8_ISO7380@C1 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H3 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.14 | gait 28 | 2.14 | gait 28 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | gait 36 | 2.14 | gait 36 |
+| LF-02_SCREW_M3x8_ISO7380@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 2.25 | stand dx67.5 h250 | 2.25 | stand dx67.5 h250 |
+| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-1 | 2.30 | gait 00 | 2.30 | gait 00 |
+| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | gait 23 | 2.30 | gait 23 |
+| LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H1 : A/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H2 : A/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H3 : A/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
+| LF-06_NUT_M3_ISO4032@R3 : BR-03_BEARING_61705@H | 2.38 | all | 2.38 | all |
+| LF-06_NUT_M3_ISO4032@R2 : BR-03_BEARING_61705@H | 2.38 | all | 2.38 | all |
+| LG-04 / LG-04B LONG LINK : LG-09_BEARING_RETAINER | 2.58 | stand dx67.5 h250 | 2.41 | stand dx67.5 h250 |
+| LF-03_SCREW_M3x20_ISO7380@H3 : A/ST-13_SCREW_M2x25_PAN-4 | 2.48 | stand dx67.5 h250 | 2.48 | stand dx67.5 h250 |
+| LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-4 | 2.50 | stand dx67.5 h160 | 2.50 | stand dx67.5 h160 |
+| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@P | 2.60 | ref | - |  |
+| BR-02_BEARING_623ZZ@A : LF-06_NUT_M3_ISO4032@A | 2.60 | all | 2.60 | all |
+| BR-02_BEARING_623ZZ@Q : LF-06_NUT_M3_ISO4032@Q | 2.60 | all | 2.60 | all |
+| BR-02_BEARING_623ZZ@P : LF-06_NUT_M3_ISO4032@P | - |  | 2.60 | all |
+| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx20 h170 | 2.62 | stand dx20 h170 |
+| LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.65 | gait 13 | 2.65 | gait 13 |
+| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.65 | stand dx20 h250 | 2.65 | stand dx20 h250 |
+| LF-06_NUT_M3_ISO4032@R1 : BR-03_BEARING_61705@H | 2.75 | all | 2.75 | all |
+| LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-4 | 2.81 | stand dx67.5 h250 | 2.81 | stand dx67.5 h250 |
+| LF-02_SCREW_M3x8_ISO7380@R3 : B/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.86 | gait 39 | 2.86 | gait 39 |
+| LG-01_KNEE_CRANK : A/MK-02_STS3215_MOUNT | 2.90 | stand dx20 h160 | 2.90 | stand dx20 h160 |
+| BR-02_BEARING_623ZZ@K1 : LF-06_NUT_M3_ISO4032@K | 2.90 | all | 2.90 | all |
+| LG-03_ROCKER : A/MK-02_STS3215_MOUNT | 2.90 | ref | 2.90 | ref |
+| LG-03_ROCKER : B/MK-02_STS3215_MOUNT | 2.90 | ref | 2.90 | ref |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.94 | gait 32 | 2.94 | gait 32 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.94 | gait 24 | 2.94 | gait 24 |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.94 | stand dx67.5 h250 | 2.94 | stand dx67.5 h250 |
+| LF-02_SCREW_M3x8_ISO7380@C2 : B/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.94 | stand dx67.5 h160 | 2.94 | stand dx67.5 h160 |
+
+Touching on purpose: A bearing, B bearing, B bushing, H bearing seat, K bearing, P bearing, P bushing, Q bearing, bushed link on the pin boss edge, retainer on the H bearing.
+
+A/ is the hip servo with its mount kit, B/ the knee-drive servo.
+
+## 6. Roll clearances
+
+Nearest leg part to RM-01 or a roll servo kit. Over 6.0 is not measured. The sign is that of `leg_interface.roll_about_axis`: + swings the foot **inboard**, the opposite of the blueprint's joint sign (positive = outboard).
+
+| Roll | Pose | LG-04 | LG-04B | Nearest pair (LG-04B) |
+|---|---|---|---|---|
+| -20 | ref | 4.44 | 4.44 | LG-03_ROCKER : RM-01_ROLL_SERVO_MOUNT |
+| -20 | gait 32 | 5.74 | 5.74 | LG-03_ROCKER : R/MK-02_STS3215_MOUNT |
+| -20 | gait 00 | 5.83 | 5.83 | LG-03_ROCKER : R/MK-02_STS3215_MOUNT |
+| -20 | gait 36 | 5.51 | 5.51 | LG-03_ROCKER : R/MK-02_STS3215_MOUNT |
+| -10 | ref | 4.19 | 4.19 | LG-03_ROCKER : RM-01_ROLL_SERVO_MOUNT |
+| -10 | gait 32 | > 6 | > 6 |  |
+| -10 | gait 00 | > 6 | > 6 |  |
+| -10 | gait 36 | 5.47 | 5.47 | LG-03_ROCKER : RM-01_ROLL_SERVO_MOUNT |
+| +0 | ref | > 6 | > 6 |  |
+| +0 | gait 32 | > 6 | > 6 |  |
+| +0 | gait 00 | > 6 | > 6 |  |
+| +0 | gait 36 | > 6 | > 6 |  |
+| +10 | ref | > 6 | > 6 |  |
+| +10 | gait 32 | > 6 | > 6 |  |
+| +10 | gait 00 | > 6 | > 6 |  |
+| +10 | gait 36 | > 6 | > 6 |  |
+| +20 | ref | 0.99 | 0.99 | LG-04B_LONG_LINK_623ZZ : RM-01_ROLL_SERVO_MOUNT |
+| +20 | gait 32 | 0.99 | 0.99 | LG-04B_LONG_LINK_623ZZ : RM-01_ROLL_SERVO_MOUNT |
+| +20 | gait 00 | 0.99 | 0.99 | LG-04B_LONG_LINK_623ZZ : RM-01_ROLL_SERVO_MOUNT |
+| +20 | gait 36 | 0.99 | 0.99 | LG-04B_LONG_LINK_623ZZ : RM-01_ROLL_SERVO_MOUNT |
+
+## 7. Parts
+
+Stated values come from the brief or `leg_interface.py`.
+
+### LG-01 KNEE_CRANK
+
+- **Stated:** arm Z 35.40..41.10, pin boss dia 5.0 to 41.40, spigot dia 21.0 from 33.10, centre pocket dia 7.0 to Z 36.00, 4 x M3 on PCD 14, CA 42.304 [model].
+- **Measured:** horn hub dia 15.75, arm 3.0 thick with concave sides down to a dia 7.0 tip, arm length 35.12; body 30: 5.5 square x 4.2 washer that lifted the link to its plane.
+- **Chosen:** hub dia 25.0 (2.2 wall outside the dia 6.6 counterbores), eye dia 12.0 at A (2.7 round the nut pocket corners), arm waist 12.0 wide, M3x8 ISO 7380-1 disc screws.
+- **Changed from rev4:** one part instead of horn + square washer; bolted to the disc instead of splined; longer arm (new pins); 5.7 thick instead of 3.0 so the nut is captive inside it; the row of 5 link holes is gone (one pin position only).
+- **Print:** neither face is flat (spigot below, 0.3 pin boss above): support needed under the web or plate.
+
+### LG-02 SHORT_LINK
+
+- **Stated:** Z 41.40..51.40, AQ 49.234 [model], 623ZZ 3 x 10 x 4 [datasheet], sleeve to 51.70.
+- **Measured:** 45.0 between pins, 10.0 thick, eyes dia 7.0 with dia 5.0 bores, plain bar 6.0 wide between square-shouldered ends, R0.5 edges.
+- **Chosen:** eyes dia 15.0 (2.5 wall round the dia 10.0 seat), waist 9.0 wide, flanks R40.
+- **Changed from rev4:** 623ZZ bearings instead of bushings, so the eyes grow from 7 to 15; longer (new pins); tapered waist instead of the stepped bar.
+- **Print:** top face (51.40) on the bed, bearing seats up.
+
+### LG-03 ROCKER
+
+- **Stated:** Z 35.40..44.40, bearing seat 38.00, top face round the bearing 41.90, link seats 41.10, pin bosses to 41.40; HQ 42.552, HP 31.990 [model].
+- **Measured:** bearing ring dia 39.0; eyes dia 18.0 at P and Q; concave flanks R40.5; crown arc R64.2 over P and Q; bore dia 30.0 below the seat, dia 32.0 seat, one-piece lip dia 29.0 over the bearing.
+- **Chosen:** retainer screws on r 21.5 from H at 30, 130 and 290 deg; lug R5.3 for the 290 deg screw, which falls outside the bearing ring; crown rib 6.0 outside the line P-Q; link pockets dia 26.0 at P and dia 35.0 at Q (rev4 29.0); nut pockets and pin bosses (common pin rule).
+- **Changed from rev4:** arms 42.55 / 31.99 at 120 deg (rev4 43.0 / 43.2 at 102.6 deg); captive nuts; the lip is now a separate screwed ring, so the bearing goes in after printing and can be replaced.
+- **Changed from v2:** lip, lip notch and the pocket between P and Q removed; top face lowered to 41.90; screw holes and lug added. (v2 opened v1 up where the sweep found the links cutting the lip and the Q pocket rim.)
+- **Assembly:** press the 61705 in from the top, put LG-09 on it, three M3x8 (LF-02) into M3 nuts from below. Do this before the femur goes on: the femur covers the screws.
+- **Print:** underside (35.40) on the bed.
+
+### LG-04 LONG_LINK
+
+- **Stated:** end pads Z 41.40..51.40, web 42.40..50.40, PB 139.010 [model], bushing 5 x 3 x 10.
+- **Measured:** 131.0 between pins, end pads 7.0 wide with dia 5.0 bores, web 5.0 wide x 8.0.
+- **Chosen:** eyes dia 10.0 (2.5 wall round the dia 5.0 bore), web 6.0 wide, R20 fillets from eye to web.
+- **Changed from rev4:** longer (new pins); round eyes concentric with the pins instead of square pads; web 1 mm wider for the longer free length.
+- **Washer recess:** the bushing is 10.0 long, so on the 41.40 pin boss it ends at 51.40, not at the 51.70 washer height. The washer therefore sits at 51.40 on this variant, and the recess keeps 0.30 between it and the link.
+- **Print:** on one eye face; the web is 1.0 above the bed and needs support (as rev4).
+
+### LG-04B LONG_LINK_623ZZ
+
+- **Stated:** as LG-04; 623ZZ 3 x 10 x 4 [datasheet], sleeve LF-07 to the washer at 51.70.
+- **Chosen:** eyes dia 15.0 (2.5 wall round the dia 10.0 seat).
+- **Changed from rev4:** bearings instead of bushings; otherwise as LG-04.
+- **Print:** top eye faces on the bed, seats up; the web is 1.0 above the bed and needs support.
+
+### LG-05 FEMUR
+
+- **Stated:** plate Z 46.00..56.00, hub boss dia 24.85 from 38.00, shoulder 42.05, knee bore floors 48.30 / 53.70, pocket floor 54.00, HK 129.996 [model].
+- **Measured:** plate 10.0 thick, straight taper from R15.0 at H to R10.5 at K, 4.0 x 45 top bevel; bolt counterbores dia 6.6 with floor 51.35 (= 52.00 here), centre bore dia 5.7; web hole at K dia 4.5. FUNAAB engraved 2.0 deep, strokes 1.14.
+- **Chosen:** hub R13.8, knee eye R10.5 (rev4), waist on the long-link side, M3x20 ISO 7380-1 hip screws, knee web hole dia 6.0 (clear of the 623 inner ring, as in the links).
+- **Changed from rev4:** hub R15 -> R13.8 and the waist, because the shorter rocker P arm brings the long link close (eye 14.6 from the femur line at the lowest stand-up pose, link 18.4 from H at the highest); 0.5 chamfers instead of the 4.0 bevel (theme); no centre bore, which left 0.9 of wall to the counterbores; no FUNAAB letters, the pocket is left blank (Eric, 27 December 2026).
+- **Print:** neither face is flat all over (hub boss below, open pocket above): support needed under the web or plate.
+
+### LG-07 HIP_SPACER
+
+- **Stated:** spigot dia 21.0, Z 33.10..33.80; flange dia 29.0, Z 33.80..38.00; bore dia 7.0 (horn screw head dia 5.6 to Z 35.45); 4 holes on PCD 14.
+- **Measured:** plain washer dia 29.0 x 3.0, bore dia 7.0, 4 x dia 3.0 on PCD 14.14.
+- **Chosen:** holes dia 3.4 (M3 clearance).
+- **Changed from rev4:** spigot added, thicker (4.9 instead of 3.0) because the new disc face is lower; holes opened from 3.0 to 3.4.
+- **Print:** top face (38.00) on the bed, spigot up.
+
+### LG-06 TIBIA
+
+- **Stated:** Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00, lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at 63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
+- **Measured:** knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad, pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick at the knee to 16.0 at the ankle, fork slot closed 29 from K.
+- **Chosen:** lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20 to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
+- **Changed from rev4:** lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
+- **Print:** inboard face (37.00) on the bed; the slot, the tapered face and the ankle need support (as rev4).
+
+### LG-08 FOOT
+
+- **Stated:** round pad dia 17.87 with 2.2 slots, on the tibia pad, M3 insert LF-08 in the tibia. Contact face at F (Y -175.18), 8.0 below the pad face.
+- **Measured:** dia 18.0 (17.87 across the slots) x 8.0 high, four rim slots 2.2 wide, a waist groove and ten different edge radii (24 torus faces), screw recess dia 6.0 x 4.0, hole dia 2.2, contact ring from r 3.0 to 3.42.
+- **Chosen:** straight side 4.0 high, one R4.0 edge, slots 1.0 deep and full height, screw recess dia 6.6 x 4.0, hole dia 3.4, screw M3x8 ISO 7380-1 (LF-02): 4.0 of thread, the full length of the insert.
+- **Changed from rev4:** plain profile so FeatureWorks can rebuild it; hole 2.2 -> 3.4 because an M3 screw does not pass through 2.2; contact ring from r 3.3 to 4.9.
+- **Print:** tibia side on the bed, no support. Material open: solid PLA mass is given for comparison.
+
+### LG-09 BEARING_RETAINER
+
+- **Stated:** Z 42.00..43.80, inside dia 29.0 (= the 61705 outer ring inside dia, so it never touches the inner ring).
+- **Chosen:** 1.80 thick, outside dia 37.0, ears R4.0 (2.3 of wall round the hole) on the rocker's screw points, opening 12.50 from H towards 216 deg, three M3x8 ISO 7380-1 (LF-02) into captive M3 nuts (LF-06).
+- **Fit:** the ring bears on the bearing (42.00) and stays 0.10 off the rocker (41.90), so the screws clamp the outer ring.
+- **Print:** flat, either face on the bed, no support.
+
+## 8. Bought parts
+
+In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single solid envelopes and threads are cosmetic.
