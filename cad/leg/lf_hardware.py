@@ -46,15 +46,15 @@ class ScrewHip:
 
 
 class ScrewKnee:
-    """ISO 7046 M3x30: top of head at Z 0, total length 30 downward; dk 5.5, 0.40 rim, 90 deg cone."""
-    PN, NAME, MAT = "LF-04", "SCREW_M3x30_ISO7046", "steel_black"
+    """ISO 7046 M3x25: top of head at Z 0, total length 25 downward; dk 5.5, 0.40 rim, 90 deg cone."""
+    PN, NAME, MAT = "LF-04", "SCREW_M3x25_ISO7046", "steel_black"
     DK, RIM = 5.5, 0.40
 
     @staticmethod
     def build():
         c = ScrewKnee
         s = cylz(c.DK, O0, -c.RIM, 0).fuse(conez(3.0, c.DK, O0, -c.RIM - (c.DK - 3.0) / 2, -c.RIM))
-        return s.fuse(cylz(3.0, O0, -30.0, -c.RIM - 0.5)).clean()
+        return s.fuse(cylz(3.0, O0, -25.0, -c.RIM - 0.5)).clean()
 
 
 class Washer:

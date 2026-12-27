@@ -42,14 +42,14 @@
   ],
   [
    "BR-02_BEARING_623ZZ@K1",
-   "LF-04_SCREW_M3x30_ISO7046@K",
+   "LF-04_SCREW_M3x25_ISO7046@K",
    0.0,
    "all",
    "K bearing"
   ],
   [
    "BR-02_BEARING_623ZZ@K2",
-   "LF-04_SCREW_M3x30_ISO7046@K",
+   "LF-04_SCREW_M3x25_ISO7046@K",
    0.0,
    "all",
    "K bearing"
@@ -364,8 +364,8 @@
   ],
   [
    "LG-05_FEMUR",
-   "LF-04_SCREW_M3x30_ISO7046@K",
-   1.4999999999999873,
+   "LF-04_SCREW_M3x25_ISO7046@K",
+   1.499999999999987,
    "all",
    null
   ],
@@ -1201,10 +1201,10 @@
    0.0
   ],
   [
-   "LF-04_SCREW_M3x30_ISO7046@K",
+   "LF-04_SCREW_M3x25_ISO7046@K",
    "TIBIA",
    null,
-   1.5
+   0.0
   ],
   [
    "LF-06_NUT_M3_ISO4032@K",

@@ -2,7 +2,7 @@
 Old name: 'realLegRIGHT Lower Leg simple' (rev4 body 19).
 
 LIMB FRAME, reference pose. STATED (leg_interface): Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00,
-  lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x30 ISO 7046 with its head top at
+  lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at
   63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
 MEASURED (rev4 body 19): knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad,
   pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at
@@ -39,7 +39,7 @@ Z_EXT = S["tibia"]
 KNEE_R, LEVER_EYE_R = 12.0, 7.5
 S_SLOT, S_T0, S_T1 = 22.0, 20.0, 85.0          # along K -> F: slot end, taper start and end
 STEP_B = 20.0                                   # lever step, from B toward K
-Z_KNEE_NUT = 41.40                              # knee nut 39.00..41.40: works with M3x30 and with M3x25
+Z_KNEE_NUT = 41.40                              # knee nut 39.00..41.40: M3x25 tip at 38.78, 0.22 through it
 RECESS_D = 6.6
 # ankle and foot interface, relative to F (rev4)
 ANKLE_C, ANKLE_R, ANKLE_HW = (1.942, 13.500), 7.0, 8.942

@@ -25,7 +25,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 192.6 g, 33 hardware parts | 196.2 g, 35 hardware parts |
+| Whole leg, printed + hardware | 192.3 g, 33 hardware parts | 195.9 g, 35 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -41,8 +41,8 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F1 | **Decided by Eric, 27 December 2026: LG-04B** (blueprint B-P3-12), 623ZZ at pivots P and B. | Closed. LG-04B has the same joint as A and Q, no reamed running fit and 0.30 clear on both faces. It costs 3.6 g and two more parts per leg, and leaves 1.09 instead of 1.55 to the femur. |
 | F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to 18.75 deg, and has 0.5 mm left at 18.00 deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | **Decided by Eric, 27 December 2026** (blueprint B-P3-13): inboard roll at most 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
-| F4 | Knee screw: the M3x30 in `NEW_STACK` ends 3.22 below the fork. | Use M3x25. It still passes right through the captive nut and needs no part change. |
-| F5 | Knee: each 623ZZ has 0.30 to the fork face and nothing sits on its inner ring, as in rev4. Tightening the screw bends the forks in by 0.30 each. | Add dia 5.0 x 0.30 bosses inside both forks, as on the link pins. It changes LG-06 only. |
+| F4 | **Decided by Eric, 27 December 2026: knee screw M3x25** instead of the rev4 M3x30, which ended 3.22 below the fork. | Closed. Its tip is at 38.78: 0.22 through the captive nut and 1.78 inside the fork. |
+| F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
 | F6 | FUNAAB strokes are 1.14 wide (rev4 size), under the 1.6 wall rule, and raised (D4). | Widen to 1.6, or engrave as in rev4. Both are one function in `lg05_femur.py`. |
 | F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
 | F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is 0.50 to the kit's M2 heads. | Accept, and add the exception to the rule. |
@@ -83,12 +83,12 @@ The foot is counted as solid PLA in both columns.
 | LF-01_SCREW_M3x16_ISO7380 | 1.11 | 4 | 4 |
 | LF-02_SCREW_M3x8_ISO7380 | 0.66 | 5 | 5 |
 | LF-03_SCREW_M3x20_ISO7380 | 1.33 | 4 | 4 |
-| LF-04_SCREW_M3x30_ISO7046 | 1.79 | 1 | 1 |
+| LF-04_SCREW_M3x25_ISO7046 | 1.51 | 1 | 1 |
 | LF-05_WASHER_M3_ISO7089 | 0.12 | 4 | 4 |
 | LF-06_NUT_M3_ISO4032 | 0.36 | 5 | 5 |
 | LF-07_SPACER_5x3.2 | 0.57 | 2 | 4 |
 | LF-08_INSERT_M3x4 | 0.23 | 1 | 1 |
-| **Total (g)** | | **34.5** | **36.6** |
+| **Total (g)** | | **34.2** | **36.3** |
 
 Bearings [datasheet]: SKF product pages, 623 at 0.0015 kg and W 61705 at 0.0079 kg. The first is the open 623, so the shields are not included. The second is the stainless type; no SKF page was found for the plain 61705. Other hardware is volume x density: steel 7.85, brass 8.4 g/cm3 [assumed].
 
@@ -134,7 +134,7 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-2 | 1.13 | gait 27 | 1.13 | gait 27 |
 | LF-01_SCREW_M3x16_ISO7380@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.35 | gait 03 | 1.35 | gait 03 |
 | LG-03_ROCKER : LG-05_FEMUR | 1.50 | gait 16 | 1.50 | gait 16 |
-| LG-05_FEMUR : LF-04_SCREW_M3x30_ISO7046@K | 1.50 | all | 1.50 | all |
+| LG-05_FEMUR : LF-04_SCREW_M3x25_ISO7046@K | 1.50 | all | 1.50 | all |
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.55 | gait 00 | 1.55 | gait 00 |
 | LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-3 | 1.70 | stand dx67.5 h160 | 1.70 | stand dx67.5 h160 |
 | LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | gait 28 |
@@ -280,7 +280,7 @@ Stated values come from the brief or `leg_interface.py`.
 
 ### LG-06 TIBIA
 
-- **Stated:** Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00, lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x30 ISO 7046 with its head top at 63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
+- **Stated:** Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00, lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at 63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
 - **Measured:** knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad, pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick at the knee to 16.0 at the ankle, fork slot closed 29 from K.
 - **Chosen:** lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20 to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
 - **Changed from rev4:** lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
@@ -296,4 +296,4 @@ Stated values come from the brief or `leg_interface.py`.
 
 ## 8. Bought parts
 
-In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x30 (ISO 7046), LF-05 washer (ISO 7089), LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single solid envelopes and threads are cosmetic.
+In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single solid envelopes and threads are cosmetic.

@@ -11,8 +11,8 @@ FLAGS = """
 | F1 | **Decided by Eric, 27 December 2026: LG-04B** (blueprint B-P3-12), 623ZZ at pivots P and B. | Closed. LG-04B has the same joint as A and Q, no reamed running fit and 0.30 clear on both faces. It costs {dm:.1f} g and two more parts per leg, and leaves {fb:.2f} instead of {fa:.2f} to the femur. |
 | F2 | **Roll near full reach.** At the highest stand-up pose (foot 250 below H, dx 67.5) the long link touches RM-01 when the leg is rolled 20 deg with the foot inboard. It is free up to {r0:.2f} deg, and has 0.5 mm left at {r5:.2f} deg. Every other gait and stand-up pose is clear at 20 deg both ways. A coarse grid beyond the listed poses gives the same 18.75 deg wherever the leg is close to straight (for example 240 below H, dx 85). The brief does not list these poses for the roll check, so check 5 passes. | **Decided by Eric, 27 December 2026** (blueprint B-P3-13): inboard roll at most 15 deg when the foot is more than 240 below H or more than 67.5 ahead of it. No part change. |
 | F3 | The 61705 is trapped between its seat and the lip of the rocker, as in rev4. | Pause the print at Z 42.00, press the bearing in flush, resume. A screwed retaining ring is the alternative if you do not want to print over a bearing. |
-| F4 | Knee screw: the M3x30 in `NEW_STACK` ends 3.22 below the fork. | Use M3x25. It still passes right through the captive nut and needs no part change. |
-| F5 | Knee: each 623ZZ has 0.30 to the fork face and nothing sits on its inner ring, as in rev4. Tightening the screw bends the forks in by 0.30 each. | Add dia 5.0 x 0.30 bosses inside both forks, as on the link pins. It changes LG-06 only. |
+| F4 | **Decided by Eric, 27 December 2026: knee screw M3x25** instead of the rev4 M3x30, which ended 3.22 below the fork. | Closed. Its tip is at 38.78: 0.22 through the captive nut and 1.78 inside the fork. |
+| F5 | **Decided by Eric, 27 December 2026: no bearing bosses in the tibia.** 0.30 bosses would leave no clearance to slide the femur in (slot 14.0, bearings 13.4 over both). The forks stay 0.30 off each 623ZZ, so the femur can float 0.60 sideways, as in rev4. | Assembly note: tighten the knee screw only until the head seats and the knee still swings freely. Tightened hard, the forks press on both bearing rings and the knee rubs. A snug screw can work loose, so secure it at the build stage. |
 | F6 | FUNAAB strokes are 1.14 wide (rev4 size), under the 1.6 wall rule, and raised (D4). | Widen to 1.6, or engrave as in rev4. Both are one function in `lg05_femur.py`. |
 | F7 | Bushing D1: 10.0 long, 0.30 short of the 51.70 washer height. | Closed by F1: LG-04B has no bushings. |
 | F8 | Hub rule D2: the hip spacer flange (33.80) is under the 35.40 limit, because `NEW_STACK` says so. Its smallest real gap is {sp:.2f} to the kit's M2 heads. | Accept, and add the exception to the rule. |
@@ -124,7 +124,7 @@ def write():
     for n in PARTS:
         m = importlib.import_module("leg." + n)
         t += ["", f"### {m.PN} {m.NAME}", "", notes(m)]
-    t += ["", "## 8. Bought parts", "", "In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x30 (ISO 7046), LF-05 washer (ISO 7089), "
+    t += ["", "## 8. Bought parts", "", "In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), "
           "LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single "
           "solid envelopes and threads are cosmetic.", ""]
     p = os.path.join(OUT, "LEG_LOG.md")
