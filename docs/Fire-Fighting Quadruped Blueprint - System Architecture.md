@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.4 | 27 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.5 | 27 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -114,22 +114,23 @@ Principles:
  servo 1 -> femur H->K ; tibia pivots at K ; foot F is fixed on the tibia
 ```
 
-Pin centres at the model reference pose, leg frame `[measured]`, agreed with the model to 0.01 to 0.1 mm:
+Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eric's SolidWorks assembly (`cad/assem24 limb/Assem24_straight.STEP`), agreed with the CAD to 0.002 mm. The pose is the one the readings were taken in (servo 1 +8.22, servo 2 -21.58 degrees from the CAD reference pose); any pose defines the same linkage:
 
 | Point | X | Y | | Point | X | Y |
 |---|---|---|---|---|---|---|
-| H hip | 95.15 | 24.25 | | P rocker, long link | 62.75 | 52.49 |
-| C servo 2 | 115.15 | -4.75 | | B lever pin | -14.10 | -53.60 |
-| A crank pin | 147.55 | 8.40 | | K knee | 14.18 | -77.45 |
-| Q rocker, short link | 129.77 | 49.73 | | F foot | 108.18 | -178.68 |
+| H hip | 94.05 | 27.75 | | P rocker, long link | 69.72 | 48.52 |
+| C servo 2 | 121.55 | -8.25 | | B lever pin | -15.40 | -61.38 |
+| A crank pin | 162.66 | 1.75 | | K knee | 28.45 | -84.48 |
+| Q rocker, short link | 134.18 | 41.91 | | F foot | 100.74 | -202.20 |
 
-- Lengths `[model]` from the pins: femur 130.0, tibia (knee to foot) 138.1, long link 131.0, short link 45.0, crank 35.0, lever 37.0, rocker arms 43.0 each.
-- Foot Z 53.77 at roll 0. Roll axis runs along X at (Y, Z) = (9.75, 10.0), 14.5 mm below the hip `[measured]`. The foot is 43.77 mm outboard of it.
-- Start pose of the existing tables: foot (122.24, -188.43, 53.77), hip 212.7 mm above the foot, foot 27 mm ahead of the hip.
-- Single-servo closure limits from the reference pose `[model]`: servo 1 +65 / -55 degrees, servo 2 +71 / -81 degrees.
-- Roll range: +/-20 degrees inspected with no interference `[simulated]`; minimum clearance value never recorded (O9). **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
+- Lengths `[model]` from the pins: femur 130.0, tibia (knee to foot) 138.1, long link 139.0, short link 49.2, crank 42.3, lever 49.6, rocker arms 42.6 (Q) and 32.0 (P).
+- Foot Z 51.00 at roll 0: the centre of the foot's flat contact face (F13). Roll axis runs along X at (Y, Z) = (9.75, 10.0), 18.00 mm below the hip `[measured]`. The foot is 41.00 mm outboard of it.
+- Eric's SolidWorks assembly has its origin on the roll axis: leg frame = SolidWorks frame + (0, 9.75, 10.0).
+- Start pose of the tables and motion studies (Eric, 27 December 2026): foot (104.05, -212.25, 51.00), hip 240 mm above the foot, foot 10 mm ahead of the hip.
+- Closure: servo 1 alone never locks the linkage; servo 2 alone locks at +115 degrees from the start pose `[model]`. Interference, not closure, sets the working limits.
+- Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at +20 degrees `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
+- rev4 (CLS6336) values for the record: H (95.15, 24.25), C (115.15, -4.75), A (147.55, 8.40), Q (129.77, 49.73), P (62.75, 52.49), B (-14.10, -53.60), K (14.18, -77.45), F (108.18, -178.68); foot Z 53.77; start foot (122.24, -188.43).
 
-These values belong to the CLS6336HV stand-in CAD and **will change** with the ST3215 rework.
 
 **STS3215 hub (B-P3-09, 26 December 2026):** the rebuilt motor hub (CadQuery, `cad/hub/`) places servo 2 (C) at H + (27.5, -36.0), so H to C is 45.30 instead of 35.23 `[model]`. The crank, short link and rocker Q arm (`Servo CAM offset mod`) are re-optimised for servo torque. Femur, tibia, lever, long link and the rocker P arm are held relative to H. New pins are read in P3-2. **B-P3-11:** the rocker P arm, long link and lever are freed as well, optimised jointly with the knee drive (servo 2 travel capped at 45 deg per gait cycle); H, K, femur and tibia length held.
 
@@ -146,8 +147,8 @@ These values belong to the CLS6336HV stand-in CAD and **will change** with the S
 | Hub orientation | Front and rear hubs on the same side face the same way; the left side mirrors the right (Eric, 24 December 2026) |
 | Hip axis relative to its hub plane | 10 mm behind it, on front and rear alike, from the hub coordinates and the wheelbase screenshot |
 | Hip axes, fore and aft of the chassis centre | +95.15 (front), -115.15 (rear) mm `[model]`. The hips' midpoint is therefore 10 mm behind the chassis centre |
-| Foot track at roll 0 | 193.5 mm `[model]` (106 + 2 x 43.77) |
-| Ground clearance | hip height above foot minus 52.25 mm: 160 mm now, 188 mm at a 240 mm hip height `[model]` |
+| Foot track at roll 0 | 188.0 mm `[model]` (106 + 2 x 41.00, B-P3-14; rev4 193.5) |
+| Ground clearance | hip height above foot minus 55.75 mm (37.75 + 18.00, B-P3-14): 184.25 mm at a 240 mm hip height `[model]` (rev4 188). The 37.75 is the rev4 chassis; the RM-01 base sits about 12 mm lower than the old mount, so recheck in P3-4 |
 | Chassis centre of mass | (0.00, -37.64, -144.15) mm in the chassis frame `[measured]`. The origin cannot be on the underside as described, because a point 37.64 mm below it would be outside the chassis. Position of the origin to be confirmed (O5) |
 
 #### 5.3 Servos
@@ -188,11 +189,11 @@ Source for the ST3215: https://docs.waveshare.com/ST3215_Servo (read December 20
 | Hip height above foot | 212.7 mm | 240 mm |
 | Foot ahead of hip at touchdown | 27 mm | 67.5 mm (centres the footprint under the chassis centre) |
 | Lift order | not applicable, one leg | FL, RR, FR, RL, a quarter cycle apart |
-| Start foot in the leg frame | (122.24, -188.43) | (162.65, -215.75), current geometry only |
+| Start foot in the leg frame | (122.24, -188.43) | Start pose (B-P3-14): (104.05, -212.25), standing at mid-stance; touchdown at (161.55, -212.25) |
 
 #### 5.5 Crawl stability and foot loads `[model]`
 
-From `crawl_stability.py`: level ground, centre of mass at the chassis centre, 4.5 kg robot. "Sway" is an ideal sideways body shift of up to 25 mm, about 6 degrees of roll, repositioned instantly. Treat those rows as an upper bound.
+From `crawl_stability.py`: level ground, rows above the last one on the rev4 leg (foot 43.77 outboard), last row on the STS3215 limb (foot 41.00 outboard), centre of mass at the chassis centre, 4.5 kg robot. "Sway" is an ideal sideways body shift of up to 25 mm, about 6 degrees of roll, repositioned instantly. Treat those rows as an upper bound.
 
 | Case | Worst margin | Servo 1 peak / rms (kgf·cm) | Servo 2 peak / rms | Mass limit for 10 kgf·cm rms |
 |---|---|---|---|---|
@@ -200,9 +201,10 @@ From `crawl_stability.py`: level ground, centre of mass at the chassis centre, 4
 | 212.7 mm, centred, duty 0.8 | 2.7 mm | 23.9 / 13.8 | 23.5 / 13.1 | 3.3 kg |
 | 235 mm, centred, duty 0.8 | 2.7 mm | 19.7 / 11.2 | 19.7 / 10.7 | 4.0 kg |
 | 240 mm, centred, duty 0.8 | 2.7 mm | 18.5 / 10.5 | 18.8 / 10.1 | 4.3 kg |
-| **240 mm, centred, duty 0.8, sway** | **19.4 mm** | **17.2 / 9.5** | **16.3 / 9.0** | **4.8 kg** |
+| 240 mm, centred, duty 0.8, sway | 19.4 mm | 17.2 / 9.5 | 16.3 / 9.0 | 4.8 kg |
 | 245 mm, centred, duty 0.8, sway | 19.4 mm | 16.0 / 8.8 | 15.3 / 8.4 | 5.1 kg |
 | 240 mm, sway, centre of mass 15 mm forward | 8.5 mm | 19.2 / 10.3 | 14.7 / 8.9 | 4.4 kg |
+| **STS3215 limb (B-P3-11, B-P3-14): 240 mm, centred, duty 0.8, sway** | **19.6 mm** | **10.1 / 5.3** | **9.7 / 5.2** | **8.5 kg** |
 
 What this means:
 1. **The crawl needs body sway.** Without it the margin is about zero, whatever the height.
@@ -384,6 +386,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.5 | 27 December 2026 | STS3215 limb pins read (P3-2); foot Z at the contact-face centre; new start pose 240 below H, 10 ahead | B-P3-14 | P3-2 gates (`--check`, `--selftest`) |
 | 1.4 | 27 December 2026 | 623ZZ bearings at pivots P and B; inboard roll limit near full reach | B-P3-12, B-P3-13 | None |
 | 1.3 | 26 December 2026 | STS3215 hub moves C (H to C 45.30); linkage (knee drive, rocker P arm, long link, lever) to be re-optimised for torque; mount masses remeasured | B-P3-09, B-P3-10, B-P3-11 | P3-2, P3-3 and every table will be rerun (L7) |
 | 1.2 | 24 December 2026 | STS3215 mass, case size, temperature limit and order code added; validated limb assembly named as rev4 | B-P3-05, B-P3-06 | None |
@@ -405,6 +408,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | B-P3-06 | §8 | `rev3 limb assembly` | `rev4 limb assembly` | Simulations were run on rev4, and its pins match the model within 0.04 mm; Eric approved | No | Applied |
 | B-P3-12 | §5.1 | Pivot type at P and B not stated (rev4 used bushings) | One 623ZZ at each of P and B, as at A and Q (long link LG-04B) | No reamed fit, 0.30 mm clear on both faces; +3.6 g per leg `[model]`; Eric approved | No | Applied |
 | B-P3-13 | §5.1 | Roll range +/-20 degrees, no interference | +/-20 degrees, but inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it | At 250 mm below and 67.5 mm ahead, the long link touches RM-01 at 20 degrees inboard and is free up to 18.75 degrees `[model]`; Eric approved | No | Applied |
+| B-P3-14 | §5.1 | rev4 pins (H 95.15, 24.25 ... F 108.18, -178.68); foot Z 53.77; roll axis 14.5 below hip; foot 43.77 outboard; start foot (122.24, -188.43, 53.77); closure limits; O9 clearance never recorded | STS3215 pins `[measured]` H (94.05, 27.75), C (121.55, -8.25), A (162.66, 1.75), Q (134.18, 41.91), P (69.72, 48.52), B (-15.40, -61.38), K (28.45, -84.48), F (100.74, -202.20); lengths femur 130.0, tibia 138.1, long link 139.0, short link 49.2, crank 42.3, lever 49.6, rocker arms 42.6 / 32.0; foot Z 51.00 (contact-face centre); roll axis 18.00 below hip; foot 41.00 outboard; start foot (104.05, -212.25, 51.00); closure line replaced; O9 0.99 mm `[model]`. Consequences: §5.2 foot track 188.0 and ground clearance 184.25, §5.4 start foot, §5.5 STS3215 row, D-03 offset | P3-2 readings (`--check` 0.01 mm, `--selftest` 1e-13), F13, start-pose decision; Eric approved | No | Applied |
 
 ### L3. Decision register
 
@@ -412,7 +416,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 |---|---|---|---|
 | D-01 | Planar six-bar leg, two servos | Validated in motion study | Decided |
 | D-02 | Third servo is a roll axis along the body | Sideways foot placement, needed for the crawl | Decided |
-| D-03 | Keep the 43.77 mm roll offset | Works; the 12.5 degree tilt that would remove it is not needed for walking. Revisit if loaded outward roll in P5 or P6 nears the limits | Decided |
+| D-03 | Keep the roll offset (43.77 mm rev4; 41.00 mm STS3215 limb, B-P3-14) | Works; the 12.5 degree tilt that would remove it is not needed for walking. Revisit if loaded outward roll in P5 or P6 nears the limits | Decided |
 | D-04 | Design mass 4.5 kg including hose and nozzle | 23 kg then 15 kg were far beyond the servos | Decided |
 | D-05 | Servo: STS3215 (ST3215) 12 V for all 12, replacing the DS3230 | Load and temperature feedback, simple wiring; Eric accepts the CAD rework and loss of IP rating | Decided, 24 Dec 2026 |
 | D-06 | Hip height 240 mm | Lowest that carries 4.5 kg with the ST3215 with a little spare, given good sway | Decided, 24 Dec 2026 |
@@ -442,7 +446,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | O6 | Battery and electronics positions | Chassis centre | P3-4 | Open |
 | O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
 | O8 | Roll mount screw positions | None | P7 | Open |
-| O9 | Minimum clearance, long link to roll mount | None | P3-3 | Open |
+| O9 | Minimum clearance, long link to roll mount | 0.99 mm at +20 degrees `[model]` (B-P3-14) | P3-3 (confirm in SolidWorks) | Open |
 | O10 | Controller, sensors, operator link | None | P8 | Open |
 | O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
 | O12 | How close to a fire, and which material | Not PLA near heat | P7, P9 | Open |

@@ -1,6 +1,7 @@
 # Rev2 quadruped leg: kinematic model, gait tables and servo conversion
 
 Status: **validated** against SolidWorks Motion Analysis (30 November 2026). Moved to the new frame (origin on the roll servo mount) and motor signs confirmed with a staged test (4 December 2026).
+**Update (P3-2, 27 December 2026):** `leg_model.py` now holds the STS3215 limb (blueprint 5.1, B-P3-14): foot Z 51.00 (contact-face centre), start pose 240 below H and 10 ahead = **mid-stance** of the decided crawl (stride 115, lift 25, duty 0.8, 4 s; `GAIT`). All generators (`--stride`, `--poses`, `--p2force`, `--softstart`, `--signtest`) start their tables at that pose, take the gait, start foot, start phase (`mid` or the old `touchdown`) and loads as arguments, and ramp foot forces in from 0 at t = 0. Numbers quoted below for the rev4 geometry are examples of the method, not current values.
 **Scope note (24 December 2026):** the project blueprint is binding for decisions, limits, chassis and phases, and wins on any conflict. Geometry and tables here are for the CLS6336HV stand-in CAD and the old stance; both change with the planned ST3215 rework. Torque percentages quoted here are against the DS3230.
 Purpose: let a person, or a model reading only this file, rebuild or modify `leg_model.py`, regenerate the Data Points CSVs for SolidWorks, and convert the same numbers into servo signals for the real leg.
 

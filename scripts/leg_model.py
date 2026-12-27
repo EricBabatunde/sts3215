@@ -24,7 +24,11 @@ from the reference pose.
 Usage:
     python leg_model.py --check          # measured vs stated lengths
     python leg_model.py --selftest       # FK/IK round trip
-    python leg_model.py                  # search the longest D-path stride, write CSVs
+    python leg_model.py --stride 115 --sway 25        # crawl gait tables from the start pose (GAIT defaults)
+    python leg_model.py --signtest | --poses | --p2force 2.36 | --softstart   # P3-3 test tables
+    python leg_model.py                  # search the longest D-path stride (duty 0.5), write CSVs
+Every table starts at START_FOOT (mid-stance of the decided crawl since P3-2). --duty, --stride, --lift, --period,
+--start-foot, --start-phase, --loads, --roll-deg and --ease override the defaults.
 """
 import argparse
 import csv
@@ -45,6 +49,10 @@ FOOT_Z = 51.00
 # start pose of the gait tables and motion studies (Eric, 27 December 2026): standing at mid-stance,
 # foot 240 below H and 10 ahead of it                                                           [Default -> decided]
 START_FOOT = (104.05, -212.25)
+START_PHASE = "mid"   # START_FOOT is the mid-stance point of the gait ("touchdown" = start of stance, the rev4 convention)
+# the decided crawl (blueprint D-06 / D-07, 5.4): every table generator defaults to it
+GAIT = dict(stride=115.0, lift=25.0, duty=0.8, period=4.0)
+FOOT_LOADS_KGF = (2.36,)   # largest foot load in the 4.5 kg crawl, crawl_stability.py --sway 25 (P3-2)   [model]
 
 # ----- roll (third servo) axis: a line along X through (Y, Z), new frame -----
 ROLL_Y, ROLL_Z = 9.75, 10.0     # mm
@@ -165,8 +173,46 @@ def d_path(leg, n, xc, depth, stride, lift, duty=0.5):
     return np.array(pts)
 
 
+def gait_path(leg, n, stride=None, lift=None, duty=None, start_foot=None, start_phase=None):
+    """The crawl foot path, n samples per cycle, rolled so that sample 0 is the start foot. start_phase "mid": the start
+    foot is mid-stance (depth and stance centre follow from it); "touchdown": it is the start of stance (rev4 tables).
+    Returns (path, depth, xc, phase0) with phase0 = gait phase of sample 0 (0 = touchdown, as fraction of a cycle)."""
+    stride = GAIT["stride"] if stride is None else stride
+    lift = GAIT["lift"] if lift is None else lift
+    duty = GAIT["duty"] if duty is None else duty
+    Fs = np.array(START_FOOT if start_foot is None else start_foot, float)
+    start_phase = START_PHASE if start_phase is None else start_phase
+    depth = float(leg.H[1] - Fs[1])
+    if start_phase == "mid":
+        xc, k0 = float(Fs[0] - leg.H[0]), duty * n / 2
+    elif start_phase == "touchdown":
+        xc, k0 = float(Fs[0] - leg.H[0]) - stride / 2, 0.0
+    else:
+        raise ValueError(f"start_phase must be 'mid' or 'touchdown', not {start_phase!r}")
+    if abs(k0 - round(k0)) > 1e-9:
+        raise ValueError(f"duty x samples / 2 = {k0:g} must be a whole number so a sample lands on the start foot")
+    k0 = int(round(k0))
+    path = np.roll(d_path(leg, n, xc, depth, stride, lift, duty), -k0, axis=0)
+    assert np.allclose(path[0], Fs, atol=1e-9), (path[0], Fs)
+    return path, depth, xc, k0 / n
+
+
+def stance_weight(phase, duty, ramp_frac):
+    """0..1 load factor at a gait phase (fraction of a cycle, 0 = touchdown): full in stance, 0 in swing, cosine ramps of
+    ramp_frac (fraction of a cycle) at both ends of the stance."""
+    u = phase % 1.0
+    if u >= duty:
+        return 0.0
+    if u < ramp_frac:
+        return 0.5 * (1 - np.cos(np.pi * u / ramp_frac))
+    if u > duty - ramp_frac:
+        return 0.5 * (1 + np.cos(np.pi * (u - (duty - ramp_frac)) / ramp_frac))
+    return 1.0
+
+
 def evaluate(leg, path, sway=0.0):
-    """IK along a path. With sway != 0 the foot also moves sideways: world Z = FOOT_Z + sway*sin(2 pi k/n) while its
+    """IK along a path. With sway != 0 the foot also moves sideways: world Z = FOOT_Z + sway*sin(2 pi k/n) (zero at sample 0,
+    the start pose) while its
     X, Y follow the path, so the roll angle is solved with roll_ik and the planar IK sees the rolled-back target."""
     th, phis = [], []
     n = len(path)
@@ -303,20 +349,23 @@ def sign_test(prefix, amp=10.0, hold=1.0, ramp=1.0, gap=0.5):
     return T, out
 
 
-def pose_hold_tables(prefix, roll_deg=20.0, dt=0.1, move=0.5, hold=1.0, lead=0.5, period=4.0, n=800,
-                     stride=115.0, lift=25.0, duty=0.75):
+def pose_hold_tables(prefix, roll_deg=20.0, dt=0.1, move=0.5, hold=1.0, lead=0.5, period=None, n=800,
+                     stride=None, lift=None, duty=None, start_foot=None, start_phase=None):
     """Interference-inspection tables. Visits (gait pose) x (roll -roll_deg, 0, +roll_deg) in turn: a cosine move of
-    `move` s, then a `hold` s hold, so each pose can be paused and inspected. Gait poses: start of stance, mid-stance
-    (t = 1.5 s), end of stance (3.0 s) and top of the swing (3.5 s) of the baseline gait from START_FOOT.
+    `move` s, then a `hold` s hold, so each pose can be paused and inspected. Gait poses: touchdown, mid-stance, lift-off
+    and top of the swing of the gait (GAIT defaults), as displacements from the start pose (START_FOOT).
     Writes <prefix>_motor1_deg.csv, <prefix>_motor2_deg.csv, <prefix>_roll_deg.csv (no header, dt spacing) and
     <prefix>_schedule.csv (pose number, label, hold window, displacements, expected foot X, Y, Z)."""
     leg = Leg()
-    Fs = np.array(START_FOOT, float)
-    ev = evaluate(leg, d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty))
+    period = GAIT["period"] if period is None else period
+    duty = GAIT["duty"] if duty is None else duty
+    path, _, _, ph0 = gait_path(leg, n, stride, lift, duty, start_foot, start_phase)
+    Fs = path[0]
+    ev = evaluate(leg, path)
     gait = []
-    for tt, label in ((0.0, "start of stance"), (1.5, "mid-stance"), (3.0, "end of stance"), (3.5, "top of swing")):
-        k = int(round(tt / period * n))
-        gait.append((label, tt, ev["d1"][k], ev["d2"][k]))
+    for ph, label in ((0.0, "touchdown"), (duty / 2, "mid-stance"), (duty, "lift-off"), ((1 + duty) / 2, "top of swing")):
+        k = int(round(((ph - ph0) % 1.0) * n)) % n
+        gait.append((label, ph * period, ev["d1"][k], ev["d2"][k]))
     poses = []
     for label, tt, d1, d2 in gait:
         for r in (-roll_deg, 0.0, roll_deg):
@@ -364,28 +413,24 @@ def pose_hold_tables(prefix, roll_deg=20.0, dt=0.1, move=0.5, hold=1.0, lead=0.5
     return T, sched
 
 
-def foot_force_tables(prefix, kgf, period=4.0, duty=0.75, cycles=2, dt=0.1, ramp=0.2, stride=115.0, lift=25.0, sway=30.0, n=800):
-    """P2 loading tables for the baseline gait. Writes <prefix>_force_N.csv (time, upward vertical foot force in newtons:
-    full load during stance, 0 during swing, cosine ramps of `ramp` s at each end of the stance) and
+def foot_force_tables(prefix, kgf, period=None, duty=None, cycles=2, dt=0.1, ramp=0.2, stride=None, lift=None, sway=30.0, n=800,
+                      start_foot=None, start_phase=None):
+    """P2 loading tables for the crawl (GAIT defaults) from the start pose. Writes <prefix>_force_N.csv (time, upward vertical
+    foot force in newtons: full load during stance, 0 during swing, cosine ramps of `ramp` s at each end of the stance and
+    at t = 0, because a mid-stance start is loaded) and
     <prefix>_expected_torque.csv: the static servo torques (N*m) that this force alone should produce, for the planar set
     and for the roll-sway set (leg weight, inertia and friction not included). Roll torque = force x lateral distance of
     the foot from the roll axis; servo 1 and 2 see only the force component in the leg plane (force x cos(roll))."""
     leg = Leg()
-    Fs = np.array(START_FOOT, float)
+    period = GAIT["period"] if period is None else period
+    duty = GAIT["duty"] if duty is None else duty
     G = 9.80665
-    path = d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty)
+    path, _, _, ph0 = gait_path(leg, n, stride, lift, duty, start_foot, start_phase)
     evs = {"planar": evaluate(leg, path, 0.0), "sway": evaluate(leg, path, sway)}
-    stance = duty * period
 
-    def g(t):
-        u = t % period
-        if u >= stance:
-            return 0.0
-        if u < ramp:
-            return 0.5 * (1 - np.cos(np.pi * u / ramp))
-        if u > stance - ramp:
-            return 0.5 * (1 + np.cos(np.pi * (u - (stance - ramp)) / ramp))
-        return 1.0
+    def g(t):                                   # table time -> load factor (the table starts at gait phase ph0);
+        w = stance_weight(t / period + ph0, duty, ramp / period)   # a mid-stance start is loaded, so ramp in over `ramp` s
+        return w * (0.5 * (1 - np.cos(np.pi * t / ramp)) if t < ramp else 1.0)
 
     ts = np.arange(0, cycles * period + 1e-9, dt)
     F0 = kgf * G
@@ -415,15 +460,18 @@ def foot_force_tables(prefix, kgf, period=4.0, duty=0.75, cycles=2, dt=0.1, ramp
     return peak
 
 
-def softstart_tables(prefix, ease=1.0, cycles=2, period=4.0, duty=0.75, stride=115.0, lift=25.0, sway=30.0, dt=0.04,
-                     loads=(1.5, 2.25), ramp=0.2, n=800):
+def softstart_tables(prefix, ease=1.0, cycles=2, period=None, duty=None, stride=None, lift=None, sway=30.0, dt=0.04,
+                     loads=None, ramp=0.2, n=800, start_foot=None, start_phase=None):
     """Soft-start versions of the baseline tables, so the solver never sees a velocity step. Real time t maps to gait time
     tau(t) = t^2/(2 ease) for t < ease and t - ease/2 afterwards (zero speed at t = 0, full speed from t = ease). The run lasts
     cycles*period + ease/2 seconds. Writes <prefix>_planar_motor1/motor2_deg.csv, <prefix>_sway_motor1/motor2/roll_deg.csv,
-    <prefix>_roll_zero_deg.csv (roll held at zero) and <prefix>_force_<kgf>kgf_N.csv (force follows gait time)."""
+    <prefix>_roll_zero_deg.csv (roll held at zero) and <prefix>_force_<kgf>kgf_N.csv (force follows gait time and is
+    eased in over `ease` s with the motion). Defaults: the decided crawl (GAIT), START_FOOT at mid-stance, FOOT_LOADS_KGF."""
     leg = Leg()
-    Fs = np.array(START_FOOT, float)
-    path = d_path(leg, n, float(Fs[0] - leg.H[0]) - stride / 2, float(leg.H[1] - Fs[1]), stride, lift, duty)
+    period = GAIT["period"] if period is None else period
+    duty = GAIT["duty"] if duty is None else duty
+    loads = FOOT_LOADS_KGF if loads is None else loads
+    path, _, _, ph0 = gait_path(leg, n, stride, lift, duty, start_foot, start_phase)
     evs = {"planar": evaluate(leg, path, 0.0), "sway": evaluate(leg, path, sway)}
     T = cycles * period + ease / 2
     ts = np.unique(np.append(np.arange(0, T, dt), T))      # last row exactly at the end of the run
@@ -447,21 +495,16 @@ def softstart_tables(prefix, ease=1.0, cycles=2, period=4.0, duty=0.75, stride=1
         write(f"{setname}_motor2_deg", lambda t, e=ev: periodic(e["d2"], tau(t)))
     write("sway_roll_deg", lambda t: periodic(evs["sway"]["d3"], tau(t)))
     write("roll_zero_deg", lambda t: 0.0)
-    stance = duty * period
 
-    def g(u):
-        u = u % period
-        if u >= stance:
-            return 0.0
-        if u < ramp:
-            return 0.5 * (1 - np.cos(np.pi * u / ramp))
-        if u > stance - ramp:
-            return 0.5 * (1 + np.cos(np.pi * (u - (stance - ramp)) / ramp))
-        return 1.0
+    def g(u):                                   # gait time from the start pose -> load factor
+        return stance_weight(u / period + ph0, duty, ramp / period)
+
+    def gf(t):                                  # force in real time: follows gait time, eased in with the motion
+        return g(tau(t)) * (0.5 * (1 - np.cos(np.pi * t / ease)) if t < ease else 1.0)
 
     for kgf in loads:
         tag = f"{kgf:g}".replace(".", "p")
-        write(f"force_{tag}kgf_N", lambda t, k=kgf: k * 9.80665 * g(tau(t)))
+        write(f"force_{tag}kgf_N", lambda t, k=kgf: k * 9.80665 * gf(t))
     return T
 
 
@@ -469,8 +512,9 @@ def clean(x, nd=4):
     return round(float(x), nd) + 0.0           # +0.0 turns -0.0 into 0.0
 
 
-def write_tables(leg, xc, depth, stride, lift, duty, period, cycles, samples, prefix, header=False, sway=0.0):
-    path = d_path(leg, samples, xc, depth, stride, lift, duty)
+def write_tables(leg, xc, depth, stride, lift, duty, period, cycles, samples, prefix, header=False, sway=0.0, k0=0):
+    """k0: roll the path so that sample k0 of the D path (0 = touchdown) is the first table row (the start pose)."""
+    path = np.roll(d_path(leg, samples, xc, depth, stride, lift, duty), -k0, axis=0)
     ev = evaluate(leg, path, sway)
     rows = []
     for c in range(cycles):
@@ -551,17 +595,26 @@ if __name__ == "__main__":
                     help="write interference-inspection tables: 12 poses (4 gait poses x roll -20, 0, +20 deg), each held for 1 s")
     ap.add_argument("--signtest", action="store_true",
                     help="write a staged +10 deg test of the roll, servo 1 and servo 2 directions, plus the expected foot positions")
-    ap.add_argument("--lift", type=float, default=25.0)
-    ap.add_argument("--duty", type=float, default=0.5, help="0.5 trot, 0.75 walk")
-    ap.add_argument("--period", type=float, default=1.0)
-    ap.add_argument("--cycles", type=int, default=3)
+    ap.add_argument("--lift", type=float, default=None, help=f"foot lift (mm); default {GAIT['lift']:g}")
+    ap.add_argument("--duty", type=float, default=None,
+                    help=f"share of the cycle on the ground; default {GAIT['duty']:g} (the decided crawl), 0.5 in the stride search")
+    ap.add_argument("--period", type=float, default=None,
+                    help=f"cycle time (s); default {GAIT['period']:g}, 1.0 in the stride search")
+    ap.add_argument("--cycles", type=int, default=None, help="cycles in the run; default 2 for the test tables, 3 for gait tables")
+    ap.add_argument("--start-phase", choices=("mid", "touchdown"), default=None,
+                    help=f"where the start foot sits in the gait; default {START_PHASE!r} (START_FOOT is mid-stance)")
+    ap.add_argument("--loads", type=float, nargs="+", default=None, metavar="KGF",
+                    help=f"--softstart foot-force tables, kgf per foot in stance; default {' '.join(f'{x:g}' for x in FOOT_LOADS_KGF)}")
+    ap.add_argument("--roll-deg", type=float, default=20.0, help="--poses: roll angle visited each side (deg)")
+    ap.add_argument("--ease", type=float, default=1.0, help="--softstart: ease-in time (s)")
     ap.add_argument("--samples", type=int, default=50)
     ap.add_argument("--max-range", type=float, default=60.0, help="max total travel per servo (deg)")
     ap.add_argument("--mu-min", type=float, default=30.0, help="min joint transmission angle (deg)")
     ap.add_argument("--stride", type=float, default=None,
-                    help="fixed stance stroke (mm); the path then STARTS at the reference pose, so t=0 needs no re-posing")
+                    help=f"stance stroke (mm). Test tables: default {GAIT['stride']:g}. Gait tables: a fixed stride makes the path "
+                         "START at the start foot, so t = 0 needs no re-posing; without it the longest stride is searched")
     ap.add_argument("--start-foot", type=float, nargs=2, default=None, metavar=("X", "Y"),
-                    help="with --stride: start the path at this measured foot position (assembly mm) instead of the model's reference foot")
+                    help="start the path at this foot position (leg frame mm) instead of START_FOOT")
     ap.add_argument("--sway", type=float, default=0.0,
                     help="lateral foot sway amplitude (mm, one sine per cycle); adds a roll table (<prefix>_roll_deg.csv)")
     ap.add_argument("--load-kgf", type=float, default=None,
@@ -570,23 +623,25 @@ if __name__ == "__main__":
     ap.add_argument("--prefix", default="gait")
     a = ap.parse_args()
     leg = Leg()
+    kw = dict(stride=a.stride, lift=a.lift, duty=a.duty, period=a.period, start_foot=a.start_foot, start_phase=a.start_phase)
+    cyc = dict(cycles=a.cycles) if a.cycles is not None else {}
     if a.check:
         check(leg); raise SystemExit
     if a.selftest:
         selftest(leg); raise SystemExit
     if a.softstart:
-        T = softstart_tables(a.prefix)
+        T = softstart_tables(a.prefix, ease=a.ease, loads=a.loads, sway=a.sway or 30.0, **kw, **cyc)
         print(f"soft-start tables written with prefix {a.prefix}; run the study for {T:.2f} s")
         raise SystemExit
     if a.p2force is not None:
-        pk = foot_force_tables(a.prefix, a.p2force)
+        pk = foot_force_tables(a.prefix, a.p2force, sway=a.sway or 30.0, **kw, **cyc)
         print(f"P2 tables written with prefix {a.prefix} for {a.p2force:.2f} kgf per foot ({a.p2force*9.80665:.1f} N)")
         for name, v in pk.items():
             print(f"  {name:6s} peak static torque (foot force only), N*m: servo 1 {v[0]:.3f}, servo 2 {v[1]:.3f}, roll {v[2]:.3f}"
                   f"   (kgf*cm: {v[0]/0.0980665:.1f}, {v[1]/0.0980665:.1f}, {v[2]/0.0980665:.1f})")
         raise SystemExit
     if a.poses:
-        T, sched = pose_hold_tables(a.prefix)
+        T, sched = pose_hold_tables(a.prefix, roll_deg=a.roll_deg, **kw)
         print(f"pose tables written with prefix {a.prefix}; run the study for {T:.1f} s")
         for (i, label, tt, h0, h1, d1, d2, r) in sched:
             print(f"  pose {i:2d} {label:16s} hold {h0:5.2f}-{h1:5.2f} s  servo1 {d1:+6.2f}  servo2 {d2:+6.2f}  roll {r:+5.1f}")
@@ -597,29 +652,36 @@ if __name__ == "__main__":
         for name, t, P3 in out:
             print(f"  {name:7s} +10 deg held at t = {t:.2f} s: expected foot (X, Y, Z) = {P3[0]:.2f}, {P3[1]:.2f}, {P3[2]:.2f}")
         raise SystemExit
+    lift = GAIT["lift"] if a.lift is None else a.lift
+    k0 = 0
     if a.stride is not None:
-        Fs = np.array(START_FOOT, float) if a.start_foot is None else np.array(a.start_foot, float)
-        depth = float(leg.H[1] - Fs[1]); stride = a.stride
-        xc = float(Fs[0] - leg.H[0]) - stride / 2
-        ev = evaluate(leg, d_path(leg, 60, xc, depth, stride, a.lift, a.duty), a.sway)
+        duty = GAIT["duty"] if a.duty is None else a.duty
+        period = GAIT["period"] if a.period is None else a.period
+        stride = a.stride
+        _, depth, xc, ph0 = gait_path(leg, a.samples, stride, lift, duty, a.start_foot, a.start_phase)
+        k0 = int(round(ph0 * a.samples))
+        ev = evaluate(leg, d_path(leg, 60, xc, depth, stride, lift, duty), a.sway)
         if ev is None:
-            raise SystemExit("this stride is not reachable from the reference pose")
+            raise SystemExit("this stride is not reachable from the start foot")
     else:
-        b = search(leg, a.lift, a.duty, a.mu_min, 30.0, 150.0, a.max_range)
+        duty = 0.5 if a.duty is None else a.duty
+        period = 1.0 if a.period is None else a.period
+        b = search(leg, lift, duty, a.mu_min, 30.0, 150.0, a.max_range)
         if b is None:
             raise SystemExit("no feasible D path with these limits")
         stride, xc, depth, ev = b
-    print(f"best stride {stride:.0f} mm  (stance centre {xc:+.0f} mm from hip, {depth:.0f} mm below hip, lift {a.lift:.0f} mm)")
+    print(f"best stride {stride:.0f} mm  (stance centre {xc:+.0f} mm from hip, {depth:.0f} mm below hip, lift {lift:.0f} mm)")
     print(f"stride / femur = {stride / leg.Lf:.2f}")
     print(f"servo travel: motor1 {ev['range1']:.1f} deg, motor2 {ev['range2']:.1f} deg;  "
           f"min joint angle {ev['mu'].min():.0f} deg, max {ev['mu'].max():.0f} deg;  knee {ev['knee'].min():.0f}-{ev['knee'].max():.0f} deg")
     if a.sway:
         print(f"roll travel: {ev['d3'].min():+.1f} to {ev['d3'].max():+.1f} deg for a lateral foot sway of +/-{a.sway:.0f} mm")
-    path, _ = write_tables(leg, xc, depth, stride, a.lift, a.duty, a.period, a.cycles, a.samples, a.prefix, a.header, a.sway)
+    path, _ = write_tables(leg, xc, depth, stride, lift, duty, period, 3 if a.cycles is None else a.cycles, a.samples,
+                           a.prefix, a.header, a.sway, k0)
     print(f"start pose: foot at X={path[0,0]:.1f}, Y={path[0,1]:.1f}, Z={FOOT_Z}")
-    print(f"body speed at {1/a.period:.1f} cycles/s: {stride / (a.duty * a.period) / 1000:.3f} m/s")
+    print(f"body speed at {1/period:.2f} cycles/s: {stride / (duty * period) / 1000:.3f} m/s")
     if a.load_kgf is not None:
-        ns = int(round(a.duty * len(ev["th"])))
+        ns = int(round(duty * len(ev["th"])))
         tq = np.array([static_torque_kgfcm(leg, t, a.load_kgf) for t in ev["th"][:ns]])
         pk = np.abs(tq).max(0); rms = np.sqrt((tq**2).mean(0))
         print(f"static torque in stance at {a.load_kgf:.2f} kgf per foot: servo 1 peak {pk[0]:.1f} / rms {rms[0]:.1f} kgf*cm; "

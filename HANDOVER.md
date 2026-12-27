@@ -40,7 +40,7 @@ You cannot open native SolidWorks files. Ask Eric for a STEP export (AP214) or f
 | Hub, mounts and roll servo assembly | **Rebuilt for the STS3215** | Eric, 26 December 2026 |
 | Interference check of the rebuilt hub and roll mount | **Done** in CadQuery and in SolidWorks (limb at roll -20 / 0 / +20 deg): no interference | Eric, 27 December 2026 |
 | Leg, links, `Servo CAM offset mod` and other leg parts | **Done:** LG-01 to LG-09 (`cad/leg/`), all recognised by FeatureWorks | Eric, 27 December 2026 |
-| New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work for `--poses`, `--p2force`, `--softstart` still to do | 27 December 2026 |
+| New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work done: all generators start at the start pose and take gait, start foot, start phase and loads as arguments | 27 December 2026 |
 | Four-leg motor tables | Waiting for P3-3 | |
 
 Eric's validated assembly is `rev4 limb assembly`, not rev3. Its seven joint pins match `leg_model.py` within 0.04 mm.
