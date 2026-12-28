@@ -183,13 +183,13 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-04 / LG-04B LONG LINK : LG-09_BEARING_RETAINER | 2.58 | stand dx67.5 h250 | 2.41 | stand dx67.5 h250 |
 | LF-03_SCREW_M3x20_ISO7380@H3 : A/ST-13_SCREW_M2x25_PAN-4 | 2.48 | stand dx67.5 h250 | 2.48 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-4 | 2.50 | stand dx67.5 h160 | 2.50 | stand dx67.5 h160 |
+| LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.51 | gait 24 | 2.51 | gait 24 |
+| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.51 | stand dx67.5 h200 | 2.51 | stand dx67.5 h200 |
 | LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@P | 2.60 | ref | - |  |
 | BR-02_BEARING_623ZZ@A : LF-06_NUT_M3_ISO4032@A | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@Q : LF-06_NUT_M3_ISO4032@Q | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@P : LF-06_NUT_M3_ISO4032@P | - |  | 2.60 | all |
 | LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx20 h170 | 2.62 | stand dx20 h170 |
-| LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.65 | gait 13 | 2.65 | gait 13 |
-| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.65 | stand dx20 h250 | 2.65 | stand dx20 h250 |
 | LF-06_NUT_M3_ISO4032@R1 : BR-03_BEARING_61705@H | 2.75 | all | 2.75 | all |
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-4 | 2.81 | stand dx67.5 h250 | 2.81 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : B/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.86 | gait 39 | 2.86 | gait 39 |

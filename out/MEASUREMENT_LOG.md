@@ -1,6 +1,6 @@
 # ST3215 servo (12 V) - measurement log
 
-Generated 2026-12-26 by `cad/build_all.py`.
+Generated 2026-12-28 by `cad/build_all.py`.
 
 ## Sources
 - Master geometry: `ST3215.step` (Feetech, AP214, multi-body). Rebuilt natively in CadQuery; no vendor face is copied.
@@ -15,8 +15,8 @@ World = vendor + (25.5, 0, 0) mm: the output (horn) axis is the world Y axis, +Y
 | File | Qty | Material | Size X x Y x Z (mm) | Volume (mm3) | Faces | STEP check |
 |---|---|---|---|---|---|---|
 | `out/01_STEP_parts/ST-01_MIDDLE_CASE.step` | 1 | case_plastic | 45.22 x 13.90 x 24.72 | 13067.174 | cylinder 36, plane 46, torus 1 | ok |
-| `out/01_STEP_parts/ST-02_TOP_COVER.step` | 1 | case_plastic | 45.00 x 9.70 x 24.50 | 8694.255 | bspline 6, cone 5, cylinder 59, plane 76, sphere 2, torus 9 | ok |
-| `out/01_STEP_parts/ST-03_BOTTOM_COVER.step` | 1 | case_plastic | 45.22 x 14.10 x 24.72 | 9456.047 | bspline 8, cone 9, cylinder 53, plane 116, sphere 2, torus 6 | ok |
+| `out/01_STEP_parts/ST-02_TOP_COVER.step` | 1 | case_plastic | 45.00 x 9.70 x 24.50 | 8730.540 | cone 4, cylinder 35, plane 42, torus 1 | ok |
+| `out/01_STEP_parts/ST-03_BOTTOM_COVER.step` | 1 | case_plastic | 45.22 x 14.10 x 24.72 | 10430.720 | cone 5, cylinder 33, plane 50 | ok |
 | `out/01_STEP_parts/ST-04_DRIVE_HORN.step` | 1 | aluminium | 19.20 x 4.50 x 19.20 | 728.063 | cone 4, cylinder 9, plane 5 | ok |
 | `out/01_STEP_parts/ST-05_IDLER_HORN.step` | 1 | aluminium | 19.20 x 3.35 x 19.20 | 547.042 | cone 3, cylinder 7, plane 3 | ok |
 | `out/01_STEP_parts/ST-06_OUTPUT_SHAFT.step` | 1 | steel | 6.00 x 3.30 x 6.00 | 66.076 | cone 3, cylinder 2, plane 2 | ok |
@@ -26,7 +26,7 @@ World = vendor + (25.5, 0, 0) mm: the output (horn) axis is the world Y axis, +Y
 | `out/01_STEP_parts/ST-12_SCREW_M3x4_FLANGE.step` | 1 | steel_black | 7.50 x 6.29 x 7.50 | 91.687 | cone 2, cylinder 3, plane 17 | ok |
 | `out/01_STEP_parts/ST-13_SCREW_M2x25_PAN.step` | 4 | steel_black | 3.50 x 26.30 x 3.50 | 88.803 | cone 2, cylinder 2, plane 16 | ok |
 
-STEP check = re-imported: AP214 header, one valid solid, product name, colour, bbox and volume unchanged. All faces are analytic except 6 (ST-02) and 8 (ST-03) small B-spline faces: the R0.25 edge rounds where they run around the drafted R2 corners (F-11).
+STEP check = re-imported: AP214 header, one valid solid, product name, colour, bbox and volume unchanged. All faces are analytic (plane, cylinder, cone, torus, sphere); the covers were simplified for FeatureWorks (F-11).
 
 ## Shape match against the source bodies
 
@@ -35,8 +35,8 @@ Monte-Carlo point classification inside the joint bounding box (Booleans against
 | Part | Reference | Ref volume | Missing | Extra | Total |
 |---|---|---|---|---|---|
 | ST-01_MIDDLE_CASE | vendor ST3215.step body 0 ZK (adjusted) | 13066.89 | 0.00 | 0.39 | 0.003 % |
-| ST-02_TOP_COVER | vendor body 1 SG (voids filled) (adjusted) | 8693.91 | 0.80 | 1.74 | 0.029 % |
-| ST-03_BOTTOM_COVER | vendor body 2 XG (voids filled) (adjusted) | 9454.08 | 2.96 | 5.12 | 0.085 % |
+| ST-02_TOP_COVER | vendor body 1 SG (voids filled) (adjusted) | 8693.91 | 36.49 | 72.45 | 1.253 % |
+| ST-03_BOTTOM_COVER | vendor body 2 XG (voids filled) (adjusted) | 9454.12 | 55.57 | 1027.12 | 11.452 % |
 | ST-04_DRIVE_HORN | vendor body 6 driven horn (adjusted) | 727.92 | 0.21 | 0.17 | 0.051 % |
 | ST-05_IDLER_HORN | vendor body 7 idler horn (adjusted) | 547.04 | 0.43 | 0.11 | 0.099 % |
 | ST-07_CONNECTOR_HOUSING | remodel STS3215_c.step body 3, moved -1.0 Y (F-08) | 146.41 | 0.63 | 0.14 | 0.526 % |
@@ -118,7 +118,7 @@ ST-06, ST-08, ST-11, ST-12, ST-13 have no one-to-one vendor body (see flags).
 | F-08 | Connector housings and pins (ST-07, ST-08) | Shape from the remodel (STS3215_c.step), moved 1.0 toward the cable side so the mouth is flush with the vendor bay ceiling Y -22.60; one pocket in XG for both. Pins cut flush with the housing top (the remodel runs them 8.7 mm on into the case body, which is solid). Pin holes dia 0.70 (remodel 0.67) to fit the dia 0.70 pins. No PCB is modelled. | Keep for a mount/cable-routing model. If you later model the PCB, extend the pins. |
 | F-09 | Case screws M2x25 pan head, head dia 3.5 (ST-13) | No source gives these. The remodel uses M2x4/M2x6 that only reach the middle case and dia 4.0 heads that do not fit the vendor dia 3.5 seats / R1.9 pockets. Chosen: JIS M2 pan dk 3.5 k 1.3, length 25 (tips Y -20.1 / -20.2, 6 mm in the bottom cover). | Check one screw of a real servo if you have one; change L in st13 if it differs. |
 | F-10 | Logo / text not modelled | Vendor and remodel carry embossed text (remodel: 135 extruded-text faces). Left out; the label recess on the top cover (0.15 deep) and the window recess on the bottom cover are modelled. | Keep: text is the usual cause of 'Imported' leftovers in FeatureWorks. |
-| F-11 | B-spline fillet patches on the covers (ST-02, ST-03) | The R0.25 outer-edge rounds follow the drafted R2 corners; along those elliptical edges the round can only be a B-spline (6 faces on ST-02, 8 on ST-03, 0.03-0.6 mm2 each; the vendor model has the same). Everything else is plane / cylinder / cone / torus / sphere. | Try FeatureWorks as is: it normally recognises these as constant-radius fillets. If it leaves them unrecognised, I can drop the outer R0.25 rounds on the covers: with them off both covers are fully analytic. |
+| F-11 | Covers simplified for FeatureWorks (ST-02, ST-03) | The first rebuild copied the vendor moulding detail: 0.8 deg draft, 22.5 / 21.8 / 15 / 10 / 5 deg walls, R0.25 rounds on drafted edges (6 + 8 B-spline faces) and a hollow ST-03 interior. FeatureWorks (Eric, 28 Dec 2026) could not recognise the round chain on ST-03 ('Unknown error') and left the body Imported. Rebuilt with no draft (mating-face outline, up to 0.14 proud), vertical rail / plateau / shell walls, cylinders instead of the cones about the horn axes, ST-03 interior filled, bay and housing seat as one cut, cosmetic recesses and ticks removed. R2 corners now drawn in the sketches; one fillet feature left per cover (plateau top R0.25, shell bottom R0.2). No B-spline faces. Mating faces, levels, holes, idler boss unchanged; Waveshare checks pass; covers stay inside MK-01. Volume ST-02 +0.4 %, ST-03 +10.3 % (filled interior). Closest leg clearance to ST-02 2.65 -> 2.51 mm. | Run FeatureWorks again on both covers. If a fillet still fails, delete that face set and continue. |
 | F-12 | Mounting holes deepened to 4.5 mm (ST-02, ST-03) | Vendor model draws the 8 M2 mounting holes 1.6 (front) / 3.0 (back) deep - cosmetic. Waveshare supplies 2x6 self-tapping screws for them, a community holder (1.5 mm plates) puts them 4.5 deep, Feetech's 2.0 brackets 4.0 deep. Modelled 4.5 deep, dia 1.6. | Measure one hole on a real servo (thin drill bit or wire, mark, measure) and send me the depth. |
 
 ## Per-part notes (from the part scripts)
@@ -162,27 +162,35 @@ ST-02 TOP_COVER - output-side cover (vendor body SG-ZIJI_15, ST3215.step #1).
 Origin: world frame (lib/geom.py). Numbers below are VENDOR coordinates (lib.case converts).
 The output (drive) horn ST-04 sits above the left zone; the M2 case screws enter from this face.
 
+SIMPLIFIED FOR FEATUREWORKS (F-11, 28 Dec 2026). The first rebuild copied the vendor's moulding
+detail (0.8 deg draft, 22.5 / 21.8 / 15 / 5 deg walls, R0.25 rounds on drafted edges) and
+FeatureWorks left the body "Imported". Every face is now a plane on the axes, a cylinder on the
+Y axis, or one short fillet chain. Kept exactly: mating face and spigot, levels 4.90 / 6.40 / 7.50,
+mounting holes, case-screw holes and seats, corner screw steps, horn axis.
+
 Build (FeatureWorks order):
-  1  base extrude, drafted 0.8 deg: case outline at Y -1.10 (X -35.5..9.5, Z +-12.25, left chamfer) to Y 4.90
-  2  fillet the 6 vertical edges R2.0
-  3  boss: spigot Y -2.20..-1.10 (lib.case.sg_spigot_outline)
-  4  boss: raised block Y 4.90..7.50, trimmed by: outer slopes 22.5 deg, right end face 22.5 deg,
-     conical left wall (15 deg, about the horn axis), rail end faces 21.8 deg
-  5  cut: rail zone above Y 6.40 outside the plateau's 5 deg side walls (plateau Z +-7.00 @ 6.40)
+  1  base extrude Y -1.10 -> 4.90: case outline (X -35.5..9.5, Z +-12.25, 45 deg left chamfers),
+     R2.0 corners drawn in the sketch (no draft)
+  2  boss: spigot Y -2.20..-1.10 (lib.case.sg_spigot_outline)
+  3  boss: rails Y 4.90 -> 6.40, X -19.75..8.79, Z +-11.55, R1.4 right corners in the sketch
+  4  boss: plateau Y 6.40 -> 7.50, X -19.75..8.79, Z +-7.00
+  5  cut: dia 22.4 about the horn axis, Y 4.90 up (rail / plateau left ends)
   6  cut: right corner steps down to Y 4.90 (walls X 5.35 / Z +-8.10, inner arc R1.9 about the screw)
   7  boss: dia 3.5 bulges around the 4 mounting holes, Y 4.90..6.40
-  8  cut: label recess 0.15 (X -11..5, Z +-5.5, R0.5 corners)
-  9  holes: 4 x dia 1.6 mounting holes Y 6.40 -> 4.80 with 0.2x45 chamfer (M2 tap drill as drawn)
-  10 cuts 0.10 deep in the left zone: horn recess dia 10.5, tick marks, screw seats dia 3.5 (+ sliver)
-  11 holes: dia 2.2 case-screw clearance through (F-02); dia 2.2 x 0.1 recess at the right seats
-  12 fillets R0.25 / R0.2 (top edges), last
+  8  holes: 4 x dia 1.6 mounting holes, 4.5 deep from Y 6.40 (F-12), 0.2x45 lead-in chamfer
+  9  cuts 0.10 deep in the left zone: horn recess dia 10.5, case-screw seats dia 3.5
+  10 holes: dia 2.2 case-screw clearance through (F-02); dia 2.2 x 0.1 recess at the right seats
+  11 fillet R0.25 around the plateau top (the only fillet feature)
 STATED (Waveshare): mounting holes M2 at X -17.2 / 3.5 (18.41 / 20.7 / 6.11 from the ends), Z +-10.25
   (20.5) -> matches vendor exactly; horn dia 19.2 above the horn recess.
-MEASURED (vendor SG filled, see MEASUREMENT_LOG): levels 4.80 / 4.90 / 6.40 / 7.35 / 7.50; spigot
-  Y -2.20..-1.10; body draft 0.80 deg; slopes: outer 0.383y+0.924|z| = 13.115, right end
-  0.924x+0.383y = 10.574, rail ends -0.928x+0.371y = 20.425, plateau sides 0.087y+0.996|z| = 7.531,
-  cone R = 11.125 + (y-6.102) tan15 about (-25.5, 0).
-DEVIATIONS: F-02 screw clearance holes through; F-06 sealed internal voids of the vendor body filled.
+SIMPLIFIED (vendor value -> now): draft 0.8 deg -> none (outline is the mating-face outline, so the
+  sides stand up to 0.08 proud of the vendor's at Y 4.90); rail outer slopes 22.5 deg -> vertical at
+  their top edge (Z 11.55, X 8.79); plateau walls 5 deg -> vertical at Z 7.00; rail left ends 21.8 deg
+  -> X -19.75; conical wall about the horn (R 10.80..11.21) -> cylinder R 11.20; R0.25 / R0.2 rounds
+  on the outer, rail and plateau-side edges, label recess, tick marks and screw-seat sliver -> removed.
+  Within the MK-01 cutter envelope (case + 0.2, plateau groove +0.3).
+DEVIATIONS: F-02 screw clearance holes through; F-06 sealed internal voids of the vendor body filled;
+  F-11 simplification above; F-12 mounting holes 4.5 deep.
 ```
 
 ### ST-03_BOTTOM_COVER
@@ -193,29 +201,42 @@ ST-03 BOTTOM_COVER - connector-side cover (vendor body XG-ZIJI_16, ST3215.step #
 Origin: world frame (lib/geom.py). Numbers are VENDOR coordinates (lib.case converts).
 Outer face toward -Y: idler boss (ST-05 turns on it), connector bay, window shell, 4 x M2 mounting holes.
 
+SIMPLIFIED FOR FEATUREWORKS (F-11, 28 Dec 2026). The first rebuild copied the vendor's moulding
+detail (0.8 deg draft, 22.5 / 21.8 / 15 / 10 / 5 deg walls, R0.25 rounds on drafted edges, hollow
+interior) and FeatureWorks left the body "Imported". Every face is now a plane on the axes, one
+sloped plane (shell left face), a cylinder or cone on the Y axis, or one short fillet chain.
+Kept exactly: mating face and rim recess, levels -24.10 / -25.60 / -27.50, mounting holes,
+case-screw holes, idler boss and its M3 hole, connector housing seat, cable bay, shell left face.
+
 Build (FeatureWorks order):
-  1  base extrude, drafted 0.8 deg: case outline at Y -14.10 down to Y -24.10; fillet 6 vertical edges R2
-  2  boss: raised band Y -24.10 -> -25.60, 22.5 deg drafted outline (outer slopes / right end / R2 corners)
-     trimmed by the rail end faces (21.8 deg), the conical wall about the idler axis (15 deg) and the
-     notch X < -13.85, |Z| < 6.5
-  3  boss: window shell Y -25.60 -> -27.50 (10 deg sides/right end, 38.7 deg left face up to Y -24.74,
-     lip X -9.25..-8.25 up to Y -23.35), R0.2 bottom edges
-  4  cut: shell inside (floor -26.10, 10/5 deg walls, inner left face 1.0 parallel to the outer one)
-  5  cut: internal channel Y -24.10..-22.60 (X -13.85..8.0, |Z| <= 10.76, motor arc pocket R8.7),
-     leaving the screw bosses dia 3.8 and the bay corner blocks
-  6  cut: connector bay X -13.85..-9.25, |Z| <= 9.5 to Y -22.60 + chamfered entrance (Y -24.74..-25.60)
-  7  boss: idler boss dia 10 x 0.2 + dia 6.0 to Y -28.20, R0.25 end round
-  8  boss: dia 3.5 bulges around the mounting holes
-  9  cuts: window recess 0.15; left-zone 0.1 recesses (ticks); stepped wire notch at the left end
-  10 holes: 4 x M2 mounting dia 1.6 (as drawn) Y -25.60 -> -22.60, 0.2x45 chamfer; idler M3 hole drawn
-     at nominal dia 3.0 (F-05) Y -28.20 -> -22.80; case-screw holes M2 at nominal dia 2.0 (F-02)
-  11 cut: recess for the ZK spigot rim, Y -14.10 -> -15.10 (F-01); connector housing pockets (F-08)
-  12 fillets R0.25 / R0.2 last
+  1  base extrude Y -14.10 -> -24.10: case outline (X -35.612..9.612, Z +-12.362, 45 deg left
+     chamfers), R2.0 corners drawn in the sketch (no draft)
+  2  boss: rails Y -24.10 -> -25.60, X -19.75..8.85, Z +-11.60, R1.4 right corners in the sketch
+  3  cut: dia 22.6 about the idler axis, Y -24.10 down (rail left ends)
+  4  cut: notch X < -13.95, |Z| < 6.5 in the rails
+  5  boss: window shell Y -25.60 -> -27.50: X up to 4.19, Z +-9.23, left face sloped 38.7 deg
+     (-0.625x - 0.781y = 25.097)
+  6  boss: dia 3.5 bulges around the mounting holes, Y -24.10 -> -25.60
+  7  revolve: idler boss dia 10 x 0.2 + dia 6.0 to Y -28.20, 0.25x45 end chamfer
+  8  cut: connector bay and housing seat in one, X -13.95..-9.05, Z -9.84..9.90, Y -25.70 -> -16.60
+  9  cut: wire notch at the left end, X < -31.0, |Z| <= 1, Y -24.10 -> -23.30
+  10 holes: 4 x M2 mounting dia 1.6, 4.5 deep from Y -25.60 (F-12), 0.2x45 lead-in; idler M3 hole at
+     nominal dia 3.0 (F-05) Y -28.20 -> -22.80; case-screw holes M2 at nominal dia 2.0 (F-02)
+  11 cut: recess for the ZK spigot rim, Y -14.10 -> -15.10 (F-01)
+  12 fillet R0.2 around the shell bottom (the only fillet feature)
 STATED (Waveshare back view): M2 holes at 18.41 from the left end and 24.45 apart (X -17.2 / 7.25),
   Z +-10.25 (20.5); 24.72 / 45.22 outline; 37.25 over the horns (with the idler boss end at -28.2).
-MEASURED (vendor XG filled): see MEASUREMENT_LOG.
+SIMPLIFIED (vendor value -> now): draft 0.8 deg -> none (outline is the mating-face outline, up to
+  0.14 proud of the vendor's at Y -24.10); rail slopes 22.5 deg -> vertical at their outer-face edge
+  (Z 11.60, X 8.85); rail left ends 21.8 deg -> X -19.75; conical wall about the idler (R 10.89..11.29)
+  -> cylinder R 11.30; shell sides / right end 10 deg -> vertical at their top edge (Z 9.23, X 4.19);
+  hollow interior (channel, window cavity, screw bosses, bay corner blocks) filled; bay entrance
+  flares removed; bay widened to the housing seat (X -13.85..-9.25 / Z +-9.5 -> X -13.95..-9.05 /
+  Z -9.84..9.90) so bay and seat are one cut; stepped wire notch -> its outer step only; window
+  recess, tick marks, R0.25 / R0.2 rounds on the outer and rail edges -> removed.
+  Within the MK-01 cutter envelope (case + 0.2, shell groove +0.3).
 DEVIATIONS: F-01 rim recess; F-02 screw holes; F-05 M3 hole at nominal; F-06 voids filled;
-            F-08 connector housing pockets.
+            F-08 connector housing seat; F-11 simplification above; F-12 mounting holes 4.5 deep.
 ```
 
 ### ST-04_DRIVE_HORN

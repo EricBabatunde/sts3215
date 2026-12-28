@@ -79,8 +79,8 @@ def write(results, check_lines, ok, apath, cmp):
         L.append(f"| `{rel(r['path'])}` | {r['n']} | {r['m'].MAT} | {sx:.2f} x {sy:.2f} x {sz:.2f} | "
                  f"{r['vol']:.3f} | {faces} | {'ok' if not r['errs'] else '; '.join(r['errs'])} |")
     L += ["", "STEP check = re-imported: AP214 header, one valid solid, product name, colour, bbox and volume "
-          "unchanged. All faces are analytic except 6 (ST-02) and 8 (ST-03) small B-spline faces: the R0.25 "
-          "edge rounds where they run around the drafted R2 corners (F-11).", "",
+          "unchanged. All faces are analytic (plane, cylinder, cone, torus, sphere); the covers were "
+          "simplified for FeatureWorks (F-11).", "",
           "## Shape match against the source bodies", "",
           "Monte-Carlo point classification inside the joint bounding box (Booleans against the vendor bodies "
           "fail on its near-coincident drafted faces). Reference adjusted by the logged deviations where "

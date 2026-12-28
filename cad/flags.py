@@ -42,12 +42,17 @@ FLAGS = [
      "Vendor and remodel carry embossed text (remodel: 135 extruded-text faces). Left out; the label recess "
      "on the top cover (0.15 deep) and the window recess on the bottom cover are modelled.",
      "Keep: text is the usual cause of 'Imported' leftovers in FeatureWorks."),
-    ("F-11", "B-spline fillet patches on the covers (ST-02, ST-03)",
-     "The R0.25 outer-edge rounds follow the drafted R2 corners; along those elliptical edges the round can "
-     "only be a B-spline (6 faces on ST-02, 8 on ST-03, 0.03-0.6 mm2 each; the vendor model has the same). "
-     "Everything else is plane / cylinder / cone / torus / sphere.",
-     "Try FeatureWorks as is: it normally recognises these as constant-radius fillets. If it leaves them "
-     "unrecognised, I can drop the outer R0.25 rounds on the covers: with them off both covers are fully analytic."),
+    ("F-11", "Covers simplified for FeatureWorks (ST-02, ST-03)",
+     "The first rebuild copied the vendor moulding detail: 0.8 deg draft, 22.5 / 21.8 / 15 / 10 / 5 deg walls, "
+     "R0.25 rounds on drafted edges (6 + 8 B-spline faces) and a hollow ST-03 interior. FeatureWorks (Eric, "
+     "28 Dec 2026) could not recognise the round chain on ST-03 ('Unknown error') and left the body Imported. "
+     "Rebuilt with no draft (mating-face outline, up to 0.14 proud), vertical rail / plateau / shell walls, "
+     "cylinders instead of the cones about the horn axes, ST-03 interior filled, bay and housing seat as one cut, "
+     "cosmetic recesses and ticks removed. R2 corners now drawn in the sketches; one fillet feature left per "
+     "cover (plateau top R0.25, shell bottom R0.2). No B-spline faces. Mating faces, levels, holes, idler boss "
+     "unchanged; Waveshare checks pass; covers stay inside MK-01. Volume ST-02 +0.4 %, ST-03 +10.3 % (filled "
+     "interior). Closest leg clearance to ST-02 2.65 -> 2.51 mm.",
+     "Run FeatureWorks again on both covers. If a fillet still fails, delete that face set and continue."),
     ("F-12", "Mounting holes deepened to 4.5 mm (ST-02, ST-03)",
      "Vendor model draws the 8 M2 mounting holes 1.6 (front) / 3.0 (back) deep - cosmetic. Waveshare supplies "
      "2x6 self-tapping screws for them, a community holder (1.5 mm plates) puts them 4.5 deep, Feetech's 2.0 "

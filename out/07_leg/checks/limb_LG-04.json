@@ -643,6 +643,20 @@
    null
   ],
   [
+   "LG-07_HIP_SPACER",
+   "A/ST-02_TOP_COVER",
+   2.5113402542967997,
+   "gait 24",
+   null
+  ],
+  [
+   "LG-01_KNEE_CRANK",
+   "B/ST-02_TOP_COVER",
+   2.5113402542968046,
+   "stand dx67.5 h200",
+   null
+  ],
+  [
    "LG-04_LONG_LINK",
    "LG-09_BEARING_RETAINER",
    2.575657945244101,
@@ -675,20 +689,6 @@
    "LG-05_FEMUR",
    2.62309454652322,
    "stand dx20 h170",
-   null
-  ],
-  [
-   "LG-07_HIP_SPACER",
-   "A/ST-02_TOP_COVER",
-   2.6454131961961482,
-   "gait 13",
-   null
-  ],
-  [
-   "LG-01_KNEE_CRANK",
-   "B/ST-02_TOP_COVER",
-   2.6454131961961544,
-   "stand dx20 h250",
    null
   ],
   [
@@ -1052,7 +1052,7 @@
    "LG-03_ROCKER",
    "A/ST-02_TOP_COVER",
    4.399999999999999,
-   "stand dx20 h200",
+   "stand dx20 h160",
    null
   ],
   [
@@ -1143,7 +1143,7 @@
    "LF-02_SCREW_M3x8_ISO7380@R1",
    "A/ST-02_TOP_COVER",
    4.799999999999997,
-   "gait 27",
+   "gait 00",
    null
   ],
   [
