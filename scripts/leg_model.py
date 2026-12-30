@@ -30,9 +30,10 @@ Usage:
 Every table starts at START_FOOT (mid-stance of the decided crawl since P3-2). --duty, --stride, --lift, --period,
 --start-foot, --start-phase, --loads, --roll-deg and --ease override the defaults.
 
-The foot is a dome: a sphere of radius FOOT_R centred on F (blueprint B-P3-15). F is the trace point; the ground is at
-ground_y(F) = F[1] - FOOT_R, directly below F at any tilt or roll. Vertical loads act through F, so tables and vertical-load
-torques do not depend on FOOT_R; horizontal loads act FOOT_R below F (static_torque_kgfcm, argument foot_r).
+The foot is round about F in the leg plane, radius FOOT_R (blueprint B-P3-15), with a flatter crown FOOT_CROWN_R across it.
+F is the trace point; at roll 0 the ground is at ground_y(F) = F[1] - FOOT_R, directly below F at any tilt. Vertical loads act
+through F in the leg plane, so tables and vertical-load torques of servos 1 and 2 do not depend on the foot; horizontal loads
+act FOOT_R below F (static_torque_kgfcm, argument foot_r). Roll moves the contact sideways a little: contact_shift(phi).
 """
 import argparse
 import csv
@@ -48,10 +49,11 @@ import numpy as np
 #   P (62.75, 52.49) B (-14.10, -53.60) K (14.18, -77.45) F (108.18, -178.68), FOOT_Z 53.77.
 PINS = dict(H=(94.050, 27.750), C=(121.550, -8.250), A=(162.656, 1.750), Q=(134.176, 41.911),
             P=(69.721, 48.522), B=(-15.398, -61.381), K=(28.454, -84.483), F=(100.743, -202.201))
-# F = centre of the dome's sphere at roll 0 (B-P3-15; F13 first set it at the centre of the old flat face, the same
+# F = centre of the foot's curvature at roll 0 (B-P3-15; F13 first set it at the centre of the old flat face, the same
 # point)                                                                                        [measured]
 FOOT_Z = 51.00
-FOOT_R = 9.0          # radius of the domed foot, sphere centred on F (blueprint B-P3-15)          [Default]
+FOOT_R = 9.0          # radius of the foot about F in the leg plane (blueprint B-P3-15)            [Default]
+FOOT_CROWN_R = 16.0   # radius of the tread across the foot (sideways), centred above F (LG-08)     [Default]
 # start pose of the gait tables and motion studies (Eric, 27 December 2026): standing at mid-stance,
 # foot 240 below H and 10 ahead of it                                                           [Default -> decided]
 START_FOOT = (104.05, -212.25)
@@ -279,8 +281,16 @@ def foot_jacobian(leg, th, h=1e-6):
 
 
 def ground_y(F):
-    """height of the ground (leg frame Y) under a foot whose sphere centre is at F: the dome touches it directly below F."""
+    """height of the ground (leg frame Y) under a foot at F, roll 0: it touches the ground directly below F at any tilt."""
     return F[1] - FOOT_R
+
+
+def contact_shift(phi):
+    """rolled by phi (rad, about +X): (shift of the ground contact from F in world +Z, extra height of F above the ground), mm.
+    The crown's centre lies FOOT_CROWN_R - FOOT_R above F in the leg plane, and the contact is directly below that centre.
+    With the foot swung outboard (phi < 0) the shift is inboard, so it shortens the roll servo's lever arm."""
+    e = FOOT_CROWN_R - FOOT_R
+    return float(e * np.sin(phi)), float(e * (1 - np.cos(phi)))
 
 
 def contact_jacobian(leg, th, foot_r=FOOT_R, h=1e-6):
@@ -607,7 +617,7 @@ def selftest(leg):
         want = np.array([path3[k, 0], path3[k, 1], FOOT_Z + 30.0 * np.sin(2 * np.pi * k / n3)])
         w3 = max(w3, np.linalg.norm(got - want))
     print(f"3-DOF path check (sway 30 mm): worst foot error {w3:.2e} mm")
-    # domed foot (B-P3-15): vertical loads must not depend on the dome radius; horizontal loads must act foot_r below F
+    # round foot (B-P3-15): vertical loads must not depend on its radius; horizontal loads must act foot_r below F
     wv = wh = 0.0
     for t in evaluate(leg, gait_path(leg, 40)[0])["th"]:
         wv = max(wv, np.abs(static_torque_kgfcm(leg, t, 1.0, foot_r=0.0) - static_torque_kgfcm(leg, t, 1.0, foot_r=9.0)).max())
@@ -616,10 +626,10 @@ def selftest(leg):
             q = [leg.fk(*(t + s * 1e-5 * np.eye(2)[k])) for s in (1, -1)]
             c = [p["F"] + rot(arm, ang(p["F"] - p["K"])) for p in q]
             wh = max(wh, abs((c[0] - c[1])[0] / 2e-5 / 10.0 - static_torque_kgfcm(leg, t, 0.0, 1.0)[k]))
-    print(f"domed foot: vertical load, foot_r 0 against 9: worst torque difference {wv:.1e} kgf*cm per kgf; "
+    print(f"round foot: vertical load, foot_r 0 against 9: worst torque difference {wv:.1e} kgf*cm per kgf; "
           f"horizontal load against the tracked contact point: {wh:.1e}")
     if wv > 1e-9 or wh > 1e-4:
-        raise SystemExit("domed foot check FAILED")
+        raise SystemExit("round foot check FAILED")
 
 
 if __name__ == "__main__":

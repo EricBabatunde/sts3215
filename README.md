@@ -116,8 +116,8 @@ comparison (slow) and caches it in `cad/compare_results.json`.
 - Hub: screwdriver access to the disc screws, roll motion ±60° clear of the roll servo's kit.
 - Roll mount: a stand-in hub rolls ±90° without contact.
 - Right front limb: every pair of parts over 40 gait and 20 stand-up poses, and ±20° of roll.
-- Domed foot (LG-08, sphere R 9.0 centred on the trace point F): only the sphere lies in the contact zone, and nothing
-  else comes within 1.0 mm of the ground in any pose or roll.
+- Foot (LG-08, soft sole on a T-rail, tread R 9.0 about the trace point F): the real tread meets the ground below F in
+  every pose and roll, and nothing else comes within 1.0 mm of the ground.
 
 ## Coordinate frame (servo)
 

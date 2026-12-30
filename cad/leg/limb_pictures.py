@@ -122,51 +122,58 @@ def retainer_sheet():
 
 
 def foot_sheet():
-    """LG-08 on the ankle: section on the plane through F parallel to YZ, section in the leg plane, and the foot at the
-    largest contact angle with the ground plane and the contact cone."""
-    from leg import foot_checks as FC
+    """LG-08 on the ankle: two sections with the contact range, the worst pose on the ground, the tread and the bare rail."""
+    from leg import foot_checks as FC, lg08_foot as lg08
     leg = [b for b in M.leg_bodies("LG-04B") if b.name[:5] in ("LG-06", "LG-08") or b.name.endswith("@F")]
-    (x, y), z, R = L.PINS["F"], L.Z_LEG_MID, L.FOOT_R
+    (x, y), z = L.PINS["F"], L.Z_LEG_MID
     col = lambda b: SECTION_C.get(b.name[:5], (0.80, 0.64, 0.25) if b.name[:5] == "LF-08" else SECTION_C["LF"])
-    half, yc = 21.0, y + 9.0
-    fig, ax = plt.subplots(1, 3, figsize=(22, 8.2))
+    real = lambda b: COLOURS[b.mod.MAT]
+    half, yc = 17.0, y + 5.0
+    fig, ax = plt.subplots(2, 3, figsize=(21, 14.5))
+    ax = ax.flat
 
     def cut(box):
         return [(s, col(b)) for b in leg for s in [b.shape.intersect(box)] if s.Solids()]
 
-    # 1: plane X = F.x, seen from -X: up is up, outboard (+Z) to the right
     im = shot(cut(cq.Solid.makeBox(60, 120, 120, cq.Vector(x, y - 60, z - 60))), (-1, 0, 0), (0, 1, 0), size=(1000, 1000),
               focus=(x, yc, z), scale=half)
     ax[0].imshow(im, extent=(z - half, z + half, yc - y - half, yc - y + half))
     ax[0].set_xlabel("Z, limb frame (mm), outboard to the right"); ax[0].set_title("section on the plane through F parallel to YZ")
-    # 2: plane Z = 51 (the leg plane), seen from +Z
     im = shot(cut(cq.Solid.makeBox(120, 120, 60, cq.Vector(x - 60, y - 60, z - 60))), (0, 0, 1), (0, 1, 0), size=(1000, 1000),
               focus=(x, yc, z), scale=half)
     ax[1].imshow(im, extent=(-half, half, yc - y - half, yc - y + half))
     ax[1].set_xlabel("X from F (mm), forward to the right"); ax[1].set_title("section in the leg plane, Z 51.00")
-    polar = FC.contact_cone()[0][0]
-    for a in ax[:2]:
-        c = 0.0 if a is ax[1] else z
-        a.plot([c], [0], "k+", ms=12, mew=1.6); a.axhline(0, color="k", lw=0.6, ls=":")
-        for ang, st in ((polar, "-"), (polar + FC.MARGIN, "--")):
+    rows = FC.contact(next(b.shape for b in leg if b.name.startswith("LG-08")))
+    e = L.FOOT_CROWN_R - L.FOOT_R
+    for a, c, top, lim, what in ((ax[0], z, e, 20.0, "roll"), (ax[1], 0.0, 0.0, max(abs(r[2]) for r in rows), "tilt")):
+        a.plot([c], [0], "k+", ms=12, mew=1.6); a.text(c + 0.5, 0.5, "F", fontsize=12, weight="bold")
+        for ang, st in ((lim, "-"), (lim + FC.MARGIN, "--")):
             for sg in (-1, 1):
                 t = math.radians(ang)
-                a.plot([c, c + sg * 11.5 * math.sin(t)], [0, -11.5 * math.cos(t)], color="#c0392b", lw=1.2, ls=st)
-        a.text(c + 0.6, 0.7, "F", fontsize=11, weight="bold")
-        a.text(c, -11.3, f"contact cone {polar:.1f} deg (solid), +{FC.MARGIN:g} deg (dashed)", color="#c0392b", ha="center", fontsize=9)
+                r = 11.0 + top
+                a.plot([c + sg * (r - 4) * math.sin(t), c + sg * r * math.sin(t)], [top - (r - 4) * math.cos(t), top - r * math.cos(t)], color="#c0392b", lw=1.6, ls=st)
+        a.text(c, -11.6, f"{what} {lim:.1f} deg (solid), +{FC.MARGIN:g} deg (dashed)", color="#c0392b", ha="center", fontsize=10)
         a.set_ylabel("height above F (mm)"); a.grid(lw=0.3, alpha=0.5)
-    # 3: the worst case, lift-off at 20 deg of roll, seen from the front (+X)
-    _, pn, r, _ = FC.contact_cone()[0]
-    p = dict(M.poses())[pn]
+    w = max(rows, key=lambda r: abs(r[2]) + abs(r[3]))
+    p, r = dict(M.poses())[w[0]], w[1]
     T = L.roll_about_axis(r) * L.placement("TIBIA", p)
     f = cq.Vertex.makeVertex(x, y, z).moved(T).Center()
-    slab = cq.Solid.makeBox(60, 0.6, 60, cq.Vector(f.x - 30, f.y - R - 0.6, f.z - 30))
-    it = [(b.shape.moved(T), col(b)) for b in leg] + [(slab, (0.80, 0.82, 0.80))]
-    ax[2].imshow(shot(it, (0.75, 0.16, 0.65), (0, 1, 0), size=(1000, 1000), focus=(f.x, f.y + 9, f.z), scale=26)); ax[2].axis("off")
-    ax[2].set_title(f"largest contact angle: {pn}, roll {r:+.0f} deg, on the ground plane")
+    slab = cq.Solid.makeBox(60, 0.6, 60, cq.Vector(f.x - 30, f.y - w[6] - 0.6, f.z - 30))
+    it = [(b.shape.moved(T), real(b)) for b in leg] + [(slab, (0.80, 0.82, 0.80))]
+    ax[2].imshow(shot(it, (0.75, 0.16, 0.65), (0, 1, 0), size=(1000, 1000), focus=(f.x, f.y + 5, f.z), scale=22))
+    ax[2].set_title(f"steepest contact: {w[0]}, roll {r:+.0f} deg, on the ground plane")
+    foc = (x, y + 3, z)
+    ax[3].imshow(shot([(b.shape, real(b)) for b in leg], (0.7, 0.3, 1), (0, 1, 0), size=(1000, 1000), focus=foc, scale=19))
+    ax[3].set_title("fitted, from outboard: slides on, one M3x8 through the ear")
+    ax[4].imshow(shot([(b.shape, real(b)) for b in leg], (0.8, -1.3, 0.45), (0, 1, 0), size=(1000, 1000), focus=foc, scale=19))
+    ax[4].set_title("tread from below")
+    ax[5].imshow(shot([(b.shape, real(b)) for b in leg if b.name[:5] == "LG-06"], (0.6, -0.8, -1), (0, 1, 0), size=(1000, 1000), focus=foc, scale=19))
+    ax[5].set_title("bare rail from below: sensor pocket and cable channel")
+    for k in (2, 3, 4, 5):
+        ax[k].axis("off")
     path = os.path.join(OUT, "FOOT_SECTION.png")
-    fig.suptitle("LG-08 domed foot (blue) on the LG-06 ankle (purple): M3x16 from the ankle into a brass insert in the foot", fontsize=13)
-    fig.tight_layout(); fig.savefig(path, dpi=150); plt.close(fig)
+    fig.suptitle("LG-08 soft slide-on sole on the T-rail of LG-06", fontsize=14)
+    fig.tight_layout(); fig.savefig(path, dpi=110); plt.close(fig)
     return path
 
 

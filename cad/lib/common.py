@@ -21,6 +21,7 @@ COLOURS = {
     "copper": (0.85, 0.55, 0.35),
     "pla_red": (0.72, 0.13, 0.10),           # leg structure (femur, tibia, rocker, crank, spacer)
     "pla_grey": (0.30, 0.31, 0.33),          # leg links
+    "tpu_white": (0.88, 0.87, 0.83),         # soft sole of the foot
 }
 
 

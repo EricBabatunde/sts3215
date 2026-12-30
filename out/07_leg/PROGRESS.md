@@ -9,15 +9,24 @@ Eric, 27 December 2026: these stay open for now. The full wording is in section 
 | # | Flag | Recommendation | When |
 |---|---|---|---|
 | F10 | Only 1.8 of wall beside the disc screw holes in the crank and the hip spacer | Check it in the FEA | FEA (P7) |
-| F12 | The domed foot (LG-08) has no material chosen; PLA sees about 96 MPa at the point of contact [model] | Choose a softer, grippy material | When ground contact is settled |
-| F15 | The tibia is 68.1 g against 61.2 g in rev4 | Reduce it | Weight pass |
+| F12 | Foot material: drawn for flexible TPU, Shore 85A (proposed). Grip on a real, wet floor is not known from the model | Confirm TPU 85A; a softer rubber would grip better still | Eric now; friction value for P4-4 |
+| F15 | The tibia is 70.0 g against 61.2 g in rev4 | Reduce it | Weight pass |
 | F17 | Bearing seats are at exact bearing size | Decided: exact sizes now, Eric adds print allowances | Before printing (P10) |
-| F18 | Room for a foot sensor (D-08): a small switch fits, a round FSR 400 does not; no wire channel along the shank yet | Leave it until D-08 is decided | D-08 |
-| F19 | Foot fixing: one M3x16 from the ankle into an insert in the foot; the runner-up is a stem with a cross bolt | Keep the built one; look again if the foot is made of a soft material | With F12 |
-| F20 | A 30% side force through the whole stance puts servo 1 at 11.6 and roll at 14.3 rms, over the 10 rated; the dome adds only 0.14 and 0.35 | Use real side forces before judging the servos | P4-4, P6 |
-| F21 | The dome rolls 3.8 mm per stance: some scrub, or up to 3.3% more travel per step | Accept, allow for it when comparing distances | P4-4 |
+| F18 | Sensor room (D-08): solved. The pocket between rail and sole takes a round FSR 400 or a small switch; no channel along the shank yet | Decide the sensor, then add the button on the sole and the shank channel | D-08 |
+| F19 | Foot fixing: T-rail and one M3x8 from outboard | Close, if Eric agrees with the new foot | Review |
+| F20 | A 30% side force through the whole stance puts servo 1 at 11.6 and roll at 14.3 rms, over the 10 rated; the foot adds only 0.14 and 0.36 | Use real side forces before judging the servos | P4-4, P6 |
+| F21 | The foot rolls 3.8 mm per stance: some scrub, or up to 3.3% more travel per step | Accept, allow for it when comparing distances | P4-4 |
+| F22 | The crown moves the contact sideways when the leg rolls: 0.8 mm at the crawl sway, 2.6 at most. Servos 1 and 2 and all tables unchanged | Accept, and approve B-P3-16 below | Eric now |
 
 Also to carry forward: the inboard roll limit (blueprint B-P3-13) is not yet in the gait tables or the firmware, and blueprint item O9 (long link to roll mount, 0.99 at 20 deg inboard in this model) closes at P3-3.
+
+## Proposed blueprint change, waiting for Eric
+
+Not applied. The blueprint (rev 1.6) still describes a sphere.
+
+| ID | Section | Old | New | Reason | Affects custom instructions? | State |
+|---|---|---|---|---|---|---|
+| B-P3-16 | §5.1 foot, §5.2, D-08, F12 | Domed foot: spherical contact R 9.0 centred on F; material open; sensor pocket in the foot | Soft treaded sole (flexible TPU, Shore 85A) on a T-rail of the tibia, one M3x8: round about F in the leg plane, R 9.0, crown R 16.0 across; sensor pocket in the rail, between rail and sole. F, start pose, ground 249 below H and ground clearance 193.25 unchanged at roll 0 | More grip: a hard smooth dome touches over 0.4 mm² at the 2.36 kgf peak, the sole over 10 to 18 mm² `[model]`. Vertical-load torque of servos 1 and 2 and all tables unchanged; the contact shifts sideways by 0.8 mm at the crawl sway and 2.4 to 2.6 mm at 20 deg of roll. Eric asked for the redesign, 30 December 2026 | No | Proposed |
 
 ## Where the brief and the interface file disagree
 
@@ -56,3 +65,4 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 - **2026-12-30, domed foot, step 2, LG-08 FOOT and the LG-06 ankle**: both built, all part checks pass. Sphere R 9.000, sphere centre and equator centre on F, 3.8 g (flat foot 2.0 g). An M3x16 (LF-01, already in the parts list) goes in from the top of the ankle into the insert, which now sits in the foot. Largest contact angle 36.09 deg from the foot axis (gait 32, lift-off, 20 deg of roll either way), 46.09 with the 10 deg margin: nothing but the sphere is in that zone. With LG-04B, the lowest other face stays 3.70 above the ground. The tibia changed only at the ankle, 67.7 g (was 68.1). Picture: `renders/FOOT_SECTION.png`. Next: the full limb checks for both long links.
 - **2026-12-30, domed foot, step 3, limb checks**: both assemblies rebuilt (128 and 130 solids) and every check run again for LG-04 and LG-04B: static, sweep, roll and hub rules pass, and the long link to roll mount gap (O9) is still 0.989 at 20 deg inboard. On the ground, over 298 pose and roll cases, the lowest face other than the dome is 3.70 up (limit 1.0) and the tibia is 10.02 up. A straight driver reaches the foot screw in all 61 poses. Whole leg 197.9 g and 201.5 g (was 196.1 and 199.7). The one stand-up pose that touches RM-01 at 20 deg inboard is the known F2, covered by B-P3-13. New flags F18 to F21. Next: Eric's review of the draft pull request.
 - **2026-12-30, draft pull request**: open at https://github.com/EricBabatunde/sts3215/pull/2, from `foot-dome` into `servo-covers-featureworks`. All checks in the foot brief pass. Waiting for Eric's review and the flags F12 and F18 to F21.
+- **2026-12-30, foot redesign, soft slide-on sole** (Eric's request: more grip, like the foot of the 'Kangal' dog by Baris Alp): LG-08 is now a treaded sole in flexible TPU that slides onto a T-rail under the ankle, locked by one M3x8 from outboard. It replaces the smooth dome. Round about F in the leg plane (R 9.0), crown R 16.0 across. Contact stays within 0.52 of F fore and aft in all 298 cases; the lowest other face is 2.36 above the ground (limit 1.0). The sensor pocket now sits between rail and sole and takes a round FSR 400. The reference was measured from its own STL; a flatter bottom was looked at and not taken (+8% grip for twice the scrub, `LEG_LOG.md` section 9). Every limb check run again for both long links and passed, O9 still 0.989; all 44 CSVs byte-identical. Tibia 70.0 g (ankle only changed), foot 3.0 g, whole leg 199.2 and 202.7 g. **Needs Eric:** TPU 85A (F12) and blueprint row B-P3-16.

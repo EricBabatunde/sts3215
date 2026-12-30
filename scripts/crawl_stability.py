@@ -14,7 +14,7 @@ fast it moves, so the result is an upper bound on what a real sway pattern can r
 
 --side FRAC adds a table for a horizontal ground force of +/-FRAC times the vertical load on each foot, held through the
 whole stance: fore-aft (X) for servos 1 and 2, lateral (Z, + = outboard) for the roll servo. The force acts at the ground
-contact, FOOT_R below F on the domed foot (blueprint B-P3-15), so the table compares foot_r 0 with FOOT_R. The leg plane is
+contact, FOOT_R below F on the round foot (blueprint B-P3-15), so the table compares foot_r 0 with FOOT_R. The leg plane is
 taken as upright for servos 1 and 2 (the sway tilts it by about 6 degrees); the sway does enter the roll torque.
 
 Body axes here: X forward, Y to the robot's right, origin at the chassis centre (midway between the hub planes).
@@ -82,12 +82,15 @@ def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=
 def side_load(r, frac, depth, foot_r, leg=None):
     """torques with a horizontal ground force of frac x the vertical load, for a result r of run().
     -> {"X": servo 1 and 2 (peak, rms) with a fore-aft force, "Z": roll (peak, rms) with a lateral force}, worst foot.
-    Roll torque = Fy x (lateral distance of F) + Fz x (height of the roll axis above the ground contact)."""
+    Roll torque = Fy x (lateral distance of the contact) + Fz x (height of the roll axis above the ground contact)."""
     leg = leg or L.Leg()
     unit = np.array([L.static_torque_kgfcm(leg, t, 1.0, frac, foot_r) for t in r["ev"]["th"]])
     arm = depth - (leg.H[1] - L.ROLL_Y) + foot_r                  # mm, roll axis to the contact
     tx = [r["load"][k][:, None] * unit for k in LIFT]
-    tz = [r["load"][k] * (r["lateral"][k] + frac * arm) / 10.0 for k in LIFT]
+    # the foot's crown moves the contact a little as the leg rolls to sway (leg_model.contact_shift); not in the foot_r 0 case
+    y = leg.H[1] - depth
+    crown = lambda out: L.contact_shift(L.roll_ik((0.0, y, L.ROLL_Z + out))[0])[0] if foot_r else 0.0
+    tz = [r["load"][k] * (r["lateral"][k] + np.array([crown(o) for o in r["lateral"][k]]) + frac * arm) / 10.0 for k in LIFT]
     pr = lambda ts: (np.max([np.abs(t).max(0) for t in ts], axis=0), np.max([np.sqrt((t**2).mean(0)) for t in ts], axis=0))
     return dict(X=pr(tx), Z=pr(tz), arm=arm)
 
@@ -114,7 +117,7 @@ if __name__ == "__main__":
     print(f"mass at which rms reaches {a.rated:g} kgf*cm: servo 1 {a.mass*a.rated/r['rms'][0]:.1f} kg, servo 2 {a.mass*a.rated/r['rms'][1]:.1f} kg")
     print(f"smallest joint angle {r['joint']:.0f} deg; knee {r['knee'][0]:.0f}-{r['knee'][1]:.0f} deg; "
           f"servo 1 {r['d1'][0]:+.1f}..{r['d1'][1]:+.1f}, servo 2 {r['d2'][0]:+.1f}..{r['d2'][1]:+.1f} deg")
-    print(f"body: hip axis {a.depth + L.FOOT_R:.1f} mm above the ground ({a.depth:g} above F + dome R {L.FOOT_R:g})")
+    print(f"body: hip axis {a.depth + L.FOOT_R:.1f} mm above the ground ({a.depth:g} above F + foot R {L.FOOT_R:g})")
     if a.side is not None:
         res = {fr: {f: side_load(r, f, a.depth, fr) for f in (0.0, a.side, -a.side)} for fr in (0.0, L.FOOT_R)}
         print(f"\nsideways load, +/-{a.side:.0%} of the vertical load on every foot through the whole stance; peak / rms, kgf*cm")
