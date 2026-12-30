@@ -59,7 +59,7 @@ def check_part(m, s, path):
         worst = max(worst, d)
     if m.PN == "LG-08":                        # the tread turns about the Z axis through F
         from leg import foot_checks as FC, lg06_tibia as lg06
-        e, d = FC.sole(back, lg06.build())
+        e, d = FC.sole(back, lg06.build(), crown_model=False)
         errs += e
         worst = d["axis_err"]
     if worst > 0.01:
@@ -210,33 +210,42 @@ def check_foot(_=None):
     """foot checks 2 and 3: the sole and the rail as read back from their STEPs, and the contact in every pose."""
     from leg import foot_checks as FC, lg08_foot as m, lg06_tibia as lg06
     rd = lambda x: cq.importers.importStep(os.path.join(OUT, label(x) + ".step")).val()
-    back, tib = rd(m), rd(lg06)
-    errs, d = FC.sole(back, tib)
+    from lib.common import export_part
+    pp = os.path.join(OUT, "LG-08_FOOT_PRINT.step")             # the print version: exported and checked here only
+    export_part(m.build_print(), "LG-08_FOOT_PRINT", m.MAT, pp)
+    back, tib, prn = rd(m), rd(lg06), cq.importers.importStep(pp).val()
+    errs, d = FC.sole(back, tib, crown_model=False)
+    perrs, dp = FC.sole(prn, tib)
     new, old = back.Volume() * rho(m), m.build_dome().Volume() * RHO_PLA
-    print(f"{'ok  ' if not errs else 'FAIL'} LG-08 sole: tread R {L.FOOT_R:g} round F (axis {d['axis_err']:.4f} off), crown within "
-          f"{d['crown_dev']:.3f} of R {L.FOOT_CROWN_R:g}, trace point (pocket rim) {d['trace_err']:.4f} from F; {new:.2f} g TPU, dome was {old:.2f} g {errs}")
-    print(f"{'ok  ' if not errs else 'FAIL'} contact, {d['cases']} cases: tilt up to {d['tilt']:.2f} deg (tread to {d['tilt_span']:.1f}), roll up to {d['roll']:.1f} "
-          f"(tread to {d['roll_span']:g}); contact at most {d['fore']:.2f} fore-aft and {d['side']:.2f} sideways of F; F {d['height'][0]:.2f} to {d['height'][1]:.2f} above the ground")
+    newp = prn.Volume() * rho(m)
+    for tag, e, x, g in (("LG-08 FeatureWorks version", errs, d, new), ("LG-08 print version", perrs, dp, newp)):
+        print(f"{'ok  ' if not e else 'FAIL'} {tag}: tread R {L.FOOT_R:g} round F (axis {x['axis_err']:.4f} off), never more than "
+              f"{x['crown_dev']:.3f} proud of the R {L.FOOT_CROWN_R:g} crown, trace point (pocket rim) {x['trace_err']:.4f} from F; {g:.2f} g TPU {e}")
+        print(f"{'ok  ' if not e else 'FAIL'}   contact, {x['cases']} cases: tilt up to {x['tilt']:.2f} deg (tread to {x['tilt_span']:.1f}), roll up to {x['roll']:.1f} "
+              f"(tread to {x['roll_span']:g}); contact at most {x['fore']:.2f} fore-aft and {x['side']:.2f} sideways of F, {x['shift_err']:.2f} from leg_model.contact_shift; F {x['height'][0]:.2f} to {x['height'][1]:.2f} above the ground")
+    errs = errs + perrs
     p = {k: FC.patch(*v) for k, v in dict(tpu_soft=(12.0,), tpu_stiff=(27.0,), pla_dome=(3500.0, 0.36, 9.0, 9.0)).items()}
     for k, (A, pm, sink) in p.items():
         print(f"     {k}: patch {A:.2f} mm2, mean pressure {pm:.1f} MPa, sink {sink:.2f} mm at 2.36 kgf")
-    save("foot", dict(sole=d, patch=p, mass=new, mass_dome=old, ok=not errs))
+    save("foot", dict(sole=d, sole_print=dp, patch=p, mass=new, mass_print=newp, mass_dome=old, ok=not errs))
     return not errs
 
 
 def check_ground(variant):
     """foot brief, check 4: only the tread touches the ground; and the straight driver path to the foot screw."""
     from leg import foot_checks as FC
-    rows = FC.ground(variant)
-    ok = rows[0][0] >= FC.CLEAR
-    nxt = next(r for r in rows if not r[1].startswith("LG-08"))
-    print(f"{'ok  ' if ok else 'FAIL'} {variant} ground, {len(list(FC.cases()))} cases: lowest face except the tread {rows[0][0]:.2f} mm above it "
-          f"({rows[0][1]}, {rows[0][2]}, roll {rows[0][3]:+.0f}); next body {nxt[0]:.2f} ({nxt[1]}, {nxt[2]}, roll {nxt[3]:+.0f}); limit {FC.CLEAR:.1f}")
+    from leg import lg08_foot as lg08
+    rows, rows_p = FC.ground(variant), FC.ground(variant, lg08.build_print())
+    ok = rows[0][0] >= FC.CLEAR and rows_p[0][0] >= FC.CLEAR
+    for tag, rr in (("FeatureWorks foot", rows), ("print foot", rows_p)):
+        nxt = next(r for r in rr if not r[1].startswith("LG-08"))
+        print(f"{'ok  ' if rr[0][0] >= FC.CLEAR else 'FAIL'} {variant} ground, {tag}, {len(list(FC.cases()))} cases: lowest face except the tread {rr[0][0]:.2f} mm above it "
+              f"({rr[0][1]}, {rr[0][2]}, roll {rr[0][3]:+.0f}); next body {nxt[0]:.2f} ({nxt[1]}, {nxt[2]}, roll {nxt[3]:+.0f}); limit {FC.CLEAR:.1f}")
     own, n, of, best = FC.driver_path(variant)
     good = own > 0.2 and n > 0
     print(f"{'ok  ' if good else 'FAIL'} {variant} driver dia 6 x 100 on the foot screw: {own:.2f} from ankle and sole, free in {n} of {of} "
           f"poses; most room at {best[1]} ({best[0]:.1f} mm)")
-    save("ground_" + variant, dict(rows=rows, driver=[own, n, of, best], ok=bool(ok and good)))
+    save("ground_" + variant, dict(rows=rows, rows_print=rows_p, driver=[own, n, of, best], ok=bool(ok and good)))
     return ok and good
 
 

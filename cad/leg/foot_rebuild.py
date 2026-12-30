@@ -1,5 +1,6 @@
 """FeatureWorks help for the foot: LG-08_FOOT_NO_TREAD.step, the rebuild sheet out/07_leg/FOOT_REBUILD.md, and two checks:
-  1 no face or edge small enough to trip feature recognition (LG-06, LG-08, LG-08 without tread)
+  1 no face or edge small enough to trip feature recognition (LG-06, LG-08, LG-08 without tread; the print version
+    LG-08_FOOT_PRINT.step is exported by build_leg.py stage foot and is not meant for FeatureWorks)
   2 the sheet is right: the sole and the foot rail are built again from the rounded sizes printed in it, with plain sketches,
     and compared with the STEP files."""
 import math, os, sys
@@ -21,21 +22,19 @@ def small(shape):
 def sizes():
     """every number of the sheet, rounded as printed: x, y from F in the leg plane, z from the middle plane Z 51.00."""
     r = lambda v: round(v, 3)
-    c = lg08.crown()
     ear = [s for s in lg08.ear_outline() if s[0] == "A"][0]
-    return dict(profile=[(r(z), r(rr)) for z, rr in c] + [(r(lg08.HALF_W + lg08.WALL_T), r(c[-1][1] - lg08.WALL_T))],
-                tangent=(r(ear[1][0] - F3[0]), r(ear[1][1] - F3[1])),
+    return dict(R=r(lg08.R), bw=r(lg08.BLOCK_HW), up=r(lg08.SHOULDER_UP), hw=r(lg08.HALF_W), cz=r(lg08.CH_Z), cr=r(lg08.CH_R),
+                flat=r(lg08.FLAT_HW), wall=r(lg08.WALL_T), tangent=(r(ear[1][0] - F3[0]), r(ear[1][1] - F3[1])),
                 T=[(r(a[0] - F3[0]), r(a[1] - F3[1])) for _, a, _ in lg06.rail_outline()])
 
 
 def redo_sole(n, tread=True):
     """the sole from the printed sizes, on a frame with its origin at F."""
     W = lambda z: cq.Workplane("XY", origin=(0, 0, z))
-    prof = [(z, -r) for z, r in n["profile"]]
-    prof = [(prof[0][0], 0.0)] + prof + [(prof[-1][0], 0.0)]
-    s = cq.Workplane("ZY").polyline(prof).close().revolve(360, (0, 0, 0), (1, 0, 0))
-    s = s.intersect(cq.Workplane("XY").box(60, 60, 60).translate((0, -30, 0)))
-    s = s.union(W(-8).polyline([(-9, 0), (9, 0), (9, 5), (-9, 5)]).close().extrude(16))
+    R, bw, up, hw = n["R"], n["bw"], n["up"], n["hw"]
+    s = (W(-hw).moveTo(-R, 0).threePointArc((0, -R), (R, 0)).lineTo(bw, 0).lineTo(bw, up).lineTo(-bw, up).lineTo(-bw, 0).close()
+         .extrude(2 * hw))
+    s = s.edges(cq.selectors.BoxSelector((-R - 1, -R - 1, -hw - 1), (R + 1, -0.01, hw + 1))).edges("%CIRCLE").chamfer(n["cz"], n["cr"])
     tx, ty = n["tangent"]
     s = s.union(W(8).moveTo(-7, 0).lineTo(7, 0).lineTo(7, 5).lineTo(tx, ty).threePointArc((0, 14.0), (-tx, ty)).lineTo(-7, 5).close().extrude(2.5))
     s = s.cut(W(-9).polyline(n["T"]).close().extrude(17))
@@ -95,19 +94,21 @@ the middle plane Z 51.00 (outboard positive).
 
 | File | Use |
 |---|---|
-| `LG-08_FOOT.step` | the finished sole |
-| `LG-08_FOOT_NO_TREAD.step` | the same without the grooves: the easier one for FeatureWorks. Recognise this, then add step 6 yourself |
+| `LG-08_FOOT.step` | the sole for SolidWorks: FeatureWorks version, used in the assembly and the motion studies |
+| `LG-08_FOOT_NO_TREAD.step` | the same without the grooves, if FeatureWorks stops at the grooves. Recognise this, then add step 6 yourself |
+| `LG-08_FOOT_PRINT.step` | the sole to print: same R 9.0 round F, same rail slot, ear and grooves, but the full R 16 crown. Not for FeatureWorks |
 | `LG-06_TIBIA.step` | the tibia with the new foot rail; replaces the old one |
 
-Suggested order: run FeatureWorks on `LG-08_FOOT_NO_TREAD.step`, then add step 6 as one cut and one circular pattern. If a feature is not
-recognised, sketch it from the table.
+Suggested order: run FeatureWorks (automatic) on `LG-08_FOOT.step`. The base is now one extrude, so it should not stop at
+"Unrecognized Body" again (the first sole's base was a 180 deg revolve fused to a block on the same face). If it stops at the grooves,
+use `LG-08_FOOT_NO_TREAD.step` and add step 6 as one cut and one circular pattern. If any feature is not recognised, sketch it from the table.
 
 ## LG-08 FOOT, features in order
 
 | # | Feature | Sketch and size |
 |---|---|---|
-| 1 | Revolve 180 deg, lower half | Axis: the line through F along Z. Profile (z, distance below the axis): {pts(n['profile'])}; close it along the axis |
-| 2 | Boss-extrude | Rectangle x -9 to 9, y 0 to 5; from z -8 to 8 |
+| 1 | Extrude (base) | Arc R {n['R']:g} centred on F from (-{n['R']:g}, 0) through (0, -{n['R']:g}) to ({n['R']:g}, 0), line to ({n['bw']:g}, 0), up to ({n['bw']:g}, {n['up']:g}), across to (-{n['bw']:g}, {n['up']:g}), down to (-{n['bw']:g}, 0), back to the arc; from z -{n['hw']:g} to {n['hw']:g} |
+| 2 | Chamfer, distance-distance | Both tread arc edges (z -{n['hw']:g} and z {n['hw']:g}): {n['cz']:g} along Z, {n['cr']:g} radial (30 deg). Leaves a flat {2 * n['flat']:g} wide in the middle |
 | 3 | Boss-extrude, wall and ear | x -7 to 7 at y 0, straight up to y 5, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-{n['tangent'][0]:g}, y {n['tangent'][1]:g}); from z 8 to 10.5 |
 | 4 | Cut-extrude, T-slot | {pts(n['T'])}; from z -8 to 8, open at the inboard end |
 | 5 | Hole, dia 3.4 | Centre (0, 9.5), through the ear |
