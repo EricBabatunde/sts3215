@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.5 | 27 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.6 | 30 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -124,9 +124,9 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 | Q rocker, short link | 134.18 | 41.91 | | F foot | 100.74 | -202.20 |
 
 - Lengths `[model]` from the pins: femur 130.0, tibia (knee to foot) 138.1, long link 139.0, short link 49.2, crank 42.3, lever 49.6, rocker arms 42.6 (Q) and 32.0 (P).
-- Foot Z 51.00 at roll 0: the centre of the foot's flat contact face (F13). Roll axis runs along X at (Y, Z) = (9.75, 10.0), 18.00 mm below the hip `[measured]`. The foot is 41.00 mm outboard of it.
+- Foot (B-P3-15): domed foot, spherical contact surface R 9.0 centred on F. F is the sphere centre and the trace point, Z 51.00 at roll 0 (F13 first set it at the centre of the old flat face, the same point). The ground touches the dome directly below F at any tilt or roll, so the ground is 9.0 mm below the F path. Roll axis runs along X at (Y, Z) = (9.75, 10.0), 18.00 mm below the hip `[measured]`. The foot is 41.00 mm outboard of it.
 - Eric's SolidWorks assembly has its origin on the roll axis: leg frame = SolidWorks frame + (0, 9.75, 10.0).
-- Start pose of the tables and motion studies (Eric, 27 December 2026): foot (104.05, -212.25, 51.00), hip 240 mm above the foot, foot 10 mm ahead of the hip.
+- Start pose of the tables and motion studies (Eric, 27 December 2026): foot (104.05, -212.25, 51.00), hip 240 mm above the foot, foot 10 mm ahead of the hip; ground 249 mm below the hip with the dome (B-P3-15).
 - Closure: servo 1 alone never locks the linkage; servo 2 alone locks at +115 degrees from the start pose `[model]`. Interference, not closure, sets the working limits.
 - Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at +20 degrees `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
 - rev4 (CLS6336) values for the record: H (95.15, 24.25), C (115.15, -4.75), A (147.55, 8.40), Q (129.77, 49.73), P (62.75, 52.49), B (-14.10, -53.60), K (14.18, -77.45), F (108.18, -178.68); foot Z 53.77; start foot (122.24, -188.43).
@@ -148,7 +148,7 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 | Hip axis relative to its hub plane | 10 mm behind it, on front and rear alike, from the hub coordinates and the wheelbase screenshot |
 | Hip axes, fore and aft of the chassis centre | +95.15 (front), -115.15 (rear) mm `[model]`. The hips' midpoint is therefore 10 mm behind the chassis centre |
 | Foot track at roll 0 | 188.0 mm `[model]` (106 + 2 x 41.00, B-P3-14; rev4 193.5) |
-| Ground clearance | hip height above foot minus 55.75 mm (37.75 + 18.00, B-P3-14): 184.25 mm at a 240 mm hip height `[model]` (rev4 188). The 37.75 is the rev4 chassis; the RM-01 base sits about 12 mm lower than the old mount, so recheck in P3-4 |
+| Ground clearance | hip height above foot minus 55.75 mm (37.75 + 18.00, B-P3-14), plus the 9.0 mm dome (B-P3-15): 193.25 mm at a 240 mm hip height `[model]` (rev4 188). The 37.75 is the rev4 chassis; the RM-01 base sits about 12 mm lower than the old mount, so recheck in P3-4 |
 | Chassis centre of mass | (0.00, -37.64, -144.15) mm in the chassis frame `[measured]`. The origin cannot be on the underside as described, because a point 37.64 mm below it would be outside the chassis. Position of the origin to be confirmed (O5) |
 
 #### 5.3 Servos
@@ -386,6 +386,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.6 | 30 December 2026 | Domed foot: sphere R 9.0 centred on F; pins, tables and vertical-load torques unchanged | B-P3-15 | `--check`, `--selftest` after the script work |
 | 1.5 | 27 December 2026 | STS3215 limb pins read (P3-2); foot Z at the contact-face centre; new start pose 240 below H, 10 ahead | B-P3-14 | P3-2 gates (`--check`, `--selftest`) |
 | 1.4 | 27 December 2026 | 623ZZ bearings at pivots P and B; inboard roll limit near full reach | B-P3-12, B-P3-13 | None |
 | 1.3 | 26 December 2026 | STS3215 hub moves C (H to C 45.30); linkage (knee drive, rocker P arm, long link, lever) to be re-optimised for torque; mount masses remeasured | B-P3-09, B-P3-10, B-P3-11 | P3-2, P3-3 and every table will be rerun (L7) |
@@ -409,6 +410,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | B-P3-12 | §5.1 | Pivot type at P and B not stated (rev4 used bushings) | One 623ZZ at each of P and B, as at A and Q (long link LG-04B) | No reamed fit, 0.30 mm clear on both faces; +3.6 g per leg `[model]`; Eric approved | No | Applied |
 | B-P3-13 | §5.1 | Roll range +/-20 degrees, no interference | +/-20 degrees, but inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it | At 250 mm below and 67.5 mm ahead, the long link touches RM-01 at 20 degrees inboard and is free up to 18.75 degrees `[model]`; Eric approved | No | Applied |
 | B-P3-14 | §5.1 | rev4 pins (H 95.15, 24.25 ... F 108.18, -178.68); foot Z 53.77; roll axis 14.5 below hip; foot 43.77 outboard; start foot (122.24, -188.43, 53.77); closure limits; O9 clearance never recorded | STS3215 pins `[measured]` H (94.05, 27.75), C (121.55, -8.25), A (162.66, 1.75), Q (134.18, 41.91), P (69.72, 48.52), B (-15.40, -61.38), K (28.45, -84.48), F (100.74, -202.20); lengths femur 130.0, tibia 138.1, long link 139.0, short link 49.2, crank 42.3, lever 49.6, rocker arms 42.6 / 32.0; foot Z 51.00 (contact-face centre); roll axis 18.00 below hip; foot 41.00 outboard; start foot (104.05, -212.25, 51.00); closure line replaced; O9 0.99 mm `[model]`. Consequences: §5.2 foot track 188.0 and ground clearance 184.25, §5.4 start foot, §5.5 STS3215 row, D-03 offset | P3-2 readings (`--check` 0.01 mm, `--selftest` 1e-13), F13, start-pose decision; Eric approved | No | Applied |
+| B-P3-15 | §5.1 foot, §5.2, F13 | Flat contact face rigid on the tibia; trace point = centre of the flat face, Z 51.00 | Domed foot: spherical contact R 9.0 centred on F (Z 51.00); trace point = sphere centre; F path unchanged (240 below H), ground 249 below H at the start pose; ground clearance +9.0 | The flat face tilts -6 to -31 deg over each stance `[model]` and runs on its rim, 5.3 to 6.3 mm from the trace point; the sphere keeps the contact directly below F at any tilt or roll. Pins, motor tables, P2 force tables and vertical-load torques unchanged; sideways and friction loads gain a 9.0 mm lever arm. Eric approved, 30 December 2026 | No | Applied |
 
 ### L3. Decision register
 
