@@ -4,6 +4,19 @@ Audience: a Claude Code session working on this repository in the cloud, without
 Eric reviews the result, at first from his phone. Everything you need is in the repository. Where this brief
 and the repository disagree, stop and say so in `out/07_leg/PROGRESS.md` rather than guessing.
 
+> **Status, 30 December 2026: done.** Merged into `main` through pull request 1. Kept as the reference for the environment (section 2),
+> the modelling rules (6), the theme (7) and the checks (9). Where it differs from the list below, the list is current:
+>
+> | Point in this brief | Now |
+> |---|---|
+> | Long link LG-04 or LG-04B | LG-04B, 623ZZ at P and B (F1, B-P3-12) |
+> | Knee screw M3x30 | M3x25 (F4) |
+> | Rocker lip over the 61705 | Screwed ring LG-09 BEARING_RETAINER (F3) |
+> | FUNAAB on the femur (section 8) | No letters, blank pocket (F6) |
+> | Foot trace point Z 54.42 | Z 51.00 (F13, B-P3-14) |
+> | LG-08 FOOT as in rev4, pad and insert in the tibia | Soft sole on a T-rail: `docs/tasks/foot_dome_brief.md` (B-P3-15, B-P3-16) |
+> | Branch and pull request steps, "don't change `leg_model.py`" | Applied to that job only |
+
 ## 0. Goal, branch, output
 
 Model the moving parts of the right front limb, which is the old rev4 CLS6336 leg re-laid for the new STS3215

@@ -65,6 +65,8 @@ def sheet(path, rows, dpi=150):
 def part_sheet(mod, solid, extra=()):
     from leg import rev4
     rows = [(f"{mod.PN} {mod.NAME}", [(solid, COLOURS[mod.MAT])])] + list(extra)
+    if hasattr(mod, "PREVIOUS"):               # the version of this part that the current one replaced
+        rows.append((mod.PREVIOUS[0], [(mod.PREVIOUS[1](), (0.80, 0.72, 0.52))]))
     if mod.OLD:                                # a new part has nothing to compare with
         old = rev4.on_pins(mod.OLD, mod.PART)
         rows.append(("rev4 " + "+".join(f"body {i}" for i in mod.OLD), [(old, (0.55, 0.60, 0.68))]))
