@@ -5,11 +5,12 @@ LIMB FRAME, reference pose. STATED (leg_interface): Z 37.00..65.00, forks 37.00.
   lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at
   63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
 MEASURED (rev4 body 19): knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad,
-  pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at
+  pad dia 18.5 x 1.5 with its face 8.0 above F, pad normal = -Y with K -> F at
   -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick
   at the knee to 16.0 at the ankle, fork slot closed 29 from K.
 CHOSEN [Default]: lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20
-  to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
+  to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40; foot screw M3x16 (LF-01) with its head bearing 17.0
+  above F, counterbore dia 6.6 open to the top of the ankle; wire slot 2.2 wide, 3.2 deep, up to 13.5 above F.
 
 Features (build order):
   1 shank: knee arc, straight edges, R2 corner, ankle block, R7.0 ankle arc; Z 37.00..65.00
@@ -22,10 +23,14 @@ Features (build order):
   7 knee: dia 3.4 through both forks, 90 deg countersink + dia 6.6 recess on top, captive nut pocket below
     (seat 41.40)
   8 captive nut pocket at B (seat 39.50) + dia 3.4 hole
-  9 insert hole dia 4.2 x 6.5 deep in the pad
- 10 0.5 x 45 chamfers on the outer edges, ending at the ankle corners
+  9 foot screw: dia 3.4 hole through the pad along the foot axis, dia 6.6 counterbore from 17.0 above F upwards, out
+    through the sloping top of the ankle (straight driver path)
+ 10 wire slot for a later foot sensor (D-08): in the inboard ankle face, from the pad face to 13.5 above F
+ 11 0.5 x 45 chamfers on the outer edges, ending at the ankle corners
 CHANGED FROM REV4: lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and
   spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
+CHANGED FOR THE DOMED FOOT (B-P3-15, 30 December 2026): ankle only. The dia 4.2 x 6.5 insert hole is gone (the insert now
+  sits in the foot); features 9 and 10 are new. Pad, shank, forks, lever, K and B are as before.
 PRINT: inboard face (37.00) on the bed; the slot, the tapered face and the ankle need support (as rev4).
 """
 import math, os, sys
@@ -44,11 +49,13 @@ RECESS_D = 6.6
 # ankle and foot interface, relative to F (rev4)
 ANKLE_C, ANKLE_R, ANKLE_HW = (1.942, 13.500), 7.0, 8.942
 PAD_D, PAD_T, PAD_LAP, PAD_UP = 18.5, 1.5, 1.0, 8.0
-INSERT_D, INSERT_DEPTH = 4.2, 6.5
+HEAD_UP = 17.0                                  # foot screw head bearing face above F: M3x16 tip at 1.0 above F
+WIRE_W, WIRE_T, WIRE_UP = 2.2, 3.2, 13.5        # wire slot: width, depth into the inboard face, top end above F
 K, B, F = PIN["K"], PIN["B"], PIN["F"]
 at, LEN = O.frame(K, F)                         # s along K -> F, t to the left (toward the femur)
 lv, LLEN = O.frame(B, K)                        # s from B along the lever
 Y_PAD = F[1] + PAD_UP
+Y_HEAD = F[1] + HEAD_UP
 
 
 def shank():
@@ -130,8 +137,9 @@ def build():
     s = s.cut(cylz(RECESS_D, K, zt - 0.40, z1 + 1))
     s = s.cut(hexz(NUT_POCKET_AF, K, z0 - 1, Z_KNEE_NUT))
     s = cut_pin(s, "B", z0, Z_NUT_TOP_LEVER)
-    s = s.cut(cq.Solid.makeCylinder(INSERT_D / 2, INSERT_DEPTH + 1, cq.Vector(F[0], Y_PAD - 1, L.Z_LEG_MID),
-                                    cq.Vector(0, 1, 0)))
+    up = lambda d, y0, y1: cq.Solid.makeCylinder(d / 2, y1 - y0, cq.Vector(F[0], y0, L.Z_LEG_MID), cq.Vector(0, 1, 0))
+    s = s.cut(up(M3_CLEAR, Y_PAD - 1, Y_HEAD + 1)).cut(up(CB_D, Y_HEAD, Y_HEAD + 20.0))
+    s = s.cut(cq.Solid.makeBox(WIRE_W, WIRE_UP - PAD_UP + 1, WIRE_T + 5, cq.Vector(F[0] - WIRE_W / 2, Y_PAD - 1, b0 - 5)))
     return chamfers(s)
 
 

@@ -1,5 +1,5 @@
 """Assembly pictures: the limb from +Z at five poses, both long links side by side, a section per pin stack."""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from leg.pictures import plt, cq, shot, sheet, COLOURS, OUT
 from leg import leg_interface as L, limb as M
@@ -7,7 +7,7 @@ from leg import leg_interface as L, limb as M
 HUB_C = dict(cover=(0.42, 0.43, 0.46), kit=(0.62, 0.64, 0.68))
 SECTION_C = {"LG-01": (0.85, 0.33, 0.10), "LG-02": (0.20, 0.45, 0.70), "LG-03": (0.75, 0.15, 0.12),
              "LG-04": (0.30, 0.55, 0.80), "LG-05": (0.90, 0.55, 0.20), "LG-06": (0.55, 0.20, 0.50),
-             "LG-07": (0.95, 0.80, 0.25), "LG-09": (0.20, 0.70, 0.85), "LB": (0.80, 0.64, 0.25), "BR": (0.35, 0.65, 0.40), "LF": (0.55, 0.56, 0.58),
+             "LG-07": (0.95, 0.80, 0.25), "LG-08": (0.25, 0.50, 0.75), "LG-09": (0.20, 0.70, 0.85), "LB": (0.80, 0.64, 0.25), "BR": (0.35, 0.65, 0.40), "LF": (0.55, 0.56, 0.58),
              "MH": (0.70, 0.72, 0.76)}
 
 
@@ -121,6 +121,55 @@ def retainer_sheet():
     return path
 
 
+def foot_sheet():
+    """LG-08 on the ankle: section on the plane through F parallel to YZ, section in the leg plane, and the foot at the
+    largest contact angle with the ground plane and the contact cone."""
+    from leg import foot_checks as FC
+    leg = [b for b in M.leg_bodies("LG-04B") if b.name[:5] in ("LG-06", "LG-08") or b.name.endswith("@F")]
+    (x, y), z, R = L.PINS["F"], L.Z_LEG_MID, L.FOOT_R
+    col = lambda b: SECTION_C.get(b.name[:5], (0.80, 0.64, 0.25) if b.name[:5] == "LF-08" else SECTION_C["LF"])
+    half, yc = 21.0, y + 9.0
+    fig, ax = plt.subplots(1, 3, figsize=(22, 8.2))
+
+    def cut(box):
+        return [(s, col(b)) for b in leg for s in [b.shape.intersect(box)] if s.Solids()]
+
+    # 1: plane X = F.x, seen from -X: up is up, outboard (+Z) to the right
+    im = shot(cut(cq.Solid.makeBox(60, 120, 120, cq.Vector(x, y - 60, z - 60))), (-1, 0, 0), (0, 1, 0), size=(1000, 1000),
+              focus=(x, yc, z), scale=half)
+    ax[0].imshow(im, extent=(z - half, z + half, yc - y - half, yc - y + half))
+    ax[0].set_xlabel("Z, limb frame (mm), outboard to the right"); ax[0].set_title("section on the plane through F parallel to YZ")
+    # 2: plane Z = 51 (the leg plane), seen from +Z
+    im = shot(cut(cq.Solid.makeBox(120, 120, 60, cq.Vector(x - 60, y - 60, z - 60))), (0, 0, 1), (0, 1, 0), size=(1000, 1000),
+              focus=(x, yc, z), scale=half)
+    ax[1].imshow(im, extent=(-half, half, yc - y - half, yc - y + half))
+    ax[1].set_xlabel("X from F (mm), forward to the right"); ax[1].set_title("section in the leg plane, Z 51.00")
+    polar = FC.contact_cone()[0][0]
+    for a in ax[:2]:
+        c = 0.0 if a is ax[1] else z
+        a.plot([c], [0], "k+", ms=12, mew=1.6); a.axhline(0, color="k", lw=0.6, ls=":")
+        for ang, st in ((polar, "-"), (polar + FC.MARGIN, "--")):
+            for sg in (-1, 1):
+                t = math.radians(ang)
+                a.plot([c, c + sg * 11.5 * math.sin(t)], [0, -11.5 * math.cos(t)], color="#c0392b", lw=1.2, ls=st)
+        a.text(c + 0.6, 0.7, "F", fontsize=11, weight="bold")
+        a.text(c, -11.3, f"contact cone {polar:.1f} deg (solid), +{FC.MARGIN:g} deg (dashed)", color="#c0392b", ha="center", fontsize=9)
+        a.set_ylabel("height above F (mm)"); a.grid(lw=0.3, alpha=0.5)
+    # 3: the worst case, lift-off at 20 deg of roll, seen from the front (+X)
+    _, pn, r, _ = FC.contact_cone()[0]
+    p = dict(M.poses())[pn]
+    T = L.roll_about_axis(r) * L.placement("TIBIA", p)
+    f = cq.Vertex.makeVertex(x, y, z).moved(T).Center()
+    slab = cq.Solid.makeBox(60, 0.6, 60, cq.Vector(f.x - 30, f.y - R - 0.6, f.z - 30))
+    it = [(b.shape.moved(T), col(b)) for b in leg] + [(slab, (0.80, 0.82, 0.80))]
+    ax[2].imshow(shot(it, (0.75, 0.16, 0.65), (0, 1, 0), size=(1000, 1000), focus=(f.x, f.y + 9, f.z), scale=26)); ax[2].axis("off")
+    ax[2].set_title(f"largest contact angle: {pn}, roll {r:+.0f} deg, on the ground plane")
+    path = os.path.join(OUT, "FOOT_SECTION.png")
+    fig.suptitle("LG-08 domed foot (blue) on the LG-06 ankle (purple): M3x16 from the ankle into a brass insert in the foot", fontsize=13)
+    fig.tight_layout(); fig.savefig(path, dpi=150); plt.close(fig)
+    return path
+
+
 def links_sheet():
     from leg import lg04_long_link as a, lg04b_long_link_623zz as b, rev4
     old = rev4.on_pins(a.OLD, a.PART)
@@ -129,7 +178,7 @@ def links_sheet():
                   ("rev4 body 22", [(old, (0.55, 0.60, 0.68))])], dpi=150)
 
 
-ALL = dict(links=links_sheet, retainer=retainer_sheet, iso=iso_sheet, sections=sections_sheet, poses=lambda: poses_sheet("LG-04"),
+ALL = dict(links=links_sheet, foot=foot_sheet, retainer=retainer_sheet, iso=iso_sheet, sections=sections_sheet, poses=lambda: poses_sheet("LG-04"),
            posesB=lambda: poses_sheet("LG-04B"))
 
 

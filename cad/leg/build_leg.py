@@ -17,6 +17,7 @@ PARTS = ["lg01_knee_crank", "lg02_short_link", "lg03_rocker", "lg04_long_link", 
          "lg05_femur", "lg07_hip_spacer", "lg06_tibia", "lg08_foot", "lg09_bearing_retainer"]
 RHO_PLA = 1.24e-3                      # g/mm3, solid PLA [assumed]
 ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
+EXTRA_FACES = {"LG-08": {"SPHERE"}}    # the domed foot only (B-P3-15)
 
 
 def label(m):
@@ -40,16 +41,18 @@ def check_part(m, s, path):
     """section 9.2 of the brief: re-import, analytic faces, pin holes on the pins, Z extents."""
     errs, nf, size = verify_part(path, label(m), m.MAT, s)
     back = cq.importers.importStep(path).val()
-    bad = {t: n for t, n in nf.items() if t not in ANALYTIC}
+    bad = {t: n for t, n in nf.items() if t not in ANALYTIC | EXTRA_FACES.get(m.PN, set())}
     if bad:
         errs.append(f"non-analytic faces {bad}")
     cyl, worst = z_cylinders(back), 0.0
     for p in m.PINS_USED:
         d = min((((x - L.PINS[p][0]) ** 2 + (y - L.PINS[p][1]) ** 2) ** 0.5 for _, x, y in cyl), default=9.9)
         worst = max(worst, d)
-    if m.PN == "LG-08":                        # its axis is along Y: bore axis through F, contact face at F
-        c = back.BoundingBox()
-        worst = max(abs((c.xmin + c.xmax) / 2 - L.PINS["F"][0]), abs(c.ymin - L.PINS["F"][1]))
+    if m.PN == "LG-08":                        # the dome: sphere and equator on F, nothing else in the contact zone
+        from leg import foot_checks as FC
+        e, d = FC.dome(back, FC.contact_cone()[0][0])
+        errs += e
+        worst = max(d["centre_err"], d["equator_err"]) if d else 9.9
     if worst > 0.01:
         errs.append(f"pin hole off by {worst:.3f}")
     b = back.BoundingBox()
@@ -192,6 +195,38 @@ def check_roll_all(variant):
     return not gait
 
 
+def check_foot(_=None):
+    """foot brief, checks 2 and 3: the dome as read back from its STEP, and the contact cone."""
+    from leg import foot_checks as FC, lg08_foot as m
+    rows = FC.contact_cone()
+    back = cq.importers.importStep(os.path.join(OUT, label(m) + ".step")).val()
+    errs, d = FC.dome(back, rows[0][0])
+    new, old = back.Volume() * RHO_PLA, m.build_flat().Volume() * RHO_PLA
+    print(f"{'ok  ' if not errs else 'FAIL'} LG-08 dome: R {d.get('radius', 0):.4f}, sphere centre {d.get('centre_err', 9):.1e} and equator "
+          f"centre {d.get('equator_err', 9):.1e} from F, {d.get('hemisphere', 0):.6f} of a hemisphere; {new:.2f} g against {old:.2f} g flat {errs}")
+    print(f"ok   contact cone, {len(rows)} pose and roll cases: largest polar angle {rows[0][0]:.2f} deg at {rows[0][1]}, roll "
+          f"{rows[0][2]:+.0f} ({rows[1][2]:+.0f} is the same); with {FC.MARGIN:g} deg margin {rows[0][0] + FC.MARGIN:.2f}, "
+          f"nearest other face {d.get('cone_gap', 0):.2f} mm outside that cone")
+    save("foot", dict(cone=rows[:10], cases=len(rows), margin=FC.MARGIN, dome=d, mass=new, mass_flat=old, ok=not errs))
+    return not errs
+
+
+def check_ground(variant):
+    """foot brief, check 4: only the dome touches the ground; and the straight driver path to the foot screw."""
+    from leg import foot_checks as FC
+    rows = FC.ground(variant)
+    ok = rows[0][0] >= FC.CLEAR
+    nxt = next(r for r in rows if not r[1].startswith("LG-08"))
+    print(f"{'ok  ' if ok else 'FAIL'} {variant} ground, {len(list(FC.cases()))} cases: lowest face except the dome {rows[0][0]:.2f} mm above it "
+          f"({rows[0][1]}, {rows[0][2]}, roll {rows[0][3]:+.0f}); next body {nxt[0]:.2f} ({nxt[1]}, {nxt[2]}, roll {nxt[3]:+.0f}); limit {FC.CLEAR:.1f}")
+    own, n, of, best = FC.driver_path(variant)
+    good = own > 0.2 and n > 0
+    print(f"{'ok  ' if good else 'FAIL'} {variant} driver dia 6 x 100 on the foot screw: {own:.2f} clear in the ankle, free in {n} of {of} "
+          f"poses; most room at {best[1]} ({best[0]:.1f} mm)")
+    save("ground_" + variant, dict(rows=rows, driver=[own, n, of, best], ok=bool(ok and good)))
+    return ok and good
+
+
 def masses():
     """check 7: solid PLA masses, new and rev4, and both variants with their hardware."""
     from leg import limb as M, rev4, lf_hardware as H
@@ -215,7 +250,7 @@ def masses():
 
 
 STAGES = ["parts", "HW", "masses", "asm:LG-04", "asm:LG-04B", "limb:LG-04", "limb:LG-04B", "roll:LG-04", "roll:LG-04B",
-          "rollall:LG-04", "rollall:LG-04B", "pictures"]
+          "rollall:LG-04", "rollall:LG-04B", "foot", "ground:LG-04", "ground:LG-04B", "pictures"]
 
 
 def run(stage):
@@ -226,7 +261,7 @@ def run(stage):
         from leg import limb_pictures
         return limb_pictures.main(v or None)
     return dict(HW=lambda _: build_hardware(), masses=lambda _: masses(), asm=export_limb, limb=check_limb,
-                roll=check_roll, rollall=check_roll_all)[k](v)
+                roll=check_roll, rollall=check_roll_all, foot=check_foot, ground=check_ground)[k](v)
 
 
 if __name__ == "__main__":

@@ -122,13 +122,12 @@ def leg_bodies(variant="LG-04"):
         add(H.Washer, seat, _at(xy, cap), pin)
         add(H.ScrewPin, seat, _at(xy, cap + Z_PIN_HEAD - L.Z_CAP_UNDER), pin)
         add(H.Nut, seat, _at(xy, (Z_NUT_TOP_LEVER if pin == "B" else Z_NUT_TOP) - nut_t), pin)
-    # knee screw and nut, foot insert
+    # knee screw and nut; foot: insert in the foot's pocket floor, screw from the ankle
     add(H.ScrewKnee, "TIBIA", _at(PIN["K"], S["knee_screw"][1]), "K")
     add(H.Nut, "TIBIA", _at(PIN["K"], lg06.Z_KNEE_NUT - nut_t), "K")
-    ins = cq.Location(cq.Plane(origin=(PIN["F"][0], lg06.Y_PAD, L.Z_LEG_MID), xDir=(1, 0, 0), normal=(0, 1, 0)))
-    add(H.Insert, "TIBIA", ins, "F")
-    add(H.ScrewCrank, "TIBIA", cq.Location(cq.Plane(origin=(PIN["F"][0], lg08.Y_HEAD, L.Z_LEG_MID), xDir=(1, 0, 0),
-                                                    normal=(0, -1, 0))), "F")
+    foot_axis = lambda y: cq.Location(cq.Plane(origin=(PIN["F"][0], y, L.Z_LEG_MID), xDir=(1, 0, 0), normal=(0, 1, 0)))
+    add(H.Insert, "TIBIA", foot_axis(lg08.Y_POCKET - lg08.INSERT_L), "F")
+    add(H.ScrewPin, "TIBIA", foot_axis(lg06.Y_HEAD), "F")
     return out
 
 

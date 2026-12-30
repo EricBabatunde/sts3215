@@ -31,6 +31,7 @@ import math, os, sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
 sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "cad")]
+from leg_model import FOOT_R     # 9.0: radius of the domed foot, sphere centred on F (blueprint B-P3-15)
 
 # =====================================================================================================
 # 1. PINS (limb frame, reference pose)                                                         [model]
@@ -168,10 +169,10 @@ NEW_STACK = dict(
     b623_knee=((z(43.65), z(47.65)), (z(53.05), z(57.05))),   # 44.30..48.30 / 53.70..57.70
     knee_screw=(z(63.13) - 25.0, z(63.13)),             # M3x25 ISO 7046, 38.78..63.78 (rev4: M3x30)
     # LG-08 FOOT ('Foot low profile')
-    foot=(z(41.42), z(59.28)),                          # 42.07..59.93, mid-plane 51.00
+    foot=(z(50.35) - FOOT_R, z(50.35) + FOOT_R),        # 42.00..60.00: dome dia 18.0, mid-plane 51.00 (B-P3-15)
 )
-Z_LEG_MID = z(50.35)         # 51.00: femur / tibia / foot mid-plane; foot contact ring centre
-FOOT_Z_REF = Z_LEG_MID       # 51.00: foot trace point = centre of the flat contact face (F13, P3-2: leg_model.FOOT_Z)
+Z_LEG_MID = z(50.35)         # 51.00: femur / tibia / foot mid-plane
+FOOT_Z_REF = Z_LEG_MID       # 51.00: foot trace point = centre of the dome's sphere (B-P3-15; leg_model.FOOT_Z)
 Z_LINK_MID = z(45.75)        # 46.40: link mid-plane
 
 # ---- pin joints A, Q, P, B (one rule for all four) ----------------------------------------- [Default]
