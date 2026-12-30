@@ -41,7 +41,7 @@ You cannot open native SolidWorks files. Ask Eric for a STEP export (AP214) or f
 | Interference check of the rebuilt hub and roll mount | **Done** in CadQuery and in SolidWorks (limb at roll -20 / 0 / +20 deg): no interference | Eric, 27 December 2026 |
 | Leg, links, `Servo CAM offset mod` and other leg parts | **Done:** LG-01 to LG-09 (`cad/leg/`), all recognised by FeatureWorks | Eric, 27 December 2026 |
 | New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work done: all generators start at the start pose and take gait, start foot, start phase and loads as arguments | 27 December 2026 |
-| Foot (LG-08) | **Soft treaded sole** (TPU, proposed) that slides onto a T-rail on the tibia: round about F, R 9.0 (B-P3-15), crown R 16.0 (B-P3-16, proposed). Sensor pocket between rail and sole. Limb checks rerun and passed; motor and force tables byte-identical. Open: flags F12, F18 and F20 to F22 in `LEG_LOG.md` | 30 December 2026, branch `foot-dome` |
+| Foot (LG-08) | **Soft treaded sole** (TPU 85A) that slides onto a T-rail on the tibia: round about F, R 9.0, crown R 16.0 (B-P3-15, B-P3-16). Sensor pocket between rail and sole. Limb checks rerun and passed; motor and force tables byte-identical. Next: rebuild LG-08 and LG-06 in SolidWorks from `out/07_leg/FOOT_REBUILD.md`. Material to be confirmed before printing (O16). Open flags F12, F18, F20 to F22 in `LEG_LOG.md` | 30 December 2026, branch `foot-dome` |
 | Four-leg motor tables | Waiting for P3-3 | |
 
 Eric's validated assembly is `rev4 limb assembly`, not rev3. Its seven joint pins match `leg_model.py` within 0.04 mm.

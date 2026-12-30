@@ -263,7 +263,7 @@ def masses():
 
 
 STAGES = ["parts", "HW", "masses", "asm:LG-04", "asm:LG-04B", "limb:LG-04", "limb:LG-04B", "roll:LG-04", "roll:LG-04B",
-          "rollall:LG-04", "rollall:LG-04B", "foot", "ground:LG-04", "ground:LG-04B", "pictures"]
+          "rollall:LG-04", "rollall:LG-04B", "foot", "rebuild", "ground:LG-04", "ground:LG-04B", "pictures"]
 
 
 def run(stage):
@@ -274,7 +274,8 @@ def run(stage):
         from leg import limb_pictures
         return limb_pictures.main(v or None)
     return dict(HW=lambda _: build_hardware(), masses=lambda _: masses(), asm=export_limb, limb=check_limb,
-                roll=check_roll, rollall=check_roll_all, foot=check_foot, ground=check_ground)[k](v)
+                roll=check_roll, rollall=check_roll_all, foot=check_foot, ground=check_ground,
+                rebuild=lambda _: __import__("leg.foot_rebuild", fromlist=["main"]).main())[k](v)
 
 
 if __name__ == "__main__":

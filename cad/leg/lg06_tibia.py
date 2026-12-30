@@ -12,7 +12,7 @@ CHOSEN [Default]: lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 f
   plane through F, stem 9.0 wide, ankle shoulder 5.0 above F. Sensor pocket dia 8.4 x 1.6 in the rail, centred on F.
 
 Features (build order):
-  1 shank: knee arc, straight edges, R2 corner, ankle block down to the shoulder, R7.0 ankle arc; Z 37.00..65.00
+  1 shank: knee arc, straight edges, R2 corner, R7.0 ankle arc, square shoulder 5.0 above F; Z 37.00..65.00
   2 lever plate: knee arc to the dia 15.0 eye at B; Z 37.00..44.00; R8 fillet where it meets the shank
   3 two wedge cuts: outside faces taper from 37.00 / 65.00 to 43.00 / 59.00
   4 fork slot Z 44.00..58.00, from the knee end to 22.0 past K
@@ -61,9 +61,10 @@ Y_SCREW = F[1] + SCREW_UP
 
 
 def shank():
+    """runs 5.0 past the ankle shoulder, which is then cut square, so the edge chamfers end on it."""
     x0, x1, yb = F[0] - ANKLE_HW, F[0] + ANKLE_HW, F[1] + SHOULDER_UP
-    return O.belt_segments([(*K, KNEE_R, 1), (x0 - 2.0, F[1] + 12.5, 2.0, -1), (x0 + 1.0, yb + 1.0, 1.0, 1),
-                            (x1 - 1.0, yb + 1.0, 1.0, 1), (F[0] + ANKLE_C[0], F[1] + ANKLE_C[1], ANKLE_R, 1)])
+    return O.belt_segments([(*K, KNEE_R, 1), (x0 - 2.0, F[1] + 12.5, 2.0, -1), (x0 + 1.0, yb - 4.0, 1.0, 1),
+                            (x1 - 1.0, yb - 4.0, 1.0, 1), (F[0] + ANKLE_C[0], F[1] + ANKLE_C[1], ANKLE_R, 1)])
 
 
 def rail_outline():
@@ -103,7 +104,7 @@ def wedge(z_out, z_knee, z_ankle):
 
 
 def chamfers(s):
-    """outer top and bottom edges; the chamfer runs on round the ankle, before the rail goes on."""
+    """outer top and bottom edges, down to the square ankle shoulder (cut before the rail goes on)."""
     seg_s, seg_l = O.wire(shank()), O.wire(lever())
     out = []
     for e in s.Edges():
@@ -127,6 +128,7 @@ def build():
     f0, f1 = S["tibia_lower_fork"][1], S["tibia_upper_fork"][0]
     seat = S["tibia_lever"][1]
     s = O.prism(shank(), z0, z1)
+    s = s.cut(cq.Solid.makeBox(60, 40, 60, cq.Vector(F[0] - 30, F[1] + SHOULDER_UP - 40, L.Z_LEG_MID - 30)))
     s = s.fuse(O.prism(lever(), z0, f0)).clean()
     corner = [e for e in s.Edges() if e.geomType() == "LINE" and abs(e.tangentAt(0).z) > 0.999
               and 0.1 < math.dist((e.Center().x, e.Center().y), K) - KNEE_R < 1.5

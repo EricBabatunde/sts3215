@@ -12,7 +12,7 @@ Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed]
 | 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
 | 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
 | 6 Hub rules | pass (LG-07 flange accepted, F8); crank pocket to 36.00 | pass (LG-07 flange accepted, F8); crank pocket to 36.00 |
-| Foot: lowest face above the ground, tread excepted (section 9) | 2.36 | 2.36 |
+| Foot: lowest face above the ground, tread excepted (section 9) | 2.37 | 2.37 |
 
 Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes within 0.01, Z extents) pass for every part. `build_leg.py` prints them.
 
@@ -26,7 +26,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 199.2 g, 40 hardware parts | 202.7 g, 42 hardware parts |
+| Whole leg, printed + hardware | 199.2 g, 40 hardware parts | 202.8 g, 42 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -50,17 +50,17 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
-| F12 | **Foot material: proposed, for Eric to confirm.** The sole is drawn for flexible TPU, Shore 85A. At the 2.36 kgf peak it touches over about 10 to 18 mm2; the hard PLA dome had 0.4 mm2 [model, Hertz, grooves left out; TPU 12 to 27 MPa datasheet, PLA 3500 MPa assumed]. Grip itself cannot be shown in this model: it depends on the real floor, and wet floors are the open question. | Confirm TPU 85A. Use a friction value in the contact study (P4-4) and test the real sole at P10. Heat near a fire stays with O12. |
+| F12 | **Foot material: TPU 85A, to be confirmed much later** (Eric, 30 December 2026; blueprint O16). At the 2.36 kgf peak the sole touches over about 10 to 18 mm2; the hard PLA dome had 0.4 mm2 [model, Hertz, grooves left out; TPU 12 to 27 MPa datasheet, PLA 3500 MPa assumed]. Grip on a real floor, above all a wet one, is not shown by this model. | Go on with TPU 85A. Confirm before printing (P10). The alternative is a PLA core of R 7.5 with a 1.5 stick-on rubber strip on the same rail; it needs its own part, not the TPU shape printed in PLA. |
 | F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). Since B-P3-15 the same point is the centre of the foot's curvature. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | **Closed in P3-2, 27 December 2026:** the gait is defined relative to H, so the tables need no change. At the new start pose (foot 240 below H) the roll axis is 222.0 above the ground (18.00 below H; rev4 225.5). Carried to P3-4 as a body ground-clearance input. |
 | F15 | The tibia is 70.0 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. The foot rail added 1.9 g (68.1 with the first flat foot). | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
 | F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
 | F18 | **Sensor room (D-08, Proposed): solved in this version.** The pocket sits between the hard rail and the soft sole, so the foot load passes through it and nothing has to slide. Dia 8.4 x 1.6 takes a round FSR 400 (dia 7.62 [supplier listing], 0.30 thick [datasheet]) or a 3.5 x 2.9 x 1.35 switch (Panasonic EVQ-P7 [datasheet]). A 6.0 wide channel leads the tail or wires up the inboard ankle face to 16.0 above F. | When D-08 is decided: check the tail width against the channel, print the sole with a dia 7.0 x 1.3 button on the slot floor, and add a channel along the shank. |
-| F19 | **Foot fixing.** The sole slides onto a T-rail and is locked by one M3x8 through its ear, into an insert in the ankle. The insert is in hard plastic, so a soft foot no longer weakens the fixing. The reference foot relies on friction alone. | Closed by the new design, if Eric agrees. |
+| F19 | **Foot fixing.** The sole slides onto a T-rail and is locked by one M3x8 through its ear, into an insert in the ankle. The insert is in hard plastic, so a soft foot no longer weakens the fixing. The reference foot relies on friction alone. | **Closed by Eric, 30 December 2026** (B-P3-16). |
 | F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to 11.6 and the roll servo to 14.3 kgf cm rms, over the 10 rated; the peaks stay under 24. The foot adds only 0.14 and 0.36 of that; at F itself they would be 11.5 and 13.9. A better grip lets such forces build up instead of slipping, so this matters more now. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
 | F21 | **The foot rolls.** The tibia turns 24.4 deg over a stance, so an R 9.0 foot rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect up to 3.8 mm of scrub per step, or up to 3.8 mm (3.3%) more travel per step [model]. A larger radius would make this worse in proportion. | Accept. Allow for it when comparing the walking distance in P4-4. |
-| F22 | **The crown moves the contact sideways when the leg rolls.** 0.8 mm in the crawl sway (6.4 deg), at most 2.6 at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from 10.9 to 10.8 peak. The sphere had no shift but touched at a point. | Accept, and approve blueprint row B-P3-16 (Proposed, in `PROGRESS.md`): the blueprint still says sphere. |
+| F22 | **The crown moves the contact sideways when the leg rolls.** 0.8 mm in the crawl sway (6.4 deg), at most 2.4 at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from 10.9 to 10.8 peak. The sphere had no shift but touched at a point. | **Accepted by Eric, 30 December 2026** (blueprint B-P3-16). |
 
 ## 4. Masses
 
@@ -76,9 +76,9 @@ Solid PLA at 1.24 g/cm3 [assumed, solid], except LG-08. Rev4 is the same density
 | LG-05 FEMUR | 41.2 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
 | LG-06 TIBIA | 70.0 | 61.2 | 19 |
-| LG-08 FOOT | 3.0 | 1.8 | 21 |
+| LG-08 FOOT | 3.1 | 1.8 | 21 |
 | LG-09 BEARING_RETAINER | 1.2 | - | new part |
-| **Printed, with LG-04** | **161.7** | **145.2** | |
+| **Printed, with LG-04** | **161.8** | **145.2** | |
 | **Printed, with LG-04B** | **163.3** | **145.2** | |
 
 The new foot is TPU at 1.15 g/cm3 [datasheet]; the rev4 one is counted as solid PLA.
@@ -314,9 +314,10 @@ Stated values come from the brief or `leg_interface.py`.
 
 - **Stated:** contact R 9.0 about F in the leg plane (blueprint B-P3-15: F keeps its height and the load passes through F at any tilt), contact over 41 deg of tilt and 30 deg of roll (largest pose + 10 deg margin), grip, room for a later sensor (D-08).
 - **Measured:** 20.0 wide x 28.0 long x 16.0 high, elliptical sole (radius about 18 at the bottom), 10.0 of rubber under a T-rail 20.0 x 3.0, lips 3.0 thick hooking 3.5, half-round cross grooves dia 3.0, 14.0 long, held by the friction of the fit only. rev4 body 21: dia 18.0 x 8.0 high, hard, screwed through its contact face.
-- **Chosen:** barrel tread, R 9.0 round the Z axis through F, with a crown of R 16.0 across it, built from flats at 0, 10, 20 and 30 deg (within 0.07 of the arc); grooves 1.2 wide x 1.2 deep, six across the walking direction at 20 deg pitch and two round the tread 4.0 either side of the middle; lips 2.5 thick that hook 2.0 over the rail; outboard wall 2.5 thick with an ear for one M3x8 (LF-02), washer (LF-05) and insert (LF-08). Material flexible TPU, Shore 85A.
+- **Chosen:** barrel tread, R 9.0 round the Z axis through F, with a crown of R 16.0 across it, built from flats at 0, 10, 20 and 30 deg (within 0.07 of the arc); six grooves across the walking direction, 1.2 wide, 24 deg apart, with flat floors 7.2 from F: 1.8 deep in the middle, running out 7.4 either side of it; lips 2.5 thick that hook 2.0 over the rail; outboard wall 2.5 thick with an ear for one M3x8 (LF-02), washer (LF-05) and insert (LF-08). Material flexible TPU, Shore 85A (B-P3-16; to be confirmed before printing, F12).
 - **Changed from the domed LG-08:** a separate soft sole instead of a hard smooth dome. The dome touched at a point on hard plastic; the sole is soft, touches over a patch and has edges across the slip direction. Wider sideways: crown R 16.0, not 9.0.
-- **Changed from Kangal:** round about F instead of elliptical, so the load keeps passing through F and the motor and force tables stay valid; crowned, because our leg rolls 20 deg and a flat-sided sole would stand on its edge; smaller (18.0 long) to fit the 17.9 ankle; grooves open at the ends so water can leave; one screw, so the sole cannot walk off the rail.
+- **Changed from Kangal:** round about F instead of elliptical, so the load keeps passing through F and the motor and force tables stay valid; crowned, because our leg rolls 20 deg and a flat-sided sole would stand on its edge; smaller (18.0 long) to fit the 17.9 ankle; grooves are plain slots with square edges; one screw, so the sole cannot walk off the rail.
+- **FeatureWorks:** planes, cylinders and cones only, no fillets, smallest face 5.4 mm2. LG-08_FOOT_NO_TREAD.step is features 1 to 5, for adding the grooves natively. Sizes for a rebuild by hand are in out/07_leg/FOOT_REBUILD.md.
 - **Sensor:** the pocket is in the rail (LG-06), between hard rail and soft sole, so the foot load passes through it without a sliding joint. To fit a sensor, print a sole with a dia 7.0 x 1.3 button on the slot floor; nothing else changes.
 - **Assembly:** slide the sole on from outboard until the wall meets the rail, then one screw from outboard. Worn soles swap without touching the leg.
 - **Print:** outboard wall on the bed; the layers run round the tread, which slopes at most 45 deg from upright. The only overhang is a 2.0 step where the block stands out beside the wall.
@@ -332,9 +333,9 @@ Stated values come from the brief or `leg_interface.py`.
 
 In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single solid envelopes and threads are cosmetic.
 
-## 9. Foot: soft slide-on sole (blueprint B-P3-15, change B-P3-16 proposed)
+## 9. Foot: soft slide-on sole (blueprint B-P3-15, B-P3-16)
 
-Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`.
+Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`. Sizes for the SolidWorks rebuild: `FOOT_REBUILD.md`.
 
 **Against the reference** [measured on its STL]:
 
@@ -344,7 +345,7 @@ Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Ba
 | Size, along x wide x high | 28.0 x 20.0 x 16.0 | 18.0 x 18.5 x 14.0, ear to 23.0 | our ankle is 17.9 x 16.0 |
 | Side view | ellipse, radius about 18 at the bottom | circle R 9.0 about F | the load then passes through F at every tilt, so pins, motor and force tables stay valid |
 | Across | flat with 2.0 chamfers | crown R 16.0 | our leg rolls 20 deg; a flat tread would stand on its edge |
-| Tread | half-round cross grooves dia 3.0, closed at the ends | cross grooves 1.2 x 1.2, open at the ends, and two round the tread | square edges across the slip direction, and water can leave |
+| Tread | half-round cross grooves dia 3.0, closed at the ends | six cross grooves 1.2 wide, 1.8 deep, run out at the ends | square edges across the slip direction; plain slots that FeatureWorks can read |
 | Rubber under the rail | 10.0 | 9.0 | - |
 | Held by | the fit | the fit and one M3x8 | the sole cannot walk off the rail |
 
@@ -353,14 +354,14 @@ Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Ba
 | Check | Result |
 |---|---|
 | Tread axis and trace point against F | 0.0000 and 0.0000 off. In SolidWorks the trace point is the Arc Center of the sensor pocket rim on LG-06 |
-| Contact angles, 298 pose and roll cases | tilt up to 30.69 deg, roll up to 20.0; the tread reaches 53.8 and 30 |
-| Contact against F, fore and aft | within 0.52: half a groove |
-| Contact against F, sideways | 0.78 at the crawl sway (6.4 deg), at most 2.64 at 20 deg |
+| Contact angles, 298 pose and roll cases | tilt up to 30.69 deg, roll up to 20.0; the tread reaches 63.8 and 30 |
+| Contact against F, fore and aft | within 0.53: half a groove |
+| Contact against F, sideways | 0.78 at the crawl sway (6.4 deg), at most 2.40 at 20 deg |
 | Height of F above the ground, unloaded | 8.98 to 9.42; the rubber sinks 0.27 to 0.47 at the 2.36 kgf peak [model] |
-| Lowest face above the ground, tread excepted | 2.36 (LG-08_FOOT) at gait 32, roll -20. Limit 1.0 |
-| Next part above the ground | 3.55, LG-06_TIBIA, at gait 32, roll +20 |
+| Lowest face above the ground, tread excepted | 2.37 (LG-08_FOOT) at gait 32, roll +20. Limit 1.0 |
+| Next part above the ground | 3.57, LG-06_TIBIA, at gait 32, roll +20 |
 | Straight driver path to the screw (dia 6 x 100, from outboard) | clear of the rest of the limb in 61 of 61 poses |
-| Mass | 3.02 g in TPU at 1.15 g/cm3 [datasheet, 1.11 to 1.19]; the dome was 3.77 g in PLA |
+| Mass | 3.08 g in TPU at 1.15 g/cm3 [datasheet, 1.11 to 1.19]; the dome was 3.77 g in PLA |
 
 **Grip.** For a hard foot, groove or no groove, friction is set by the two materials, not by the area. What helps is a soft rubber-like sole: it follows the floor and its friction rises as the pressure falls. So the main change is the material, then the area, then the tread, which matters most on wet or dusty floors.
 

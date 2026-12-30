@@ -19,17 +19,17 @@ FLAGS = """
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
-| F12 | **Foot material: proposed, for Eric to confirm.** The sole is drawn for flexible TPU, Shore 85A. At the 2.36 kgf peak it touches over about {pl:.0f} to {ph:.0f} mm2; the hard PLA dome had {pd:.1f} mm2 [model, Hertz, grooves left out; TPU 12 to 27 MPa datasheet, PLA 3500 MPa assumed]. Grip itself cannot be shown in this model: it depends on the real floor, and wet floors are the open question. | Confirm TPU 85A. Use a friction value in the contact study (P4-4) and test the real sole at P10. Heat near a fire stays with O12. |
+| F12 | **Foot material: TPU 85A, to be confirmed much later** (Eric, 30 December 2026; blueprint O16). At the 2.36 kgf peak the sole touches over about {pl:.0f} to {ph:.0f} mm2; the hard PLA dome had {pd:.1f} mm2 [model, Hertz, grooves left out; TPU 12 to 27 MPa datasheet, PLA 3500 MPa assumed]. Grip on a real floor, above all a wet one, is not shown by this model. | Go on with TPU 85A. Confirm before printing (P10). The alternative is a PLA core of R 7.5 with a 1.5 stick-on rubber strip on the same rail; it needs its own part, not the TPU shape printed in PLA. |
 | F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). Since B-P3-15 the same point is the centre of the foot's curvature. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | **Closed in P3-2, 27 December 2026:** the gait is defined relative to H, so the tables need no change. At the new start pose (foot 240 below H) the roll axis is 222.0 above the ground (18.00 below H; rev4 225.5). Carried to P3-4 as a body ground-clearance input. |
 | F15 | The tibia is {tb:.1f} g against {to:.1f} g in rev4, because the large rev4 bevels became 0.5 chamfers. The foot rail added 1.9 g (68.1 with the first flat foot). | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
 | F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
 | F18 | **Sensor room (D-08, Proposed): solved in this version.** The pocket sits between the hard rail and the soft sole, so the foot load passes through it and nothing has to slide. Dia 8.4 x 1.6 takes a round FSR 400 (dia 7.62 [supplier listing], 0.30 thick [datasheet]) or a 3.5 x 2.9 x 1.35 switch (Panasonic EVQ-P7 [datasheet]). A 6.0 wide channel leads the tail or wires up the inboard ankle face to 16.0 above F. | When D-08 is decided: check the tail width against the channel, print the sole with a dia 7.0 x 1.3 button on the slot floor, and add a channel along the shank. |
-| F19 | **Foot fixing.** The sole slides onto a T-rail and is locked by one M3x8 through its ear, into an insert in the ankle. The insert is in hard plastic, so a soft foot no longer weakens the fixing. The reference foot relies on friction alone. | Closed by the new design, if Eric agrees. |
+| F19 | **Foot fixing.** The sole slides onto a T-rail and is locked by one M3x8 through its ear, into an insert in the ankle. The insert is in hard plastic, so a soft foot no longer weakens the fixing. The reference foot relies on friction alone. | **Closed by Eric, 30 December 2026** (B-P3-16). |
 | F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to {s1:.1f} and the roll servo to {rl:.1f} kgf cm rms, over the 10 rated; the peaks stay under 24. The foot adds only {ds:.2f} and {dr:.2f} of that; at F itself they would be {s0:.1f} and {r0l:.1f}. A better grip lets such forces build up instead of slipping, so this matters more now. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
 | F21 | **The foot rolls.** The tibia turns 24.4 deg over a stance, so an R 9.0 foot rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect up to 3.8 mm of scrub per step, or up to 3.8 mm (3.3%) more travel per step [model]. A larger radius would make this worse in proportion. | Accept. Allow for it when comparing the walking distance in P4-4. |
-| F22 | **The crown moves the contact sideways when the leg rolls.** {sw:.1f} mm in the crawl sway (6.4 deg), at most {sd:.1f} at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from {ra:.1f} to {rb:.1f} peak. The sphere had no shift but touched at a point. | Accept, and approve blueprint row B-P3-16 (Proposed, in `PROGRESS.md`): the blueprint still says sphere. |
+| F22 | **The crown moves the contact sideways when the leg rolls.** {sw:.1f} mm in the crawl sway (6.4 deg), at most {sd:.1f} at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from {ra:.1f} to {rb:.1f} peak. The sphere had no shift but touched at a point. | **Accepted by Eric, 30 December 2026** (blueprint B-P3-16). |
 """
 
 
@@ -38,7 +38,7 @@ def load(stage):
 
 
 TITLES = {"CHANGED FROM v2": "Changed from v2", "CHANGED FROM THE DOMED LG-08": "Changed from the domed LG-08",
-          "CHANGED FROM KANGAL": "Changed from Kangal", "CHANGED FOR THE SLIDE-ON SOLE": "Changed for the slide-on sole"}
+          "CHANGED FROM KANGAL": "Changed from Kangal", "FEATUREWORKS": "FeatureWorks", "CHANGED FOR THE SLIDE-ON SOLE": "Changed for the slide-on sole"}
 
 
 def side_table():
@@ -52,14 +52,14 @@ def foot_section(foot, gr, side):
     d, g, p = foot["sole"], gr["LG-04B"]["rows"], foot["patch"]
     nxt = next(x for x in g if not x[1].startswith("LG-08"))
     own, n, of, best = gr["LG-04B"]["driver"]
-    t = ["", "## 9. Foot: soft slide-on sole (blueprint B-P3-15, change B-P3-16 proposed)", "",
-         "Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`.", "",
+    t = ["", "## 9. Foot: soft slide-on sole (blueprint B-P3-15, B-P3-16)", "",
+         "Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`. Sizes for the SolidWorks rebuild: `FOOT_REBUILD.md`.", "",
          "**Against the reference** [measured on its STL]:", "", "| | Kangal | LG-08 | Why it differs |", "|---|---|---|---|",
          "| Sole | flexible TPU, slides onto a T-rail | same | - |",
          "| Size, along x wide x high | 28.0 x 20.0 x 16.0 | 18.0 x 18.5 x 14.0, ear to 23.0 | our ankle is 17.9 x 16.0 |",
          "| Side view | ellipse, radius about 18 at the bottom | circle R 9.0 about F | the load then passes through F at every tilt, so pins, motor and force tables stay valid |",
          "| Across | flat with 2.0 chamfers | crown R 16.0 | our leg rolls 20 deg; a flat tread would stand on its edge |",
-         "| Tread | half-round cross grooves dia 3.0, closed at the ends | cross grooves 1.2 x 1.2, open at the ends, and two round the tread | square edges across the slip direction, and water can leave |",
+         "| Tread | half-round cross grooves dia 3.0, closed at the ends | six cross grooves 1.2 wide, 1.8 deep, run out at the ends | square edges across the slip direction; plain slots that FeatureWorks can read |",
          "| Rubber under the rail | 10.0 | 9.0 | - |", "| Held by | the fit | the fit and one M3x8 | the sole cannot walk off the rail |", "",
          "**Checks:**", "", "| Check | Result |", "|---|---|",
          f"| Tread axis and trace point against F | {d['axis_err']:.4f} and {d['trace_err']:.4f} off. In SolidWorks the trace point is the Arc Center of the sensor pocket rim on LG-06 |",
@@ -94,10 +94,10 @@ def foot_section(foot, gr, side):
 def notes(m):
     """the labelled paragraphs of a part docstring -> bullets."""
     doc = re.sub(r"\s*\n\s+(?!\d+ )", " ", m.__doc__)
-    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v2", "CHANGED FROM THE DOMED LG-08", "CHANGED FROM KANGAL", "CHANGED FOR THE SLIDE-ON SOLE", "FIT", "SENSOR", "WASHER RECESS", "ASSEMBLY", "PRINT"]
+    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v2", "CHANGED FROM THE DOMED LG-08", "CHANGED FROM KANGAL", "CHANGED FOR THE SLIDE-ON SOLE", "FEATUREWORKS", "FIT", "SENSOR", "WASHER RECESS", "ASSEMBLY", "PRINT"]
     out = []
     for k in keys:
-        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|CHANGED FOR|SENSOR:|WASHER RECESS|ASSEMBLY:|FIT:|PRINT:|Features)|$)", doc, re.S)
+        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|CHANGED FOR|FEATUREWORKS:|SENSOR:|WASHER RECESS|ASSEMBLY:|FIT:|PRINT:|Features)|$)", doc, re.S)
         if g:
             out.append(f"- **{TITLES.get(k, k.capitalize())}:** {' '.join(g.group(1).split())}")
     return "\n".join(out).replace("Changed from rev4", "Changed from rev4").replace("see LEG_LOG print notes.", "support needed under the web or plate.")
