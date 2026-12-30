@@ -4,28 +4,32 @@ Old name: 'realLegRIGHT Lower Leg simple' (rev4 body 19).
 LIMB FRAME, reference pose. STATED (leg_interface): Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00,
   lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at
   63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
-MEASURED (rev4 body 19): knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad,
-  pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at
-  -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick
+MEASURED (rev4 body 19): knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide, foot axis = -Y with
+  K -> F at -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick
   at the knee to 16.0 at the ankle, fork slot closed 29 from K.
 CHOSEN [Default]: lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20
-  to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
+  to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40. Foot rail: T, head 13.0 x 2.5 with its underside in the
+  plane through F, stem 9.0 wide, ankle shoulder 5.0 above F. Sensor pocket dia 8.4 x 1.6 in the rail, centred on F.
 
 Features (build order):
-  1 shank: knee arc, straight edges, R2 corner, ankle block, R7.0 ankle arc; Z 37.00..65.00
+  1 shank: knee arc, straight edges, R2 corner, R7.0 ankle arc, square shoulder 5.0 above F; Z 37.00..65.00
   2 lever plate: knee arc to the dia 15.0 eye at B; Z 37.00..44.00; R8 fillet where it meets the shank
-  3 foot pad dia 18.5 x 2.5 on the ankle end (axis along Y, Z 51.00): 1.5 below the ankle block and 1.0 up
-    round its R2 corners
-  4 two wedge cuts: outside faces taper from 37.00 / 65.00 to 43.00 / 59.00
-  5 fork slot Z 44.00..58.00, from the knee end to 22.0 past K
-  6 lever step: down to 41.10 within 20.0 of B (clear of the long link), then the pin boss at B
-  7 knee: dia 3.4 through both forks, 90 deg countersink + dia 6.6 recess on top, captive nut pocket below
+  3 two wedge cuts: outside faces taper from 37.00 / 65.00 to 43.00 / 59.00
+  4 fork slot Z 44.00..58.00, from the knee end to 22.0 past K
+  5 lever step: down to 41.10 within 20.0 of B (clear of the long link), then the pin boss at B
+  6 knee: dia 3.4 through both forks, 90 deg countersink + dia 6.6 recess on top, captive nut pocket below
     (seat 41.40)
-  8 captive nut pocket at B (seat 39.50) + dia 3.4 hole
-  9 insert hole dia 4.2 x 6.5 deep in the pad
- 10 0.5 x 45 chamfers on the outer edges, ending at the ankle corners
+  7 captive nut pocket at B (seat 39.50) + dia 3.4 hole
+  8 0.5 x 45 chamfers on the outer edges
+  9 T-rail for the sole (LG-08) under the ankle, along Z, 43.00..59.00
+ 10 insert hole dia 4.2 x 5.5 deep in the outboard ankle face, 9.5 above F (holds the ear of the sole)
+ 11 sensor pocket dia 8.4 x 1.6 in the rail underside, centred on F: Arc Center of its rim is the trace point
+ 12 cable channel 6.0 wide: 1.0 deep from the pocket to the inboard end of the rail, then 1.2 deep up the inboard ankle
+    face to 16.0 above F
 CHANGED FROM REV4: lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and
   spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
+CHANGED FOR THE SLIDE-ON SOLE (30 December 2026): ankle only. Pad and vertical insert hole gone; T-rail, side insert hole,
+  sensor pocket and cable channel new. Shank, forks, lever, K and B are as before.
 PRINT: inboard face (37.00) on the bed; the slot, the tapered face and the ankle need support (as rev4).
 """
 import math, os, sys
@@ -43,18 +47,32 @@ Z_KNEE_NUT = 41.40                              # knee nut 39.00..41.40: M3x25 t
 RECESS_D = 6.6
 # ankle and foot interface, relative to F (rev4)
 ANKLE_C, ANKLE_R, ANKLE_HW = (1.942, 13.500), 7.0, 8.942
-PAD_D, PAD_T, PAD_LAP, PAD_UP = 18.5, 1.5, 1.0, 8.0
-INSERT_D, INSERT_DEPTH = 4.2, 6.5
+CH_FROM = 12.5                                  # the edges picked for the chamfer start this far above F
+# foot rail, heights above F
+SHOULDER_UP, HEAD_T, HEAD_HW, STEM_HW = 5.0, 2.5, 6.5, 4.5
+RAIL_Z = S["tibia_ankle"]                       # 43.00..59.00
+INSERT_D, INSERT_DEPTH, SCREW_UP = 4.2, 5.5, 9.5
+POCKET_D, POCKET_T = 8.4, 1.6                   # takes a round FSR 400 (dia 7.62) or a 3.5 x 2.9 x 1.35 switch
+CABLE_W, CABLE_T, CABLE_T2, CABLE_UP = 6.0, 1.0, 1.2, 16.0
 K, B, F = PIN["K"], PIN["B"], PIN["F"]
 at, LEN = O.frame(K, F)                         # s along K -> F, t to the left (toward the femur)
 lv, LLEN = O.frame(B, K)                        # s from B along the lever
-Y_PAD = F[1] + PAD_UP
+Y_SCREW = F[1] + SCREW_UP
 
 
 def shank():
-    x0, x1, yb = F[0] - ANKLE_HW, F[0] + ANKLE_HW, Y_PAD + PAD_T
-    return O.belt_segments([(*K, KNEE_R, 1), (x0 - 2.0, F[1] + 12.5, 2.0, -1), (x0 + 2.0, yb + 2.0, 2.0, 1),
-                            (x1 - 2.0, yb + 2.0, 2.0, 1), (F[0] + ANKLE_C[0], F[1] + ANKLE_C[1], ANKLE_R, 1)])
+    """runs 5.0 past the ankle shoulder, which is then cut square, so the edge chamfers end on it."""
+    x0, x1, yb = F[0] - ANKLE_HW, F[0] + ANKLE_HW, F[1] + SHOULDER_UP
+    return O.belt_segments([(*K, KNEE_R, 1), (x0 - 2.0, F[1] + 12.5, 2.0, -1), (x0 + 1.0, yb - 4.0, 1.0, 1),
+                            (x1 - 1.0, yb - 4.0, 1.0, 1), (F[0] + ANKLE_C[0], F[1] + ANKLE_C[1], ANKLE_R, 1)])
+
+
+def rail_outline():
+    """the T of the foot rail: head underside through F, stem run 1.0 into the ankle (the slot of LG-08 uses it too)."""
+    p = [(-HEAD_HW, 0), (HEAD_HW, 0), (HEAD_HW, HEAD_T), (STEM_HW, HEAD_T), (STEM_HW, SHOULDER_UP + 1), (-STEM_HW, SHOULDER_UP + 1),
+         (-STEM_HW, HEAD_T), (-HEAD_HW, HEAD_T)]
+    p = [(F[0] + x, F[1] + y) for x, y in p]
+    return [("L", a, b) for a, b in zip(p, p[1:] + p[:1])]
 
 
 def lever():
@@ -86,12 +104,12 @@ def wedge(z_out, z_knee, z_ankle):
 
 
 def chamfers(s):
-    """outer top and bottom edges, except round the ankle end, where the foot pad covers them."""
+    """outer top and bottom edges, down to the square ankle shoulder (cut before the rail goes on)."""
     seg_s, seg_l = O.wire(shank()), O.wire(lever())
     out = []
     for e in s.Edges():
         ps = [e.positionAt(t) for t in (0.0, 0.31, 0.5, 0.83, 1.0)]
-        if max(p.y for p in ps) < Y_PAD + PAD_T + 3.0 + 1e-4:
+        if max(p.y for p in ps) < F[1] + CH_FROM + 1e-4:
             continue
         flat = [cq.Vertex.makeVertex(p.x, p.y, 0) for p in ps]
         on_s = all(seg_s.distance(v) < 1e-4 for v in flat)
@@ -110,16 +128,15 @@ def build():
     f0, f1 = S["tibia_lower_fork"][1], S["tibia_upper_fork"][0]
     seat = S["tibia_lever"][1]
     s = O.prism(shank(), z0, z1)
+    s = s.cut(cq.Solid.makeBox(60, 40, 60, cq.Vector(F[0] - 30, F[1] + SHOULDER_UP - 40, L.Z_LEG_MID - 30)))
     s = s.fuse(O.prism(lever(), z0, f0)).clean()
     corner = [e for e in s.Edges() if e.geomType() == "LINE" and abs(e.tangentAt(0).z) > 0.999
               and 0.1 < math.dist((e.Center().x, e.Center().y), K) - KNEE_R < 1.5
               and abs(e.Length() - (f0 - z0)) < 1e-6]
     assert len(corner) == 1, len(corner)
     s = s.fillet(8.0, corner)
-    pad = cq.Solid.makeCylinder(PAD_D / 2, PAD_T + PAD_LAP, cq.Vector(F[0], Y_PAD, L.Z_LEG_MID), cq.Vector(0, 1, 0))
     (a0, a1), (b0, b1) = S["tibia"], S["tibia_ankle"]
     s = s.cut(wedge(a0 - 5, a0, b0)).cut(wedge(a1 + 5, a1, b1))
-    s = s.fuse(pad).clean()
     s = s.cut(slab(-90.0, S_SLOT, 60.0, f0, f1))
     s = s.cut(O.prism([("L", lv(-20, -20), lv(STEP_B, -20)), ("L", lv(STEP_B, -20), lv(STEP_B, 20)),
                        ("L", lv(STEP_B, 20), lv(-20, 20)), ("L", lv(-20, 20), lv(-20, -20))], seat, f0 + 1))
@@ -130,9 +147,14 @@ def build():
     s = s.cut(cylz(RECESS_D, K, zt - 0.40, z1 + 1))
     s = s.cut(hexz(NUT_POCKET_AF, K, z0 - 1, Z_KNEE_NUT))
     s = cut_pin(s, "B", z0, Z_NUT_TOP_LEVER)
-    s = s.cut(cq.Solid.makeCylinder(INSERT_D / 2, INSERT_DEPTH + 1, cq.Vector(F[0], Y_PAD - 1, L.Z_LEG_MID),
-                                    cq.Vector(0, 1, 0)))
-    return chamfers(s)
+    s = chamfers(s)
+    s = s.fuse(O.prism(rail_outline(), *RAIL_Z)).clean()
+    s = s.cut(cylz(INSERT_D, (F[0], Y_SCREW), RAIL_Z[1] - INSERT_DEPTH, RAIL_Z[1] + 1))
+    s = s.cut(cq.Solid.makeCylinder(POCKET_D / 2, POCKET_T + 1, cq.Vector(F[0], F[1] - 1, L.Z_LEG_MID), cq.Vector(0, 1, 0)))
+    x = F[0] - CABLE_W / 2
+    s = s.cut(cq.Solid.makeBox(CABLE_W, CABLE_T + 1, L.Z_LEG_MID - RAIL_Z[0] + 1, cq.Vector(x, F[1] - 1, RAIL_Z[0] - 1)))
+    s = s.cut(cq.Solid.makeBox(CABLE_W, CABLE_UP + 1, CABLE_T2 + 1, cq.Vector(x, F[1] - 1, RAIL_Z[0] - 1)))
+    return s
 
 
 if __name__ == "__main__":
