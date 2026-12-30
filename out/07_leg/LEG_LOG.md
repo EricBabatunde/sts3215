@@ -7,11 +7,12 @@ Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed]
 
 | Check | LG-04 (bushings) | LG-04B (623ZZ) |
 |---|---|---|
-| 3 Static, reference pose | 147 close pairs, 0 interferences | 152 close pairs, 0 interferences |
+| 3 Static, reference pose | 146 close pairs, 0 interferences | 151 close pairs, 0 interferences |
 | 4 Sweep, 40 gait + 20 stand-up poses | 0 interferences | 0 interferences |
 | 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
 | 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
 | 6 Hub rules | pass (LG-07 flange accepted, F8); crank pocket to 36.00 | pass (LG-07 flange accepted, F8); crank pocket to 36.00 |
+| Foot: lowest face above the ground, dome excepted (section 9) | 3.70 | 3.70 |
 
 Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes within 0.01, Z extents) pass for every part. `build_leg.py` prints them.
 
@@ -25,7 +26,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 196.1 g, 39 hardware parts | 199.7 g, 41 hardware parts |
+| Whole leg, printed + hardware | 197.9 g, 39 hardware parts | 201.5 g, 41 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -49,12 +50,16 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
-| F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
-| F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). |
+| F12 | **Foot material (open).** LG-08 is now the domed foot (B-P3-15). A dome touches at a point, so the material matters more than before: at the 2.36 kgf peak load a PLA dome sees about 96 MPa at the contact and would flatten slightly there; a soft TPU sees about 6 MPa on a patch 2.7 wide [model, Hertz contact on a rigid floor; E 3500 and 50 MPa assumed]. | Keep PLA for the CAD and masses. Choose a grippy, softer material when the ground contact is settled; look at F19 at the same time. |
+| F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). Since B-P3-15 the same point is the centre of the dome's sphere. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | **Closed in P3-2, 27 December 2026:** the gait is defined relative to H, so the tables need no change. At the new start pose (foot 240 below H) the roll axis is 222.0 above the ground (18.00 below H; rev4 225.5). Carried to P3-4 as a body ground-clearance input. |
-| F15 | The tibia is 68.1 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
+| F15 | The tibia is 67.7 g against 61.2 g in rev4, because the large rev4 bevels became 0.5 chamfers. The new ankle took 0.5 g off (68.1 before the domed foot). | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
 | F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
+| F18 | **Sensor room in the foot (D-08, Proposed).** The pocket is dia 14.0 x 3.0 with the M3 screw through its middle, so the free ring is 5.3 wide. A small SMD switch fits (3.5 x 2.9 x 1.35, Panasonic EVQ-P7 [datasheet]); a round FSR 400, dia 7.62 [supplier listing], does not. The foot is also clamped solid, and a switch needs about 0.2 of travel. The wire slot ends on the inboard face of the ankle; there is no channel along the shank, because the brief keeps the shank as it is. | Leave it until D-08 is decided. Load from the servos needs none of this. If a sensor is chosen, let the foot slide a little on the screw and add the shank channel then. |
+| F19 | **Foot fixing.** Built: one M3x16 from the ankle into an insert in the foot. The runner-up is a dia 9 stem on the foot, up into the ankle, with an M3 cross bolt along Z. The insert holds less well in a soft foot than in PLA, and the cross bolt would not depend on it. | Keep the built one: section 9 has the comparison. Look again if F12 ends in a soft material. |
+| F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to 11.6 and the roll servo to 14.3 kgf cm rms, over the 10 rated; the peaks stay under 24. The dome adds only 0.14 and 0.35 of that. Without the dome they would be 11.5 and 13.9. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
+| F21 | **The dome rolls.** The tibia turns 24.4 deg over a stance, so a rigid R 9.0 dome rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect the foot to scrub by up to 3.8 mm per step, or the body to travel up to 3.8 mm (3.3%) further per step [model]. | Accept. Allow for it when comparing the walking distance in P4-4. |
 
 ## 4. Masses
 
@@ -69,11 +74,11 @@ Solid PLA at 1.24 g/cm3 [assumed, solid]. Rev4 is the same density on the rev4 S
 | LG-04B LONG_LINK_623ZZ | 10.8 | 7.8 | 22 |
 | LG-05 FEMUR | 41.2 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
-| LG-06 TIBIA | 68.1 | 61.2 | 19 |
-| LG-08 FOOT | 2.0 | 1.8 | 21 |
+| LG-06 TIBIA | 67.7 | 61.2 | 19 |
+| LG-08 FOOT | 3.8 | 1.8 | 21 |
 | LG-09 BEARING_RETAINER | 1.2 | - | new part |
-| **Printed, with LG-04** | **158.8** | **145.2** | |
-| **Printed, with LG-04B** | **160.3** | **145.2** | |
+| **Printed, with LG-04** | **160.2** | **145.2** | |
+| **Printed, with LG-04B** | **161.7** | **145.2** | |
 
 The foot is counted as solid PLA in both columns.
 
@@ -82,15 +87,15 @@ The foot is counted as solid PLA in both columns.
 | BR-02_BEARING_623ZZ | 1.50 | 4 | 6 |
 | BR-03_BEARING_61705 | 7.90 | 1 | 1 |
 | LB-01_BUSHING_5x3x10 | 1.06 | 2 | 0 |
-| LF-01_SCREW_M3x16_ISO7380 | 1.11 | 4 | 4 |
-| LF-02_SCREW_M3x8_ISO7380 | 0.66 | 8 | 8 |
+| LF-01_SCREW_M3x16_ISO7380 | 1.11 | 5 | 5 |
+| LF-02_SCREW_M3x8_ISO7380 | 0.66 | 7 | 7 |
 | LF-03_SCREW_M3x20_ISO7380 | 1.33 | 4 | 4 |
 | LF-04_SCREW_M3x25_ISO7046 | 1.51 | 1 | 1 |
 | LF-05_WASHER_M3_ISO7089 | 0.12 | 4 | 4 |
 | LF-06_NUT_M3_ISO4032 | 0.36 | 8 | 8 |
 | LF-07_SPACER_5x3.2 | 0.57 | 2 | 4 |
 | LF-08_INSERT_M3x4 | 0.23 | 1 | 1 |
-| **Total (g)** | | **37.3** | **39.4** |
+| **Total (g)** | | **37.8** | **39.8** |
 
 Bearings [datasheet]: SKF product pages, 623 at 0.0015 kg and W 61705 at 0.0079 kg. The first is the open 623, so the shields are not included. The second is the stainless type; no SKF page was found for the plain 61705. Other hardware is volume x density: steel 7.85, brass 8.4 g/cm3 [assumed].
 
@@ -111,7 +116,7 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-01_KNEE_CRANK : LG-02_SHORT_LINK | 0.30 | ref | 0.30 | ref |
 | LG-02_SHORT_LINK : LG-03_ROCKER | 0.30 | ref | 0.30 | ref |
 | LG-04 / LG-04B LONG LINK : BR-03_BEARING_61705@H | 0.40 | stand dx67.5 h250 | 0.40 | stand dx67.5 h250 |
-| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 03 | 0.50 | gait 03 |
+| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 30 | 0.50 | gait 30 |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@A | 0.50 | all | 0.50 | all |
 | LG-04 / LG-04B LONG LINK : LF-07_SPACER_5x3.2@P | - |  | 0.50 | all |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@Q | 0.50 | all | 0.50 | all |
@@ -129,10 +134,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-05_FEMUR : LF-02_SCREW_M3x8_ISO7380@R3 | 0.55 | gait 00 | 0.55 | gait 00 |
 | LG-07_HIP_SPACER : A/MK-02_STS3215_MOUNT | 0.78 | gait 15 | 0.78 | gait 15 |
 | LG-01_KNEE_CRANK : B/MK-02_STS3215_MOUNT | 0.78 | stand dx20 h180 | 0.78 | stand dx20 h180 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 33 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h170 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | stand dx67.5 h230 | 0.81 | stand dx67.5 h230 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h250 | 0.81 | stand dx20 h250 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 32 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h180 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h210 | 0.81 | stand dx20 h210 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | gait 30 | 0.81 | gait 30 |
 | LF-02_SCREW_M3x8_ISO7380@R2 : A/MK-04_BOLT_M3x10_PAN-1 | 0.95 | ref | 0.95 | ref |
 | LG-04 / LG-04B LONG LINK : LG-05_FEMUR | 1.55 | stand dx67.5 h250 | 1.09 | stand dx20 h160 |
 | LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-1 | 1.13 | stand dx20 h250 | 1.13 | stand dx20 h250 |
@@ -146,15 +151,15 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.55 | gait 00 | 1.55 | gait 00 |
 | LF-06_NUT_M3_ISO4032@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 1.66 | stand dx67.5 h250 | 1.66 | stand dx67.5 h250 |
 | LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-3 | 1.70 | stand dx67.5 h160 | 1.70 | stand dx67.5 h160 |
-| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | stand dx67.5 h210 |
+| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | gait 28 |
 | BR-02_BEARING_623ZZ@B : LF-06_NUT_M3_ISO4032@B | - |  | 1.90 | all |
 | LF-03_SCREW_M3x20_ISO7380@H1 : A/MK-02_STS3215_MOUNT | 2.00 | gait 22 | 2.00 | gait 22 |
-| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx20 h250 | 2.00 | stand dx20 h250 |
 | LG-05_FEMUR : LG-06_TIBIA | 2.00 | ref | 2.00 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H2 : A/MK-02_STS3215_MOUNT | 2.00 | gait 35 | 2.00 | gait 35 |
-| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 10 | 2.00 | gait 10 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | gait 27 | 2.00 | gait 27 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h210 | 2.00 | stand dx67.5 h210 |
-| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h170 | 2.00 | stand dx67.5 h170 |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | gait 29 | 2.00 | gait 29 |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 05 | 2.00 | gait 05 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-13_SCREW_M2x25_PAN-4 | 2.06 | gait 23 | 2.06 | gait 23 |
 | LF-02_SCREW_M3x8_ISO7380@C4 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h160 | 2.06 | stand dx67.5 h160 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h250 | 2.06 | stand dx67.5 h250 |
@@ -166,10 +171,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-02_SCREW_M3x8_ISO7380@C1 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H3 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.14 | gait 28 | 2.14 | gait 28 |
-| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | gait 36 | 2.14 | gait 36 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | stand dx67.5 h170 | 2.14 | stand dx67.5 h170 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 2.25 | stand dx67.5 h250 | 2.25 | stand dx67.5 h250 |
 | LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-1 | 2.30 | gait 00 | 2.30 | gait 00 |
-| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | gait 23 | 2.30 | gait 23 |
+| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | stand dx20 h220 | 2.30 | stand dx20 h220 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C3 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
@@ -184,12 +189,12 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-03_SCREW_M3x20_ISO7380@H3 : A/ST-13_SCREW_M2x25_PAN-4 | 2.48 | stand dx67.5 h250 | 2.48 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-4 | 2.50 | stand dx67.5 h160 | 2.50 | stand dx67.5 h160 |
 | LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.51 | gait 24 | 2.51 | gait 24 |
-| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.51 | stand dx67.5 h200 | 2.51 | stand dx67.5 h200 |
+| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.51 | gait 03 | 2.51 | gait 03 |
 | LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@P | 2.60 | ref | - |  |
 | BR-02_BEARING_623ZZ@A : LF-06_NUT_M3_ISO4032@A | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@Q : LF-06_NUT_M3_ISO4032@Q | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@P : LF-06_NUT_M3_ISO4032@P | - |  | 2.60 | all |
-| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx20 h170 | 2.62 | stand dx20 h170 |
+| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx67.5 h230 | 2.62 | stand dx67.5 h230 |
 | LF-06_NUT_M3_ISO4032@R1 : BR-03_BEARING_61705@H | 2.75 | all | 2.75 | all |
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-4 | 2.81 | stand dx67.5 h250 | 2.81 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : B/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.86 | gait 39 | 2.86 | gait 39 |
@@ -298,18 +303,21 @@ Stated values come from the brief or `leg_interface.py`.
 ### LG-06 TIBIA
 
 - **Stated:** Z 37.00..65.00, forks 37.00..44.00 and 58.00..65.00, lever 37.00..41.10 + pin boss to 41.40, ankle 43.00..59.00, knee screw M3x25 ISO 7046 with its head top at 63.78, KF 138.143, KB 49.565 at 149.3 deg [model].
-- **Measured:** knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad, pad dia 18.5 x 1.5 with its face 8.0 above F, insert hole dia 4.2 x 6.5 deep, pad normal = -Y with K -> F at -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick at the knee to 16.0 at the ankle, fork slot closed 29 from K.
-- **Chosen:** lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20 to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40.
+- **Measured:** knee R12.0, ankle arc R7.0 centred (+1.94, +13.50) from F, ankle 17.9 wide at the pad, pad dia 18.5 x 1.5 with its face 8.0 above F, pad normal = -Y with K -> F at -47.1 deg (the same angle as the reference pose, so it is -Y here too), outside faces converging from 28.0 thick at the knee to 16.0 at the ankle, fork slot closed 29 from K.
+- **Chosen:** lever eye dia 15.0, lever step 20.0 from B, slot closed 22.0 from K, straight Z taper from 20 to 85 along K -> F, screw recess dia 6.6, knee nut seat 41.40; foot screw M3x16 (LF-01) with its head bearing 17.0 above F, counterbore dia 6.6 open to the top of the ankle; wire slot 2.2 wide, 3.2 deep, up to 13.5 above F.
 - **Changed from rev4:** lever 49.6 long at 149.3 deg (rev4 37.3 at 173); planar tapers instead of the curved faces and spline bevels; real countersink and captive nut for the knee screw (rev4: plain dia 5.0 and 5.8 holes).
+- **Changed for the domed foot:** ankle only. The dia 4.2 x 6.5 insert hole is gone (the insert now sits in the foot); features 9 and 10 are new. Pad, shank, forks, lever, K and B are as before.
 - **Print:** inboard face (37.00) on the bed; the slot, the tapered face and the ankle need support (as rev4).
 
 ### LG-08 FOOT
 
-- **Stated:** round pad dia 17.87 with 2.2 slots, on the tibia pad, M3 insert LF-08 in the tibia. Contact face at F (Y -175.18), 8.0 below the pad face.
-- **Measured:** dia 18.0 (17.87 across the slots) x 8.0 high, four rim slots 2.2 wide, a waist groove and ten different edge radii (24 torus faces), screw recess dia 6.0 x 4.0, hole dia 2.2, contact ring from r 3.0 to 3.42.
-- **Chosen:** straight side 4.0 high, one R4.0 edge, slots 1.0 deep and full height, screw recess dia 6.6 x 4.0, hole dia 3.4, screw M3x8 ISO 7380-1 (LF-02): 4.0 of thread, the full length of the insert.
-- **Changed from rev4:** plain profile so FeatureWorks can rebuild it; hole 2.2 -> 3.4 because an M3 screw does not pass through 2.2; contact ring from r 3.3 to 4.9.
-- **Print:** tibia side on the bed, no support. Material open: solid PLA mass is given for comparison.
+- **Stated:** spherical contact R 9.0 centred on F, equator in the plane through F normal to the axis, tangent dia 18.0 side up to the tibia pad 8.0 above F, M3 fixing with nothing in the contact zone, room for a later sensor (D-08).
+- **Measured:** dia 18.0 x 8.0 high, four rim slots, M3 screw from the contact face into an insert in the tibia.
+- **Chosen:** axis kept on -Y; pocket dia 14.0 x 3.0 in the top face (rim 2.0 wide); insert LF-08 in the pocket floor, hole dia 4.2 x 4.5; screw M3x16 ISO 7380-1 (LF-01) with its head bearing 17.0 above F inside the ankle: the tip ends flush with the insert, 4.0 of thread.
+- **Changed from the flat LG-08:** dome instead of the flat face, because the flat one tilts -6 to -31 deg over each stance and ran on its R4 rim; 17.0 high instead of 8.0; the screw goes in from the ankle and the insert moved from the tibia to the foot, because the contact zone covers the bottom; rim slots left out, they would only break the round side.
+- **Sensor:** the pocket leaves a ring 5.3 wide round the screw. A 3.5 x 2.9 x 1.35 SMD switch fits [datasheet, Panasonic EVQ-P7]; a round FSR 400, dia 7.62, does not. The wire leaves through the slot in the ankle (LG-06).
+- **Assembly:** set the insert flush with the pocket floor, put the foot on the pad, screw from above with a 2.0 hex driver along the foot axis. The foot is round about its axis, so a turned foot changes nothing.
+- **Print:** top face on the bed, dome up. Only the pocket ceiling (dia 14.0, 3.0 above the bed) bridges. Material open (F12): solid PLA mass is given for comparison.
 
 ### LG-09 BEARING_RETAINER
 
@@ -321,3 +329,45 @@ Stated values come from the brief or `leg_interface.py`.
 ## 8. Bought parts
 
 In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single solid envelopes and threads are cosmetic.
+
+## 9. Domed foot (blueprint B-P3-15)
+
+Brief: `docs/tasks/foot_dome_brief.md`. Picture: `renders/FOOT_SECTION.png`.
+
+| Check | Result |
+|---|---|
+| Sphere | R 9.000; sphere centre and equator centre 0.0000 from F; a complete hemisphere |
+| Largest contact angle from the foot axis | 36.09 deg at gait 32, roll -20 (same at +20), out of 298 pose and roll cases |
+| Contact zone with 10 deg margin | 46.09 deg; nothing but the sphere in it. The foot axis stays on -Y |
+| Lowest face above the ground, dome excepted | 3.70 at gait 32, roll -20: the equator, where the straight side of LG-08 starts. Limit 1.0 |
+| Next part above the ground | 10.02, LG-06_TIBIA, at gait 32, roll +20 |
+| Straight driver path to the foot screw (dia 6 x 100) | 0.30 clear in the ankle; clear of the rest of the limb in 61 of 61 poses |
+| LG-08 mass, solid PLA | 3.77 g, flat foot 2.00 g |
+
+A revolved sphere carries one parameter line from the equator to its lowest point in the STEP file. It closes the surface on itself; it is not a joint or a break, and the dome is one face.
+
+**Fixing, and why this one** [Default]:
+
+| | Built: screw from the ankle, insert in the foot | Stem into the ankle, cross bolt | Cup over the ankle, cross bolt |
+|---|---|---|---|
+| Foot shape | one revolve, dia 18.0 | revolve + cross hole | not a revolve |
+| Walls | 2.0 rim of the pocket, 4.7 beside the counterbore, 3.1 beside the wire slot | 3.5 in the ankle each side of a dia 9 stem: 1.1 behind a captive nut, under the 2.0 rule | cheeks outside the 16.0 thick ankle: at least 20 wide |
+| Print | top face down, no support outside the pocket | needs support under the shoulder or the dome | needs support |
+| New hardware | none: M3x16 (LF-01) and the insert (LF-08) are already used | M3x16 and nut | longer bolt and nut |
+| Weak point | relies on the insert and on the screw staying tight | a stem in bending across the print layers | bulk near the ground |
+
+The vertical load goes straight from the rim of the foot into the pad. The screw only holds against tipping: a side force equal to the full 2.36 kgf puts at most 44 N in it [model, 17.0 from ground to pad, tipping about the rim]. The clearance hole lets the foot sit up to 0.2 off centre on the pad.
+
+**Sideways loads** [model]: decided crawl, 4.5 kg, 25 sway, a horizontal ground force of 30% of the vertical load on every foot through the whole stance. Peak / rms, kgf cm; limits 24 / 10.
+
+| Servo | Side force | At F (foot_r 0) | At the ground (foot_r 9) |
+|---|---|---|---|
+| Servo 1 | none | 10.1 / 5.3 | 10.1 / 5.3 |
+| Servo 1 | forward | 11.0 / 4.7 | 11.2 / 4.8 |
+| Servo 1 | backward | 20.8 / 11.5 | 21.0 / 11.6 |
+| Servo 2 | none | 9.7 / 5.2 | 9.7 / 5.2 |
+| Servo 2 | forward | 14.6 / 8.0 | 15.0 / 8.2 |
+| Servo 2 | backward | 4.8 / 2.6 | 4.5 / 2.4 |
+| Roll | none | 10.9 / 5.5 | 10.9 / 5.5 |
+| Roll | outboard | 21.9 / 13.9 | 22.3 / 14.3 |
+| Roll | inboard | 11.9 / 5.3 | 12.6 / 5.6 |

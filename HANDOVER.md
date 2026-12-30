@@ -41,6 +41,7 @@ You cannot open native SolidWorks files. Ask Eric for a STEP export (AP214) or f
 | Interference check of the rebuilt hub and roll mount | **Done** in CadQuery and in SolidWorks (limb at roll -20 / 0 / +20 deg): no interference | Eric, 27 December 2026 |
 | Leg, links, `Servo CAM offset mod` and other leg parts | **Done:** LG-01 to LG-09 (`cad/leg/`), all recognised by FeatureWorks | Eric, 27 December 2026 |
 | New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work done: all generators start at the start pose and take gait, start foot, start phase and loads as arguments | 27 December 2026 |
+| Foot (LG-08) | **Domed** (B-P3-15): sphere R 9.0 centred on F, screwed on from the ankle. Limb checks rerun and passed; motor and force tables byte-identical. Open: material (F12), and flags F18 to F21 in `LEG_LOG.md` | 30 December 2026, branch `foot-dome` |
 | Four-leg motor tables | Waiting for P3-3 | |
 
 Eric's validated assembly is `rev4 limb assembly`, not rev3. Its seven joint pins match `leg_model.py` within 0.04 mm.
@@ -124,7 +125,7 @@ The linkage parts, without the hub, total about 142 g per leg, or 570 g for the 
 
 Less torque also means less current, less heat and a smaller battery, which saves weight again.
 
-**Roll servo:** `crawl_stability.py` leaves roll out. A separate calculation with the same foot loads gives about 11.5 peak / 5.9 rms kgf·cm at 4.5 kg with ideal ±25 mm sway [model, new, not in the blueprint]. That is inside the limits, but a real, slower sway will differ. Check it in P3-3 and P4.
+**Roll servo:** `crawl_stability.py` leaves roll out of its main result; `--side 0.3` prints it for the current limb (10.9 peak / 5.5 rms with no side force [model]). A separate calculation with the same foot loads on the rev4 leg gave about 11.5 peak / 5.9 rms kgf·cm at 4.5 kg with ideal ±25 mm sway [model, new, not in the blueprint]. That is inside the limits, but a real, slower sway will differ. Check it in P3-3 and P4.
 
 ## 5. Current work: the leg rebuild
 

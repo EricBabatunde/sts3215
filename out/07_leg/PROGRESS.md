@@ -4,14 +4,18 @@ Branch `leg-rebuild`, then `foot-dome` from 30 December 2026 (domed foot, B-P3-1
 
 ## Open flags, to sort out later
 
-Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F1 to F9, F11, F13, F14 and F16 are closed.
+Eric, 27 December 2026: these stay open for now. The full wording is in section 3 of `LEG_LOG.md`. F18 to F21 are new from the domed foot, 30 December 2026. F1 to F9, F11, F13, F14 and F16 are closed.
 
 | # | Flag | Recommendation | When |
 |---|---|---|---|
 | F10 | Only 1.8 of wall beside the disc screw holes in the crank and the hip spacer | Check it in the FEA | FEA (P7) |
-| F12 | The foot (LG-08) has no material chosen | Choose a grippy material | When ground contact is settled |
+| F12 | The domed foot (LG-08) has no material chosen; PLA sees about 96 MPa at the point of contact [model] | Choose a softer, grippy material | When ground contact is settled |
 | F15 | The tibia is 68.1 g against 61.2 g in rev4 | Reduce it | Weight pass |
 | F17 | Bearing seats are at exact bearing size | Decided: exact sizes now, Eric adds print allowances | Before printing (P10) |
+| F18 | Room for a foot sensor (D-08): a small switch fits, a round FSR 400 does not; no wire channel along the shank yet | Leave it until D-08 is decided | D-08 |
+| F19 | Foot fixing: one M3x16 from the ankle into an insert in the foot; the runner-up is a stem with a cross bolt | Keep the built one; look again if the foot is made of a soft material | With F12 |
+| F20 | A 30% side force through the whole stance puts servo 1 at 11.6 and roll at 14.3 rms, over the 10 rated; the dome adds only 0.14 and 0.35 | Use real side forces before judging the servos | P4-4, P6 |
+| F21 | The dome rolls 3.8 mm per stance: some scrub, or up to 3.3% more travel per step | Accept, allow for it when comparing distances | P4-4 |
 
 Also to carry forward: the inboard roll limit (blueprint B-P3-13) is not yet in the gait tables or the firmware, and blueprint item O9 (long link to roll mount, 0.99 at 20 deg inboard in this model) closes at P3-3.
 
@@ -50,3 +54,4 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 - **2026-12-27, P3-2 pins read, F13 and F14 closed**: pins read from Eric's SolidWorks assembly (`cad/assem24 limb/Assem24_straight.STEP`) agree with the model to 0.002 mm; `leg_model.py` updated (pins, foot Z 51.00 at the contact-face centre, start pose 240 below H and 10 ahead). `--check` within 0.01 mm, `--selftest` about 1e-13. Eric's 0.69 mm at +20 deg roll is the links resting 0.30 low on their seats in that assembly (bearings left out); as designed the gap is 0.99. Still open: F10, F12, F15, F17.
 - **2026-12-30, domed foot, step 1, scripts** (branch `foot-dome`, brief `docs/tasks/foot_dome_brief.md`): `leg_model.py` has `FOOT_R` 9.0, `ground_y()` and a `foot_r` argument for sideways loads. `--check` within 0.01 mm, `--selftest` about 1e-13, vertical-load torque identical for `foot_r` 0 and 9. All 44 CSVs of every table generator are byte-identical to before. `crawl_stability.py --side 0.3` prints the sideways-load table. **Worth knowing:** a 30% side force held through the whole stance puts servo 1 at 11.6 and roll at 14.3 kgf·cm rms, over the 10 rated. That is nearly all from the side force itself (11.5 and 13.9 without the dome). Next: the foot and the ankle.
 - **2026-12-30, domed foot, step 2, LG-08 FOOT and the LG-06 ankle**: both built, all part checks pass. Sphere R 9.000, sphere centre and equator centre on F, 3.8 g (flat foot 2.0 g). An M3x16 (LF-01, already in the parts list) goes in from the top of the ankle into the insert, which now sits in the foot. Largest contact angle 36.09 deg from the foot axis (gait 32, lift-off, 20 deg of roll either way), 46.09 with the 10 deg margin: nothing but the sphere is in that zone. With LG-04B, the lowest other face stays 3.70 above the ground. The tibia changed only at the ankle, 67.7 g (was 68.1). Picture: `renders/FOOT_SECTION.png`. Next: the full limb checks for both long links.
+- **2026-12-30, domed foot, step 3, limb checks**: both assemblies rebuilt (128 and 130 solids) and every check run again for LG-04 and LG-04B: static, sweep, roll and hub rules pass, and the long link to roll mount gap (O9) is still 0.989 at 20 deg inboard. On the ground, over 298 pose and roll cases, the lowest face other than the dome is 3.70 up (limit 1.0) and the tibia is 10.02 up. A straight driver reaches the foot screw in all 61 poses. Whole leg 197.9 g and 201.5 g (was 196.1 and 199.7). The one stand-up pose that touches RM-01 at 20 deg inboard is the known F2, covered by B-P3-13. New flags F18 to F21. Next: Eric's review of the draft pull request.

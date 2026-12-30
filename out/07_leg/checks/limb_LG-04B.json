@@ -1,5 +1,5 @@
 {
- "static_pairs": 152,
+ "static_pairs": 151,
  "static_fails": [],
  "clashes": [],
  "booleans": 79,
@@ -190,15 +190,15 @@
   [
    "LG-04B_LONG_LINK_623ZZ",
    "BR-03_BEARING_61705@H",
-   0.4029772229954907,
+   0.4029772229954905,
    "stand dx67.5 h250",
    null
   ],
   [
    "LG-03_ROCKER",
    "LG-07_HIP_SPACER",
-   0.4999999999999814,
-   "gait 03",
+   0.49999999999998407,
+   "gait 30",
    null
   ],
   [
@@ -322,30 +322,30 @@
   ],
   [
    "LG-02_SHORT_LINK",
-   "LF-01_SCREW_M3x16_ISO7380@A",
-   0.8139410298049606,
-   "stand dx67.5 h230",
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   0.8139410298049632,
+   "stand dx20 h210",
    null
   ],
   [
    "LG-02_SHORT_LINK",
-   "LF-01_SCREW_M3x16_ISO7380@Q",
-   0.8139410298049644,
-   "stand dx20 h250",
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   0.8139410298049674,
+   "gait 30",
    null
   ],
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LF-01_SCREW_M3x16_ISO7380@P",
-   0.8139410298049771,
-   "gait 33",
+   0.8139410298049776,
+   "gait 32",
    null
   ],
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LF-01_SCREW_M3x16_ISO7380@B",
-   0.8139410298049778,
-   "stand dx20 h170",
+   0.8139410298049817,
+   "stand dx20 h180",
    null
   ],
   [
@@ -358,14 +358,14 @@
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LG-05_FEMUR",
-   1.0860017112328748,
+   1.0860017112332414,
    "stand dx20 h160",
    null
   ],
   [
    "LG-01_KNEE_CRANK",
    "B/MK-03_SCREW_M2x6_SELF_TAP-1",
-   1.128070859095662,
+   1.1280708590956587,
    "stand dx20 h250",
    null
   ],
@@ -454,13 +454,6 @@
    null
   ],
   [
-   "LF-02_SCREW_M3x8_ISO7380@C4",
-   "B/MK-02_STS3215_MOUNT",
-   1.999999999999992,
-   "stand dx20 h250",
-   null
-  ],
-  [
    "LG-05_FEMUR",
    "LG-06_TIBIA",
    1.999999999999993,
@@ -475,30 +468,37 @@
    null
   ],
   [
-   "LF-03_SCREW_M3x20_ISO7380@H4",
-   "A/MK-02_STS3215_MOUNT",
-   1.9999999999999982,
-   "gait 10",
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "B/MK-02_STS3215_MOUNT",
+   1.9999999999999951,
+   "gait 27",
    null
   ],
   [
    "LF-02_SCREW_M3x8_ISO7380@C2",
    "B/MK-02_STS3215_MOUNT",
-   1.9999999999999984,
+   1.9999999999999991,
    "stand dx67.5 h210",
    null
   ],
   [
    "LF-02_SCREW_M3x8_ISO7380@C3",
    "B/MK-02_STS3215_MOUNT",
-   2.000000000000002,
-   "stand dx67.5 h170",
+   1.9999999999999996,
+   "gait 29",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H4",
+   "A/MK-02_STS3215_MOUNT",
+   2.0,
+   "gait 05",
    null
   ],
   [
    "LF-02_SCREW_M3x8_ISO7380@C2",
    "B/ST-13_SCREW_M2x25_PAN-4",
-   2.062068102884954,
+   2.062068102884953,
    "gait 23",
    null
   ],
@@ -568,15 +568,15 @@
   [
    "LG-03_ROCKER",
    "A/MK-03_SCREW_M2x6_SELF_TAP-2",
-   2.135161511209394,
+   2.1351615112093922,
    "gait 28",
    null
   ],
   [
    "LG-03_ROCKER",
    "A/MK-03_SCREW_M2x6_SELF_TAP-1",
-   2.1351615112093945,
-   "gait 36",
+   2.135161511209394,
+   "stand dx67.5 h170",
    null
   ],
   [
@@ -596,8 +596,8 @@
   [
    "LG-07_HIP_SPACER",
    "A/MK-04_BOLT_M3x10_PAN-2",
-   2.295748212107912,
-   "gait 23",
+   2.2957482121079105,
+   "stand dx20 h220",
    null
   ],
   [
@@ -673,7 +673,7 @@
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LG-09_BEARING_RETAINER",
-   2.4135790834017117,
+   2.4135790834017237,
    "stand dx67.5 h250",
    null
   ],
@@ -701,8 +701,8 @@
   [
    "LG-01_KNEE_CRANK",
    "B/ST-02_TOP_COVER",
-   2.5113402542968046,
-   "stand dx67.5 h200",
+   2.5113402542968064,
+   "gait 03",
    null
   ],
   [
@@ -729,15 +729,15 @@
   [
    "LG-03_ROCKER",
    "LG-05_FEMUR",
-   2.62309454652322,
-   "stand dx20 h170",
+   2.623094546523218,
+   "stand dx67.5 h230",
    null
   ],
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LF-06_NUT_M3_ISO4032@B",
-   2.634211177545139,
-   "stand dx67.5 h210",
+   2.6342111775451476,
+   "gait 28",
    null
   ],
   [
@@ -757,7 +757,7 @@
   [
    "LF-02_SCREW_M3x8_ISO7380@R3",
    "B/MK-03_SCREW_M2x6_SELF_TAP-4",
-   2.855590433471156,
+   2.8555904334711544,
    "gait 39",
    null
   ],
@@ -799,7 +799,7 @@
   [
    "LF-02_SCREW_M3x8_ISO7380@C4",
    "B/MK-03_SCREW_M2x6_SELF_TAP-1",
-   2.939251278010429,
+   2.939251278010409,
    "gait 24",
    null
   ],
@@ -841,15 +841,8 @@
   [
    "LG-02_SHORT_LINK",
    "LF-06_NUT_M3_ISO4032@A",
-   3.1763294111133713,
-   "stand dx67.5 h230",
-   null
-  ],
-  [
-   "LG-04B_LONG_LINK_623ZZ",
-   "LF-06_NUT_M3_ISO4032@P",
-   3.176329411113376,
-   "gait 25",
+   3.1763294111133678,
+   "gait 30",
    null
   ],
   [
@@ -857,6 +850,13 @@
    "LF-06_NUT_M3_ISO4032@Q",
    3.176329411113377,
    "gait 13",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-06_NUT_M3_ISO4032@P",
+   3.1763294111133793,
+   "gait 25",
    null
   ],
   [
@@ -947,7 +947,7 @@
    "LG-01_KNEE_CRANK",
    "B/ST-13_SCREW_M2x25_PAN-4",
    3.5141651236070337,
-   "gait 03",
+   "gait 28",
    null
   ],
   [
@@ -1009,22 +1009,22 @@
   [
    "LG-05_FEMUR",
    "BR-02_BEARING_623ZZ@P",
-   3.7976187635102567,
+   3.7976187635106045,
    "stand dx20 h160",
    null
   ],
   [
    "LG-07_HIP_SPACER",
-   "LF-06_NUT_M3_ISO4032@R3",
-   3.8810879655013117,
-   "stand dx20 h170",
+   "LF-06_NUT_M3_ISO4032@R2",
+   3.8810879655013344,
+   "stand dx20 h250",
    null
   ],
   [
    "LG-07_HIP_SPACER",
-   "LF-06_NUT_M3_ISO4032@R2",
-   3.881087965501331,
-   "gait 05",
+   "LF-06_NUT_M3_ISO4032@R3",
+   3.8810879655013357,
+   "stand dx20 h170",
    null
   ],
   [
@@ -1184,14 +1184,14 @@
   [
    "LG-04B_LONG_LINK_623ZZ",
    "LG-07_HIP_SPACER",
-   4.772673228113929,
+   4.77267322811393,
    "stand dx67.5 h250",
    null
   ],
   [
    "LG-05_FEMUR",
    "LF-02_SCREW_M3x8_ISO7380@R2",
-   4.773797178188801,
+   4.7737971781888575,
    "stand dx20 h160",
    null
   ],
@@ -1212,7 +1212,7 @@
   [
    "LF-06_NUT_M3_ISO4032@R3",
    "A/MK-03_SCREW_M2x6_SELF_TAP-2",
-   4.908731296034108,
+   4.908731296034103,
    "stand dx67.5 h180",
    null
   ],
@@ -1277,7 +1277,7 @@
   [
    "LG-08_FOOT",
    "TIBIA",
-   43.95224534005236,
+   51.0,
    0.0
   ],
   [
@@ -1527,7 +1527,7 @@
    0.0
   ],
   [
-   "LF-02_SCREW_M3x8_ISO7380@F",
+   "LF-01_SCREW_M3x16_ISO7380@F",
    "TIBIA",
    50.0,
    0.0

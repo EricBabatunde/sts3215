@@ -19,12 +19,16 @@ FLAGS = """
 | F9 | The pin screw tip at B shows 0.80 under the lever (D3). | **Closed by Eric, 27 December 2026:** accepted, because B never passes over the hub; noted with the pin-joint rule in `leg_interface.py`. |
 | F10 | Only 1.8 of wall is left between the dia 7.0 centre pocket or the spigot edge and the dia 3.4 disc holes on PCD 14, in the crank and the spacer. The interface forces it. | Accept for now; check it in the FEA. |
 | F11 | CAD display colours: `pla_red` for the structure, `pla_grey` for the links. | Closed: Eric is fine with them, 27 December 2026. |
-| F12 | LG-08 foot: built, with a plainer profile than rev4. Its material is open. The rev4 hole is dia 2.2, which an M3 screw does not pass, so it is now 3.4. | Keep PLA for the CAD; choose a grippy material when the ground contact is settled. |
-| F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). |
+| F12 | **Foot material (open).** LG-08 is now the domed foot (B-P3-15). A dome touches at a point, so the material matters more than before: at the 2.36 kgf peak load a PLA dome sees about 96 MPa at the contact and would flatten slightly there; a soft TPU sees about 6 MPa on a patch 2.7 wide [model, Hertz contact on a rigid floor; E 3500 and 50 MPa assumed]. | Keep PLA for the CAD and masses. Choose a grippy, softer material when the ground contact is settled; look at F19 at the same time. |
+| F13 | Foot trace point Z: the rev4 convention (54.42 here, 53.77 in rev4) was the outer edge of the contact ring, 3.42 outboard of the foot axis. | **Closed by Eric, 27 December 2026 (P3-2):** the trace point is the centre of the flat contact face, Z 51.00; `leg_model.FOOT_Z` and `FOOT_Z_REF` updated, and `crawl_stability.FOOT_OUTBOARD` now derives from them (41.00). Since B-P3-15 the same point is the centre of the dome's sphere. |
 | F14 | The body sits 3.50 mm lower for the same leg pose, because of the new H. | **Closed in P3-2, 27 December 2026:** the gait is defined relative to H, so the tables need no change. At the new start pose (foot 240 below H) the roll axis is 222.0 above the ground (18.00 below H; rev4 225.5). Carried to P3-4 as a body ground-clearance input. |
-| F15 | The tibia is {tb:.1f} g against {to:.1f} g in rev4, because the large rev4 bevels became 0.5 chamfers. | Leave for the weight pass. |
+| F15 | The tibia is {tb:.1f} g against {to:.1f} g in rev4, because the large rev4 bevels became 0.5 chamfers. The new ankle took 0.5 g off (68.1 before the domed foot). | Leave for the weight pass. |
 | F16 | `build_leg.py` needs `shapely` and `python-fcl`. | Closed: added to `scripts/requirements.txt`, 27 December 2026. |
 | F17 | Every bearing seat is modelled at the nominal bearing size: dia 10.0 for the 623ZZ and dia 32.0 for the 61705. There is no allowance for printing. The 61705 boss (24.85) is the only one with clearance. | **Decided by Eric, 27 December 2026:** keep exact sizes now. Eric adds the allowances when it is time to print. |
+| F18 | **Sensor room in the foot (D-08, Proposed).** The pocket is dia 14.0 x 3.0 with the M3 screw through its middle, so the free ring is 5.3 wide. A small SMD switch fits (3.5 x 2.9 x 1.35, Panasonic EVQ-P7 [datasheet]); a round FSR 400, dia 7.62 [supplier listing], does not. The foot is also clamped solid, and a switch needs about 0.2 of travel. The wire slot ends on the inboard face of the ankle; there is no channel along the shank, because the brief keeps the shank as it is. | Leave it until D-08 is decided. Load from the servos needs none of this. If a sensor is chosen, let the foot slide a little on the screw and add the shank channel then. |
+| F19 | **Foot fixing.** Built: one M3x16 from the ankle into an insert in the foot. The runner-up is a dia 9 stem on the foot, up into the ankle, with an M3 cross bolt along Z. The insert holds less well in a soft foot than in PLA, and the cross bolt would not depend on it. | Keep the built one: section 9 has the comparison. Look again if F12 ends in a soft material. |
+| F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to {s1:.1f} and the roll servo to {rl:.1f} kgf cm rms, over the 10 rated; the peaks stay under 24. The dome adds only {ds:.2f} and {dr:.2f} of that. Without the dome they would be {s0:.1f} and {r0l:.1f}. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
+| F21 | **The dome rolls.** The tibia turns 24.4 deg over a stance, so a rigid R 9.0 dome rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect the foot to scrub by up to 3.8 mm per step, or the body to travel up to 3.8 mm (3.3%) further per step [model]. | Accept. Allow for it when comparing the walking distance in P4-4. |
 """
 
 
@@ -32,15 +36,57 @@ def load(stage):
     return json.load(open(os.path.join(OUT, "checks", stage + ".json")))
 
 
+TITLES = {"CHANGED FROM v2": "Changed from v2", "CHANGED FROM FLAT LG-08": "Changed from the flat LG-08",
+          "CHANGED FOR THE DOMED FOOT": "Changed for the domed foot"}
+
+
+def side_table():
+    """sideways loads in the decided crawl (scripts/crawl_stability.py --sway 25 --side 0.3)."""
+    import crawl_stability as C
+    r = C.run(240.0, 67.5, 0.8, sway=25.0)
+    return {fr: {f: C.side_load(r, f, 240.0, fr) for f in (0.0, 0.3, -0.3)} for fr in (0.0, L.FOOT_R)}
+
+
+def foot_section(foot, gr, side):
+    c, g = foot["cone"][0], gr["LG-04B"]["rows"]
+    nxt = next(x for x in g if not x[1].startswith("LG-08") and not x[1].endswith("@F"))      # not the hardware inside the foot
+    own, n, of, best = gr["LG-04B"]["driver"]
+    t = ["", "## 9. Domed foot (blueprint B-P3-15)", "", "Brief: `docs/tasks/foot_dome_brief.md`. Picture: `renders/FOOT_SECTION.png`.", "",
+         "| Check | Result |", "|---|---|",
+         f"| Sphere | R {foot['dome']['radius']:.3f}; sphere centre and equator centre {max(foot["dome"]["centre_err"], foot["dome"]["equator_err"]):.4f} from F; a complete hemisphere |",
+         f"| Largest contact angle from the foot axis | {c[0]:.2f} deg at {c[1]}, roll {c[2]:+.0f} (same at {-c[2]:+.0f}), out of {foot['cases']} pose and roll cases |",
+         f"| Contact zone with {foot['margin']:g} deg margin | {c[0] + foot['margin']:.2f} deg; nothing but the sphere in it. The foot axis stays on -Y |",
+         f"| Lowest face above the ground, dome excepted | {g[0][0]:.2f} at {g[0][2]}, roll {g[0][3]:+.0f}: the equator, where the straight side of LG-08 starts. Limit 1.0 |",
+         f"| Next part above the ground | {nxt[0]:.2f}, {nxt[1]}, at {nxt[2]}, roll {nxt[3]:+.0f} |",
+         f"| Straight driver path to the foot screw (dia 6 x 100) | {own:.2f} clear in the ankle; clear of the rest of the limb in {n} of {of} poses |",
+         f"| LG-08 mass, solid PLA | {foot['mass']:.2f} g, flat foot {foot['mass_flat']:.2f} g |", "",
+         "A revolved sphere carries one parameter line from the equator to its lowest point in the STEP file. It closes the surface on itself; it is not a joint or a break, and the dome is one face.", "",
+         "**Fixing, and why this one** [Default]:", "",
+         "| | Built: screw from the ankle, insert in the foot | Stem into the ankle, cross bolt | Cup over the ankle, cross bolt |", "|---|---|---|---|",
+         "| Foot shape | one revolve, dia 18.0 | revolve + cross hole | not a revolve |",
+         "| Walls | 2.0 rim of the pocket, 4.7 beside the counterbore, 3.1 beside the wire slot | 3.5 in the ankle each side of a dia 9 stem: 1.1 behind a captive nut, under the 2.0 rule | cheeks outside the 16.0 thick ankle: at least 20 wide |",
+         "| Print | top face down, no support outside the pocket | needs support under the shoulder or the dome | needs support |",
+         "| New hardware | none: M3x16 (LF-01) and the insert (LF-08) are already used | M3x16 and nut | longer bolt and nut |",
+         "| Weak point | relies on the insert and on the screw staying tight | a stem in bending across the print layers | bulk near the ground |", "",
+         "The vertical load goes straight from the rim of the foot into the pad. The screw only holds against tipping: a side force equal to the full 2.36 kgf puts at most 44 N in it [model, 17.0 from ground to pad, tipping about the rim]. The clearance hole lets the foot sit up to 0.2 off centre on the pad.", "",
+         "**Sideways loads** [model]: decided crawl, 4.5 kg, 25 sway, a horizontal ground force of 30% of the vertical load on every foot through the whole stance. Peak / rms, kgf cm; limits 24 / 10.", "",
+         "| Servo | Side force | At F (foot_r 0) | At the ground (foot_r 9) |", "|---|---|---|---|"]
+    for lab, key, i, names in (("Servo 1", "X", 0, "forward backward"), ("Servo 2", "X", 1, "forward backward"), ("Roll", "Z", None, "outboard inboard")):
+        for f, nm in zip((0.0, 0.3, -0.3), ["none"] + names.split()):
+            v = [[float(q if i is None else q[i]) for q in side[fr][f][key]] for fr in (0.0, L.FOOT_R)]
+            t.append(f"| {lab} | {nm} | {v[0][0]:.1f} / {v[0][1]:.1f} | {v[1][0]:.1f} / {v[1][1]:.1f} |")
+    return t + [""]
+
+
 def notes(m):
     """the labelled paragraphs of a part docstring -> bullets."""
     doc = re.sub(r"\s*\n\s+(?!\d+ )", " ", m.__doc__)
-    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v2", "FIT", "WASHER RECESS", "ASSEMBLY", "PRINT"]
+    keys = ["STATED", "MEASURED", "CHOSEN", "CHANGED FROM REV4", "CHANGED FROM v2", "CHANGED FROM FLAT LG-08", "CHANGED FOR THE DOMED FOOT", "FIT", "SENSOR", "WASHER RECESS", "ASSEMBLY", "PRINT"]
     out = []
     for k in keys:
-        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|WASHER RECESS|ASSEMBLY:|FIT:|PRINT:|Features)|$)", doc, re.S)
+        g = re.search(rf"{k}[^:]*:\s*(.*?)(?=(?:\n|\s)(?:STATED|MEASURED|CHOSEN|CHANGED FROM|CHANGED FOR|SENSOR:|WASHER RECESS|ASSEMBLY:|FIT:|PRINT:|Features)|$)", doc, re.S)
         if g:
-            out.append(f"- **{k.capitalize() if k != 'CHANGED FROM v2' else 'Changed from v2'}:** {' '.join(g.group(1).split())}")
+            out.append(f"- **{TITLES.get(k, k.capitalize())}:** {' '.join(g.group(1).split())}")
     return "\n".join(out).replace("Changed from rev4", "Changed from rev4").replace("see LEG_LOG print notes.", "support needed under the web or plate.")
 
 
@@ -49,6 +95,9 @@ def write():
     roll = {v: load("roll_" + v) for v in d}
     rall = {v: load("rollall_" + v) for v in d}
     ms = load("masses")
+    foot, gr, side = load("foot"), {v: load("ground_" + v) for v in d}, side_table()
+    rms = lambda fr, f, key, i: float(side[fr][f][key][1] if i is None else side[fr][f][key][1][i])
+    s1, s0, rl, r0l = rms(L.FOOT_R, -0.3, "X", 0), rms(0.0, -0.3, "X", 0), rms(L.FOOT_R, 0.3, "Z", None), rms(0.0, 0.3, "Z", None)
     gap = lambda v, a, b: next((r for r in d[v]["sweep"] if {r[0].split("_")[0], r[1].split("_")[0]} == {a, b}), None)
     hw = {v: sum(c * g for c, g in ms["variant"][v].values()) for v in d}
     pr = {v: sum(g for k, g in ms["part"].items() if not (k.startswith("LG-04") and k != v)) for v in d}
@@ -64,6 +113,7 @@ def write():
         f"{min(r[2] for r in roll[v]['rows'] if r[2] is not None):.2f}")
     row("5+ Roll +-20 deg, all 60 poses (extra)", lambda v: f"gait clear; {len(rall[v]['limits'])} stand-up pose touches RM-01 (F2)")
     row("6 Hub rules", lambda v: f"pass (LG-07 flange accepted, F8); crank pocket to {d[v]['pocket']:.2f}")
+    row("Foot: lowest face above the ground, dome excepted (section 9)", lambda v: f"{gr[v]['rows'][0][0]:.2f}")
     t += ["", "Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes "
           "within 0.01, Z extents) pass for every part. `build_leg.py` prints them.", "",
           "How the sweep works: collision meshes within 0.02 of the surfaces prove which pairs stay apart. Every pair they cannot "
@@ -83,7 +133,8 @@ def write():
           FLAGS.strip().format(dm=pr["LG-04B"] + hw["LG-04B"] - pr["LG-04"] - hw["LG-04"], fa=gap("LG-04", "LG-04", "LG-05")[2],
                                fb=gap("LG-04B", "LG-04B", "LG-05")[2], r0=rall["LG-04B"]["limits"][0][5], r5=rall["LG-04B"]["limits"][0][6],
                                sp=min(r[2] for r in d["LG-04B"]["sweep"] if r[0].startswith("LG-07") and "/" in r[1]),
-                               tb=ms["part"]["LG-06"], to=ms["rev4"]["LG-06"]),
+                               tb=ms["part"]["LG-06"], to=ms["rev4"]["LG-06"],
+                               s1=s1, s0=s0, ds=s1 - s0, rl=rl, r0l=r0l, dr=rl - r0l),
           "", "## 4. Masses", "", "Solid PLA at 1.24 g/cm3 [assumed, solid]. Rev4 is the same density on the rev4 STEP volumes, before any weight reduction.", "",
           "| Part | New (g) | Rev4 (g) | Rev4 bodies |", "|---|---|---|---|"]
     for n in PARTS:
@@ -127,7 +178,7 @@ def write():
         t += ["", f"### {m.PN} {m.NAME}", "", notes(m)]
     t += ["", "## 8. Bought parts", "", "In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x25 (ISO 7046), LF-05 washer (ISO 7089), "
           "LF-06 nut (ISO 4032), LF-07 spacer 5 x 3.2 x 6.3, LF-08 insert M3x4, LB-01 bushing 5 x 3 x 10, BR-02 623ZZ, BR-03 61705. Bearings are single "
-          "solid envelopes and threads are cosmetic.", ""]
+          "solid envelopes and threads are cosmetic."] + foot_section(foot, gr, side)
     p = os.path.join(OUT, "LEG_LOG.md")
     open(p, "w").write("\n".join(t))
     return p
