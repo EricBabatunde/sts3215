@@ -1,12 +1,12 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 26 December 2026 | **Blueprint revision:** 1.2 | **Stage:** P3-1, rebuilding the CAD around the STS3215 servo
+**Date:** 30 December 2026 | **Blueprint revision:** 1.7 | **Stage:** P3-3, regression on one limb. First Eric rebuilds the new foot (LG-08) and ankle (LG-06) in SolidWorks
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 
 ## 1. Start here
 
-1. Read the blueprint in `docs/`, Part I and Part II. Its "Current position" (§9.2) was written before the hub was rebuilt, so section 2 below is newer on progress only.
+1. Read the blueprint in `docs/`, Part I and Part II. Its "Current position" (§9.2) was written before the hub and leg were rebuilt, so section 2 below is newer on progress only.
 2. Read this file, then the guide in `docs/`.
 3. Check the scripts:
    ```
@@ -15,14 +15,15 @@ This file moves the project into Claude Code in VS Code. It explains the aim, wh
    python scripts/leg_model.py --selftest
    python scripts/crawl_stability.py --sway 25
    ```
-   Expected: `--check` differences below 0.4 mm; `--selftest` errors about 1e-13; margin 19.4 mm, servo 1 17.2 / 9.5 and servo 2 16.3 / 9.0 kgf·cm (peak / rms). All three were run on 26 December 2026 and gave these values.
+   Expected: `--check` differences within 0.01 mm; `--selftest` errors about 1e-13; margin 19.6 mm, servo 1 10.1 / 5.3 and servo 2 9.7 / 5.2 kgf·cm (peak / rms). All three were run on 30 December 2026 and gave these values.
 4. Tell Eric in a few lines what you understand the current stage to be, then continue with section 5.
 
 | Path | What it is |
 |---|---|
 | `CLAUDE.md` | Standing rules, loaded automatically by Claude Code |
-| `docs/` | The binding blueprint (rev 1.2) and the leg and gait guide |
+| `docs/` | The binding blueprint (rev 1.7), the leg and gait guide, and `tasks/`: the briefs for the leg and the foot |
 | `scripts/leg_model.py` | Leg geometry, kinematics, motor tables |
+| `cad/leg/`, `out/07_leg/` | The leg in CadQuery, and its STEP files, log, progress and pictures |
 | `scripts/crawl_stability.py` | Four-leg stability, foot loads, servo torque |
 | `scripts/step_measure.py` | New helper: lists part volumes, solid masses, positions and hole centres from a STEP file |
 | `cad/reference_24dec/` | Old CLS6336HV assemblies, plus the STS3215 servo model |
@@ -64,20 +65,25 @@ The first usable result is the whole robot crawling forward in SolidWorks Motion
 
 **4.5 kg is the ceiling for the complete robot, hose and nozzle included. It is not a target to fill.** It comes from the servo's continuous limit: 10 kgf·cm rms, its rated load [datasheet]. Rms torque is the steady torque that would heat the motor as much as the varying one, so it decides whether the servo survives continuous walking. The peak limit is 24 kgf·cm, 80% of stall.
 
-In the 240 mm crawl [model, level ground, ideal ±25 mm sway, centre of mass at the chassis centre, no leg mass, inertia, friction or hose drag]:
+In the 240 mm crawl with the STS3215 limb [model, 30 December 2026, level ground, ideal ±25 mm sway, centre of mass at the chassis centre, no leg mass, inertia, friction or hose drag]:
 
 | Robot mass | Largest foot load | Servo 1 peak / rms | Servo 2 peak / rms | Servo 1 rms margin |
 |---|---|---|---|---|
-| 4.5 kg | 2.35 kgf | 17.2 / 9.5 | 16.3 / 9.0 | 5% |
-| 4.0 kg | 2.09 kgf | 15.3 / 8.4 | 14.5 / 8.0 | 16% |
-| 3.5 kg | 1.83 kgf | 13.4 / 7.4 | 12.7 / 7.0 | 26% |
+| 4.5 kg | 2.36 kgf | 10.1 / 5.3 | 9.7 / 5.2 | 47% |
+| 4.0 kg | 2.10 kgf | 9.0 / 4.7 | 8.7 / 4.6 | 53% |
+| 3.5 kg | 1.83 kgf | 7.8 / 4.1 | 7.6 / 4.1 | 59% |
 
-- Torque scales directly with mass: **each 100 g removed cuts servo 1 rms by about 0.21 kgf·cm.**
+The rev4 linkage gave 17.2 / 9.5 and 16.3 / 9.0 at 4.5 kg, a margin of 5%. The gain comes from the re-optimised linkage (B-P3-11).
+
+- Torque scales directly with mass: **each 100 g removed cuts servo 1 rms by about 0.12 kgf·cm.**
 - One foot carries up to about half the robot, not a third.
-- Without sway, 4.5 kg is already over the limit: servo 1 rms is 10.5 and the mass limit is 4.3 kg. The 5% margin therefore depends on good sway.
+- Without sway, servo 1 rms is 6.3 and the mass limit 7.1 kg, but the stability margin falls to 2.6 mm. The sway is needed for balance, no longer for torque.
+- A sideways force of 30% of the load, held through the whole stance, would take servo 1 to 11.6 and roll to 14.3 rms, over the limit (F20). Real side forces come from P4-4 and P6.
 - Dynamic effects are not in these figures. Weight saved now is the reserve for them.
 
 ### 4.2 Mass budget
+
+The table is still the rev4 CAD. The new right front leg, linkage and foot with all bearings and screws, is 202.8 g [model, solid PLA, sole in TPU]; the new hub, mounts and kits add 285 g per robot (B-P3-10). The full budget is redone in P3-4.
 
 | Item | Mass |
 |---|---|
@@ -114,6 +120,8 @@ The linkage parts, without the hub, total about 142 g per leg, or 570 g for the 
 
 ### 4.4 Efficiency: reduce torque by geometry first
 
+The figures in this table are from the rev4 linkage. The trends hold; for current values run `crawl_stability.py`.
+
 | Lever | Effect on rms torque [model, 4.5 kg] | State |
 |---|---|---|
 | Stand taller, 212.7 to 240 mm | Servo 1 13.8 to 10.5, servo 2 13.1 to 10.1 | Decided |
@@ -125,9 +133,11 @@ The linkage parts, without the hub, total about 142 g per leg, or 570 g for the 
 
 Less torque also means less current, less heat and a smaller battery, which saves weight again.
 
-**Roll servo:** `crawl_stability.py` leaves roll out of its main result; `--side 0.3` prints it for the current limb (10.9 peak / 5.5 rms with no side force [model]). A separate calculation with the same foot loads on the rev4 leg gave about 11.5 peak / 5.9 rms kgf·cm at 4.5 kg with ideal ±25 mm sway [model, new, not in the blueprint]. That is inside the limits, but a real, slower sway will differ. Check it in P3-3 and P4.
+**Roll servo:** `crawl_stability.py --side 0.3` prints it: 10.8 peak / 5.5 rms kgf·cm at 4.5 kg with ideal ±25 mm sway and no side force [model, STS3215 limb and foot]. That is inside the limits, but a real, slower sway will differ. Check it in P3-3 and P4.
 
-## 5. Current work: the leg rebuild
+## 5. The leg rebuild
+
+**Sections 5.1 to 5.4 are history:** they describe the start of the rebuild, on rev4 geometry. The current pins are in the blueprint, §5.1. The current state is in 5.5, and the next steps in 5.6.
 
 ### 5.1 What `Servo CAM offset mod` is
 
@@ -194,12 +204,20 @@ Low poses matter for standing up and lowering. These gaps leave out print tolera
 4. **Assemble the new limb** and check interference at roll -20°, 0° and +20°. Record the minimum clearance (O9, F-05).
 5. **Close P3-1** when everything fits with no interference and Eric confirms. Then go to P3-2.
 
-### 5.5 Right front limb, 27 December 2026
+### 5.5 Right front limb, 30 December 2026
 
-The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/`) on branch `leg-rebuild`, draft pull request 1. This covers steps 2 and 4 of 5.4 in the model; the P3-3 check in SolidWorks is still to do. The current assembly is `out/07_leg/RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`.
+The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/`) and merged through pull request 1. The current assembly is `out/07_leg/RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`.
 
-- Decisions made by Eric are in blueprint revision 1.4 (B-P3-12, B-P3-13) and in `out/07_leg/LEG_LOG.md`, section 3.
-- **Flags still open** (F10, F12 to F15, F17) are listed at the top of `out/07_leg/PROGRESS.md` with when each one is due. F13 and F14 belong to P3-2.
+- **New since then:** the foot is a soft treaded sole on a T-rail (B-P3-15, B-P3-16), in draft pull request 2 from `foot-dome` into `servo-covers-featureworks`. That branch also holds the servo covers simplified for FeatureWorks and is not in `main` yet.
+- Eric's decisions are in blueprint revisions 1.4 to 1.7 and in `out/07_leg/LEG_LOG.md`, section 3.
+- **Flags still open:** F10, F12, F15, F17, F18, F20, F21. They are listed at the top of `out/07_leg/PROGRESS.md` with when each one is due.
+
+### 5.6 Do next, in order
+
+1. **Eric:** rebuild LG-08 and the ankle of LG-06 in SolidWorks from `out/07_leg/FOOT_REBUILD.md`, and check the volumes and the trace point given there.
+2. **Eric:** fit both in the limb and run Interference Detection. Expect contact only.
+3. **Then P3-3** (section 6.3): sign test, 12-pose interference, 10 N foot load, gait trace, soft-start torque runs. The tables come from 6.4; none are in the repository yet.
+4. Merge pull request 2, then `servo-covers-featureworks` into `main`, when Eric has reviewed them.
 
 ## 6. Simulation and motion studies
 
@@ -235,7 +253,7 @@ Positive directions on the right leg: servo 1 clockwise and servo 2 anticlockwis
 | P3-3 b | 12 held poses, roll -20°, 0°, +20° | No interference; minimum clearance recorded |
 | P3-3 c | 10 N foot load, motors held | Torques match the model |
 | P3-3 d | Gait trace at the 240 mm stance | Within 0.5 mm of the prediction |
-| P3-3 e | Soft-start torque runs with real masses, with the foot load following the crawl load history (peak 2.35 kgf) | Rms at most 10, peak at most 24 kgf·cm |
+| P3-3 e | Soft-start torque runs with real masses, with the foot load following the crawl load history (peak 2.36 kgf) | Rms at most 10, peak at most 24 kgf·cm |
 | P3-4 | Full mass and centre of mass; rerun `crawl_stability.py` | Centre of mass within 10 mm of the chassis centre, or feet moved to suit |
 | P4 | Four legs: sway design, 12 tables, sign test per leg, body fixed, then ground contact | No tip or slip; margin at least 15 mm [assumed] |
 | P5 | Turn and side-step | Clean run; roll torque checked |
@@ -247,13 +265,17 @@ Positive directions on the right leg: servo 1 clockwise and servo 2 anticlockwis
 
 ### 6.4 Commands
 
-New stance, on the **current** geometry. Regenerate after P3-2 and work out the start foot again:
+The decided crawl on the STS3215 limb. Every table starts at mid-stance, the start pose of the blueprint (§5.1):
 ```
-python scripts/leg_model.py --stride 115 --lift 25 --duty 0.8 --period 4 --cycles 2 --samples 100 --start-foot 162.65 -215.75 --prefix s115_duty80 --load-kgf 2.25
+python scripts/leg_model.py --stride 115 --cycles 2 --samples 100 --prefix s115_duty80 --load-kgf 2.36
 ```
-Expected: servo 1 travel 34.9°, servo 2 35.7°, joint angles 52° to 133°, knee 107° to 137°. Study duration 8.0 s. The CAD must start with the foot at (162.65, -215.75, 53.77).
+Expected: servo 1 travel 34.9°, servo 2 44.8°, joint angles 42° to 130°, knee 107° to 137°. Study duration 8.0 s. The CAD must start with the foot at (104.05, -212.25, 51.00), roll 0.
 
-The start foot is hip X + 67.5 and hip Y - 240. The printed torque holds one constant load through the whole stance, so it is not the crawl figure (servo 1 reads 18.7 / 14.9). Use `crawl_stability.py` for that.
+The other P3-3 tables, also from that pose: `--signtest` (11.0 s), `--poses`, `--p2force 2.36`, `--softstart`. Each prints its study duration. The sign test should hold the foot at (104.05, -201.76, 88.93) for roll, (76.48, -204.84, 51.00) for servo 1 and (116.52, -204.77, 51.00) for servo 2.
+
+The printed torque holds one constant load through the whole stance, so it is not the crawl figure (servo 1 reads 15.0 / 8.6). Use `crawl_stability.py` for that.
+
+**Do not use** the old start foot (162.65, -215.75) or (122.24, -188.43): both belong to rev4.
 
 **Guide trap:** the acceptance values in the guide's Appendix C, item 8 (+28.0°, -47.4°, 54°) are for a path that starts at the `PINS` foot. They need `--start-foot 108.18 -178.68`. Without it, the baseline gives 0 to +29.4° and -43.7 to +1.1°, which is also correct.
 
@@ -276,11 +298,11 @@ Old geometry and old stance (212.7 mm, duty 0.75). Use them as a guide to accura
 
 | ID | Section | Old | New | Reason | Affects custom instructions? | State |
 |---|---|---|---|---|---|---|
-| B-P3-07 | §9.2 | Next is P3-1: get the CAD and rebuild pockets, hub and roll mount | Hub, mounts and roll servo assembly rebuilt; leg parts in progress; interference check outstanding | Eric's update, 26 December 2026 | No | Proposed |
-| B-P3-08 | §5.5 | No roll torque | Roll servo about 11.5 peak / 5.9 rms kgf·cm at 4.5 kg with ideal sway [model] | Missing from the torque table | No | Proposed |
+| B-P3-07 | §9.2, §8, opening paragraph | Next is P3-1: get the CAD and rebuild pockets, hub and roll mount; leg parts "keep, adjust" | Hub, mounts, roll servo assembly and leg rebuilt; pins read (P3-2); the new foot and ankle are being rebuilt in SolidWorks; next is P3-3 | §9.2 is behind the work | No | Proposed, reworded 30 December 2026 |
+| B-P3-08 | §5.5 | No roll torque | Roll servo 10.8 peak / 5.5 rms kgf·cm at 4.5 kg with ideal sway [model, STS3215 limb and foot; rev4 gave 11.5 / 5.9] | Missing from the torque table | No | Proposed, numbers updated 30 December 2026 |
 
 **Safety blockers, not needed for the current CAD work:**
 - O13, before P8 and P10: emergency stop, battery fuse and cut-off, loss-of-link behaviour, safe power-up and safe state are not designed.
 - O14, before P9: CO2 source, valve, discharge rate and operating rules are not defined.
 
-**Other open items that affect the leg:** material near heat (O12), minimum clearance (O9), centre of mass and component positions (O5 to O7), and the disc-width mismatch in 5.3. The full list is in blueprint L4.
+**Other open items that affect the leg:** material near heat (O12), foot sole material (O16), minimum clearance (O9), centre of mass and component positions (O5 to O7), and the disc-width mismatch in 5.3. The full list is in blueprint L4.

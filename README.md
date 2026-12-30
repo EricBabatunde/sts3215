@@ -29,18 +29,19 @@ SolidWorks FeatureWorks can recognise features instead of leaving a dead "Import
 | Roll servo mount (RM-xx) | First draft, waiting for review |
 | Knee linkage re-optimisation | Done (blueprint rev 1.3, B-P3-09/11): joint45 pins, servo 2 travel 45° per step |
 | Leg layer heights (Z stack) | Done: `cad/leg/leg_interface.py` (rev4 stack + 0.65, new hip spacer and knee crank) |
-| Right front limb (LG-xx) | First draft, waiting for review: `out/07_leg/LEG_LOG.md`. No interference over the gait and stand-up range |
+| Right front limb (LG-xx) | Done in CadQuery, LG-01 to LG-09; no interference over the gait and stand-up range (`out/07_leg/LEG_LOG.md`). Waiting for the SolidWorks checks of P3-3 |
+| Foot (LG-08) and ankle (LG-06) | New: soft treaded TPU sole on a T-rail, with a sensor pocket (blueprint B-P3-16). Rebuild in SolidWorks from `out/07_leg/FOOT_REBUILD.md`; sole material to be confirmed before printing |
 | Cable paths | Not started |
 | Stress analysis (all parts and assemblies) | Planned, run by you in SolidWorks |
 
-All parts are designed for **FDM printing in PLA**. The approach is to build everything now and
+All parts are designed for **FDM printing in PLA**, except the foot sole, which is flexible TPU for now. The approach is to build everything now and
 make small corrections when the real servos arrive (hole depth, screw lengths).
 
 ## Repository layout
 
 ```
-CLAUDE.md, HANDOVER.md   standing rules; progress since blueprint rev 1.2
-docs/                    blueprint (binding), leg and gait guide, images/ (chassis measurements)
+CLAUDE.md, HANDOVER.md   standing rules; progress and work in hand
+docs/                    blueprint (binding), leg and gait guide, tasks/ (briefs), images/ (chassis measurements)
 scripts/                 leg_model.py (six-bar kinematics, tables), crawl_stability.py (four-leg
                          stability, foot loads, torque), step_measure.py, requirements.txt
 cad/                     CadQuery build scripts
@@ -63,7 +64,7 @@ out/                     generated STEP files (committed so they open without Py
   05_motor_hub/          MH-01, MH-02, BR-01 + MOTOR_HUB_ASSEMBLY.step
   06_roll_mount/         RM-01 + ROLL_SERVO_ASSEMBLY.step
   07_leg/                LG-01..09, hardware/, two RIGHT_FRONT_LIMB_ASSEMBLY files, renders/, checks/,
-                         LEG_LOG.md, PROGRESS.md
+                         LEG_LOG.md, PROGRESS.md, FOOT_REBUILD.md (sketch sizes for SolidWorks)
   MEASUREMENT_LOG.md     stated vs measured values, flags, decisions
 ```
 
@@ -256,6 +257,6 @@ No ribs or reinforcement have been added yet; results from this pass decide wher
 
 1. Review the hub, the roll mount and the right front limb (open flags: `out/07_leg/PROGRESS.md`).
 2. Stress analysis of all parts and assemblies (you, SolidWorks).
-3. Merge branch `leg-rebuild` after the review; mirror the left leg.
+3. Rebuild the new foot and ankle in SolidWorks, then the P3-3 checks on one limb; merge pull request 2 after the review; mirror the left leg.
 4. Cable paths into the body.
 5. When the servos arrive: measure hole depth and case screws, test-print the kit, adjust.
