@@ -1,6 +1,6 @@
 # ST3215 servo (12 V) - measurement log
 
-Generated 2026-12-28 by `cad/build_all.py`.
+Generated 2026-12-30 by `cad/build_all.py`.
 
 ## Sources
 - Master geometry: `ST3215.step` (Feetech, AP214, multi-body). Rebuilt natively in CadQuery; no vendor face is copied.
@@ -14,7 +14,7 @@ World = vendor + (25.5, 0, 0) mm: the output (horn) axis is the world Y axis, +Y
 
 | File | Qty | Material | Size X x Y x Z (mm) | Volume (mm3) | Faces | STEP check |
 |---|---|---|---|---|---|---|
-| `out/01_STEP_parts/ST-01_MIDDLE_CASE.step` | 1 | case_plastic | 45.22 x 13.90 x 24.72 | 13067.174 | cylinder 36, plane 46, torus 1 | ok |
+| `out/01_STEP_parts/ST-01_MIDDLE_CASE.step` | 1 | case_plastic | 45.22 x 13.90 x 24.72 | 13066.945 | cylinder 35, plane 45 | ok |
 | `out/01_STEP_parts/ST-02_TOP_COVER.step` | 1 | case_plastic | 45.00 x 9.70 x 24.50 | 8730.540 | cone 4, cylinder 35, plane 42, torus 1 | ok |
 | `out/01_STEP_parts/ST-03_BOTTOM_COVER.step` | 1 | case_plastic | 45.22 x 14.10 x 24.72 | 10430.720 | cone 5, cylinder 33, plane 50 | ok |
 | `out/01_STEP_parts/ST-04_DRIVE_HORN.step` | 1 | aluminium | 19.20 x 4.50 x 19.20 | 728.063 | cone 4, cylinder 9, plane 5 | ok |
@@ -110,6 +110,7 @@ ST-06, ST-08, ST-11, ST-12, ST-13 have no one-to-one vendor body (see flags).
 | # | Item | What | Recommendation |
 |---|---|---|---|
 | F-01 | Spigot / rim recesses (ST-01, ST-03) | Vendor ZK overlaps SG by 1006.9 mm3 and XG by 142.5 mm3: the vendor covers are solid where the case rim and the SG spigot sit. Recesses cut line-to-line: ZK top Y -2.20..-1.20 for the SG spigot, XG top Y -15.10..-14.10 for the ZK rim. | Keep: needed for zero interference; the outside of the servo is unchanged. |
+| F-01b | Vendor locating pip left out (ST-01) | The vendor ZK has a dia 1.0 x 0.30 pip with an R0.10 round on the bottom pocket floor at vendor (-6.90, 6.60). Eric's FeatureWorks rebuild of ST-01 came out with the pocket floors 0.10 high and the spigot 0.10 short (13.80 thick, servo 31.90 rail to rail), the only feature there with sliver faces. Removed 30 Dec 2026; the bottom is now the drafted base plus one 1.10 spigot ring with pockets down to the rim plane. | Done. After re-import check: 13.90 top face to spigot tip, rim and pocket floors 12.80 below the top. |
 | F-02 | Case screw holes made through (ST-01, ST-02) | Vendor ZK/SG show the screw seats but no through holes (solid cosmetic model). Clearance dia 2.2 through SG and ZK, tapped dia 2.0 (nominal, F-05) in XG down to Y -21.60. | Keep: lets real screws go in and matches how the servo is held together. |
 | F-03 | Splines replaced by smooth cylinders (ST-04, ST-06) | At your request the vendor 25-tooth spline is not modelled: the horn has a smooth dia 6.00 bore and the output shaft stub is a smooth dia 6.00 cylinder (= the vendor spline tip dia), line-to-line and coaxial with the world Y axis. Outside of the horn unchanged. The vendor GE overlapped the horn by 1.84 mm3; the rebuild has 0. | Done. Mate: concentric (bore / shaft) + coincident (horn web underside / shaft top, Y 8.10). |
 | F-05 | Tapped holes at nominal diameter | M3 holes (spline stub, idler boss) dia 3.0 and M2 holes (XG case-screw holes) dia 2.0 so the screws fit line-to-line; vendor draws the idler boss hole dia 2.6. Horn PCD holes (both discs) now dia 3.0 too, so the supplied M3x6 disc screws fit line-to-line (vendor 2.5 tap drill); cover mounting holes stay dia 1.6 as drawn (Waveshare: M2 self-tapping). | Keep. Threads are cosmetic: add Cosmetic Threads in SolidWorks if wanted. |
@@ -138,7 +139,7 @@ Build (FeatureWorks order):
   4. cut extrudes: rim pockets P1 (main + motor arc), P2, P3 (corner webs), 1.10 deep
   5. screw holes dia 2.2 through (clearance for the M2 case screws ST-13), 4x
   6. cut: top recess for the SG spigot (line-to-line), Y -1.20 -> -2.20   (flag F-01)
-  7. boss: locating pip dia 1.0 x 0.30 with R0.1 edge round at (-6.90, 6.60)
+  (vendor locating pip dia 1.0 x 0.30 on the pocket floor not modelled: F-01b)
 
 STATED (Waveshare): 45.22 x 24.72 body outline (bottom edge of the drafted body).
 MEASURED (vendor ZK, sections at Y -1.21 / -13.99 / -14.5):
@@ -150,7 +151,10 @@ MEASURED (vendor ZK, sections at Y -1.21 / -13.99 / -14.5):
   ribs X -3.25..-2.25; motor arcs R8.525 and R9.65 about (0.0, -1.25); straight X 8.00 segments
   holes dia 2.20 at (-32.6, +-9.35), (7.25, +-10.0) (vendor: 1.1 deep in the rim only)
   pip dia 1.00, Y -14.00..-14.30, R0.10 round, at (-6.90, 6.60)
-DEVIATIONS: F-01 top recess for the SG spigot (vendor parts overlap 1006.9 mm3);
+CHECK: top face Y -1.20, rim and pocket floors Y -14.00 (12.80 down), spigot tip Y -15.10 (13.90 down).
+DEVIATIONS: F-01b vendor pip (dia 1.0 x 0.30, R0.10 round, at (-6.90, 6.60)) left out: no function, and
+            its sliver faces sat on the pocket floor that FeatureWorks re-derived 0.10 high (30 Dec 2026);
+            F-01 top recess for the SG spigot (vendor parts overlap 1006.9 mm3);
             F-02 screw holes made through (vendor: blind 1.1 in the rim, top face solid).
 ```
 

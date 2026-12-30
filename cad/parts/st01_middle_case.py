@@ -10,7 +10,7 @@ Build (FeatureWorks order):
   4. cut extrudes: rim pockets P1 (main + motor arc), P2, P3 (corner webs), 1.10 deep
   5. screw holes dia 2.2 through (clearance for the M2 case screws ST-13), 4x
   6. cut: top recess for the SG spigot (line-to-line), Y -1.20 -> -2.20   (flag F-01)
-  7. boss: locating pip dia 1.0 x 0.30 with R0.1 edge round at (-6.90, 6.60)
+  (vendor locating pip dia 1.0 x 0.30 on the pocket floor not modelled: F-01b)
 
 STATED (Waveshare): 45.22 x 24.72 body outline (bottom edge of the drafted body).
 MEASURED (vendor ZK, sections at Y -1.21 / -13.99 / -14.5):
@@ -22,7 +22,10 @@ MEASURED (vendor ZK, sections at Y -1.21 / -13.99 / -14.5):
   ribs X -3.25..-2.25; motor arcs R8.525 and R9.65 about (0.0, -1.25); straight X 8.00 segments
   holes dia 2.20 at (-32.6, +-9.35), (7.25, +-10.0) (vendor: 1.1 deep in the rim only)
   pip dia 1.00, Y -14.00..-14.30, R0.10 round, at (-6.90, 6.60)
-DEVIATIONS: F-01 top recess for the SG spigot (vendor parts overlap 1006.9 mm3);
+CHECK: top face Y -1.20, rim and pocket floors Y -14.00 (12.80 down), spigot tip Y -15.10 (13.90 down).
+DEVIATIONS: F-01b vendor pip (dia 1.0 x 0.30, R0.10 round, at (-6.90, 6.60)) left out: no function, and
+            its sliver faces sat on the pocket floor that FeatureWorks re-derived 0.10 high (30 Dec 2026);
+            F-01 top recess for the SG spigot (vendor parts overlap 1006.9 mm3);
             F-02 screw holes made through (vendor: blind 1.1 in the rim, top face solid).
 """
 import os, sys, math
@@ -110,10 +113,6 @@ def build():
         s = s.cut(ycyl(2.2, YR - 0.1, YT + 0.1, V(x)[0], z))
     # 6. top recess for the SG spigot (outline from lib, line-to-line)
     s = s.cut(prism(sg_spigot_outline(), Y_SPIG0, YT + 0.01))
-    # 7. locating pip
-    pip = cq.Workplane().add(ycyl(1.0, -14.30, YB + 0.01, V(-6.90)[0], 6.60))
-    pip = pip.faces("<Y").edges().fillet(0.10).val()
-    s = s.fuse(pip)
     return s.clean()
 
 
@@ -122,6 +121,7 @@ def deliberate():
     cut = prism(sg_spigot_outline(), Y_SPIG0, YT + 0.01)
     for x, z in CASE_SCREWS:
         cut = cut.fuse(ycyl(2.2, YR - 0.1, YT + 0.1, V(x)[0], z))
+    cut = cut.fuse(ycyl(1.2, -14.40, YB + 0.01, V(-6.90)[0], 6.60))      # F-01b: vendor pip left out
     return cut, None
 
 
