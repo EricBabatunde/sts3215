@@ -6,14 +6,21 @@ For each instant of the crawl it finds the feet on the ground, the static stabil
 centre of mass to the nearest edge of the support polygon, negative = tips) and the vertical load on each foot,
 then converts those loads to servo 1 / servo 2 torque with the leg model.
 
-Limits: level ground, vertical loads only, no inertia, no leg mass, no friction, roll torque not included.
+Limits: level ground, vertical loads only (sideways loads only with --side), no inertia, no leg mass, roll torque only
+in the --side table.
 With four feet down the load split is indeterminate; the minimum-norm split is used.
 --sway S lets the body shift sideways to the best position within +/-S mm at EVERY instant, with no limit on how
 fast it moves, so the result is an upper bound on what a real sway pattern can reach.
 
+--side FRAC adds a table for a horizontal ground force of +/-FRAC times the vertical load on each foot, held through the
+whole stance: fore-aft (X) for servos 1 and 2, lateral (Z, + = outboard) for the roll servo. The force acts at the ground
+contact, FOOT_R below F on the domed foot (blueprint B-P3-15), so the table compares foot_r 0 with FOOT_R. The leg plane is
+taken as upright for servos 1 and 2 (the sway tilts it by about 6 degrees); the sway does enter the roll torque.
+
 Body axes here: X forward, Y to the robot's right, origin at the chassis centre (midway between the hub planes).
 
     python crawl_stability.py --depth 240 --start 67.5 --duty 0.8 --mass 4.5 --sway 25
+    python crawl_stability.py --sway 25 --side 0.3
 """
 import argparse
 import numpy as np
@@ -44,6 +51,7 @@ def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=
     unit = np.array([L.static_torque_kgfcm(leg, t, 1.0) for t in ev["th"]])
     half = ROLL_AXIS_SPACING / 2 + FOOT_OUTBOARD
     load = {k: np.zeros(n) for k in LIFT}
+    lateral = {k: np.full(n, FOOT_OUTBOARD) for k in LIFT}       # foot outboard of its own roll axis, sway included
     margins = []
     shifts = np.arange(-sway, sway + 0.1, 1.0) if sway else np.array([0.0])
     for k in range(n):
@@ -62,12 +70,26 @@ def run(depth, start, duty, stride=115.0, lift=25.0, com_x=0.0, com_y=0.0, sway=
         f = np.linalg.lstsq(A, np.array([mass, 0, 0]), rcond=None)[0]
         for (name, j), v in zip(who, f):
             load[name][j] = v
+            lateral[name][j] = FOOT_OUTBOARD + (s if name[1] == "R" else -s)
     tq = {k: load[k][:, None] * unit for k in LIFT}
     return dict(margin=min(margins), max_load=max(v.max() for v in load.values()),
                 rms=np.max([np.sqrt((t**2).mean(0)) for t in tq.values()], axis=0),
                 peak=np.max([np.abs(t).max(0) for t in tq.values()], axis=0),
                 joint=ev["mu"].min(), knee=(ev["knee"].min(), ev["knee"].max()),
-                d1=(ev["d1"].min(), ev["d1"].max()), d2=(ev["d2"].min(), ev["d2"].max()), load=load, ev=ev)
+                d1=(ev["d1"].min(), ev["d1"].max()), d2=(ev["d2"].min(), ev["d2"].max()), load=load, lateral=lateral, ev=ev)
+
+
+def side_load(r, frac, depth, foot_r, leg=None):
+    """torques with a horizontal ground force of frac x the vertical load, for a result r of run().
+    -> {"X": servo 1 and 2 (peak, rms) with a fore-aft force, "Z": roll (peak, rms) with a lateral force}, worst foot.
+    Roll torque = Fy x (lateral distance of F) + Fz x (height of the roll axis above the ground contact)."""
+    leg = leg or L.Leg()
+    unit = np.array([L.static_torque_kgfcm(leg, t, 1.0, frac, foot_r) for t in r["ev"]["th"]])
+    arm = depth - (leg.H[1] - L.ROLL_Y) + foot_r                  # mm, roll axis to the contact
+    tx = [r["load"][k][:, None] * unit for k in LIFT]
+    tz = [r["load"][k] * (r["lateral"][k] + frac * arm) / 10.0 for k in LIFT]
+    pr = lambda ts: (np.max([np.abs(t).max(0) for t in ts], axis=0), np.max([np.sqrt((t**2).mean(0)) for t in ts], axis=0))
+    return dict(X=pr(tx), Z=pr(tz), arm=arm)
 
 
 if __name__ == "__main__":
@@ -80,6 +102,8 @@ if __name__ == "__main__":
     ap.add_argument("--com-y", type=float, default=0.0, help="centre of mass to the right of the centreline (mm)")
     ap.add_argument("--sway", type=float, default=0.0, help="allowed sideways body shift, +/- mm")
     ap.add_argument("--mass", type=float, default=4.5, help="robot mass (kg)")
+    ap.add_argument("--side", type=float, default=None, metavar="FRAC",
+                    help="also print the sideways-load table for +/-FRAC x the vertical load (0.3 = 30%%)")
     ap.add_argument("--rated", type=float, default=10.0, help="continuous torque limit (kgf*cm)")
     a = ap.parse_args()
     r = run(a.depth, a.start, a.duty, a.stride, com_x=a.com_x, com_y=a.com_y, sway=a.sway, mass=a.mass)
@@ -90,3 +114,16 @@ if __name__ == "__main__":
     print(f"mass at which rms reaches {a.rated:g} kgf*cm: servo 1 {a.mass*a.rated/r['rms'][0]:.1f} kg, servo 2 {a.mass*a.rated/r['rms'][1]:.1f} kg")
     print(f"smallest joint angle {r['joint']:.0f} deg; knee {r['knee'][0]:.0f}-{r['knee'][1]:.0f} deg; "
           f"servo 1 {r['d1'][0]:+.1f}..{r['d1'][1]:+.1f}, servo 2 {r['d2'][0]:+.1f}..{r['d2'][1]:+.1f} deg")
+    print(f"body: hip axis {a.depth + L.FOOT_R:.1f} mm above the ground ({a.depth:g} above F + dome R {L.FOOT_R:g})")
+    if a.side is not None:
+        res = {fr: {f: side_load(r, f, a.depth, fr) for f in (0.0, a.side, -a.side)} for fr in (0.0, L.FOOT_R)}
+        print(f"\nsideways load, +/-{a.side:.0%} of the vertical load on every foot through the whole stance; peak / rms, kgf*cm")
+        print(f"{'servo and load':38s} {'foot_r 0':>14s} {f'foot_r {L.FOOT_R:g}':>14s} {'change':>14s}")
+        for lab, key, i in (("servo 1, fore-aft", "X", 0), ("servo 2, fore-aft", "X", 1), ("roll, lateral", "Z", None)):
+            for f in (0.0, a.side, -a.side):
+                v = [[float(q if i is None else q[i]) for q in res[fr][f][key]] for fr in (0.0, L.FOOT_R)]
+                d = "none" if not f else f"{'+X forward' if f > 0 else '-X backward'}" if key == "X" else \
+                    f"{'+Z outboard' if f > 0 else '-Z inboard'}"
+                print(f"{lab + ' ' + d:38s} {v[0][0]:6.1f} / {v[0][1]:5.1f} {v[1][0]:6.1f} / {v[1][1]:5.1f} "
+                      f"{v[1][0] - v[0][0]:+6.2f} / {v[1][1] - v[0][1]:+5.2f}")
+        print(f"roll axis above F {res[0.0][0.0]['arm']:.1f} mm, above the ground {res[L.FOOT_R][0.0]['arm']:.1f} mm; limits: peak 24, rms 10")

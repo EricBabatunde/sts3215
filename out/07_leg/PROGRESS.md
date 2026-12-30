@@ -1,6 +1,6 @@
 # Right front limb rebuild: progress
 
-Branch `leg-rebuild`. Newest entry at the bottom. Pictures are in `renders/`. Dates are UTC.
+Branch `leg-rebuild`, then `foot-dome` from 30 December 2026 (domed foot, B-P3-15). Newest entry at the bottom. Pictures are in `renders/`. Dates are UTC.
 
 ## Open flags, to sort out later
 
@@ -26,6 +26,7 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 | D2 | Check 6 says nothing outside r 10.50 of its axis may be below 35.40. `NEW_STACK` puts the hip spacer flange (dia 29) at 33.80 and the knee screw tip at 33.78. | Build to `NEW_STACK`. Check these two against the real screw heads instead and report the clearances. |
 | D3 | Pin bolt tips "no lower than the underside" of the seat part. At B the tibia lever starts at 37.00, and the standard M3x16 ends at 36.20 (35.90 with LG-04, whose washer sits 0.30 lower). | Accept 0.80 (LG-04: 1.10) of bolt showing under the lever. It is above 35.40 and B never passes over the hub. |
 | D4 | The brief calls the rev4 FUNAAB letters raised. In the rev4 STEP they are engraved, 2.0 deep. | Raised letters from a 2.0 deep pocket, as section 8 asks. Height, strokes and direction are the measured ones. The strokes are 1.14 wide, under the 1.6 wall rule, and raised strokes are more fragile than engraved ones. |
+| D5 | Foot brief, 3.1: the planar tilt runs to +11.7 deg (stand-up, 160 below H). `stand_poses()` gives +15.0 (dx 20) and **+27.6** (dx 67.5) at 160 below H. The gait end, -30.7, agrees. | Use the poses in the repository. The largest contact angle is set by the gait end (-30.7 with 20 deg of roll), so the result does not change. |
 
 ## Log
 
@@ -47,3 +48,4 @@ Status, 27 December 2026: D1 and D4 are closed (F1, F6), and so is the knee scre
 - **2026-12-27, LG-09 BEARING_RETAINER and LG-03 ROCKER v3 (F3)**: Eric asked for a screwed retaining ring. LG-09 has three ears and three M3x8 screws into captive nuts in the rocker. The rocker lost its one-piece lip and gained three screw holes and a small lug. Nearest gaps: ring screws to femur 0.55, long link to ring 2.41. Every check run again and passed. Also closed: F11 (colours) and F16 (requirements). The open flags are listed at the top of this file.
 - **2026-12-27, F8 and F9 closed**: Eric accepted both. The LG-07 flange exception is `SWEEP_MIN_EXCEPTIONS` in `leg_interface.py`, which the hub-rule check now reads; the B screw tip is noted with the pin-joint rule. No geometry changed. Still open: F10, F12 to F15, F17.
 - **2026-12-27, P3-2 pins read, F13 and F14 closed**: pins read from Eric's SolidWorks assembly (`cad/assem24 limb/Assem24_straight.STEP`) agree with the model to 0.002 mm; `leg_model.py` updated (pins, foot Z 51.00 at the contact-face centre, start pose 240 below H and 10 ahead). `--check` within 0.01 mm, `--selftest` about 1e-13. Eric's 0.69 mm at +20 deg roll is the links resting 0.30 low on their seats in that assembly (bearings left out); as designed the gap is 0.99. Still open: F10, F12, F15, F17.
+- **2026-12-30, domed foot, step 1, scripts** (branch `foot-dome`, brief `docs/tasks/foot_dome_brief.md`): `leg_model.py` has `FOOT_R` 9.0, `ground_y()` and a `foot_r` argument for sideways loads. `--check` within 0.01 mm, `--selftest` about 1e-13, vertical-load torque identical for `foot_r` 0 and 9. All 44 CSVs of every table generator are byte-identical to before. `crawl_stability.py --side 0.3` prints the sideways-load table. **Worth knowing:** a 30% side force held through the whole stance puts servo 1 at 11.6 and roll at 14.3 kgf·cm rms, over the 10 rated. That is nearly all from the side force itself (11.5 and 13.9 without the dome). Next: the foot and the ankle.

@@ -29,6 +29,10 @@ Usage:
     python leg_model.py                  # search the longest D-path stride (duty 0.5), write CSVs
 Every table starts at START_FOOT (mid-stance of the decided crawl since P3-2). --duty, --stride, --lift, --period,
 --start-foot, --start-phase, --loads, --roll-deg and --ease override the defaults.
+
+The foot is a dome: a sphere of radius FOOT_R centred on F (blueprint B-P3-15). F is the trace point; the ground is at
+ground_y(F) = F[1] - FOOT_R, directly below F at any tilt or roll. Vertical loads act through F, so tables and vertical-load
+torques do not depend on FOOT_R; horizontal loads act FOOT_R below F (static_torque_kgfcm, argument foot_r).
 """
 import argparse
 import csv
@@ -44,8 +48,10 @@ import numpy as np
 #   P (62.75, 52.49) B (-14.10, -53.60) K (14.18, -77.45) F (108.18, -178.68), FOOT_Z 53.77.
 PINS = dict(H=(94.050, 27.750), C=(121.550, -8.250), A=(162.656, 1.750), Q=(134.176, 41.911),
             P=(69.721, 48.522), B=(-15.398, -61.381), K=(28.454, -84.483), F=(100.743, -202.201))
-# F = centre of the foot's flat contact face (decision F13, 27 December 2026) at roll 0          [measured]
+# F = centre of the dome's sphere at roll 0 (B-P3-15; F13 first set it at the centre of the old flat face, the same
+# point)                                                                                        [measured]
 FOOT_Z = 51.00
+FOOT_R = 9.0          # radius of the domed foot, sphere centred on F (blueprint B-P3-15)          [Default]
 # start pose of the gait tables and motion studies (Eric, 27 December 2026): standing at mid-stance,
 # foot 240 below H and 10 ahead of it                                                           [Default -> decided]
 START_FOOT = (104.05, -212.25)
@@ -272,12 +278,32 @@ def foot_jacobian(leg, th, h=1e-6):
     return J
 
 
-def static_torque_kgfcm(leg, th, foot_load_kgf, side_kgf=0.0):
+def ground_y(F):
+    """height of the ground (leg frame Y) under a foot whose sphere centre is at F: the dome touches it directly below F."""
+    return F[1] - FOOT_R
+
+
+def contact_jacobian(leg, th, foot_r=FOOT_R, h=1e-6):
+    """2x2 matrix (mm per rad) of the tibia-fixed point that sits at the ground contact now, F + (0, -foot_r) in the leg
+    frame. The point moves with the tibia: dF plus the tibia's turn d(psi) times foot_r, which is horizontal because the
+    point is directly below F. d(psi) is a finite difference of the tibia angle K->F, with the same step as foot_jacobian."""
+    J = foot_jacobian(leg, th, h)
+    p0 = leg.fk(*th)
+    for k in range(2):
+        t = np.array(th, float); t[k] += h
+        p = leg.fk(*t)
+        dpsi = ang(rot(p["F"] - p["K"], -ang(p0["F"] - p0["K"])))
+        J[0, k] += foot_r * dpsi / h
+    return J
+
+
+def static_torque_kgfcm(leg, th, foot_load_kgf, side_kgf=0.0, foot_r=FOOT_R):
     """Static servo torques (kgf*cm) that balance a ground reaction on the foot (virtual work, tau = J^T R).
-    foot_load_kgf: upward vertical reaction; side_kgf: horizontal reaction (+X). Ignores leg mass, inertia, friction."""
+    foot_load_kgf: upward vertical reaction; side_kgf: horizontal reaction (+X). Both act at the contact point, foot_r
+    below F (foot_r = 0: at F itself). The vertical part does not depend on foot_r. Ignores leg mass, inertia, friction."""
     G = 9.80665
     R = np.array([side_kgf * G, foot_load_kgf * G])        # newtons
-    return foot_jacobian(leg, th).T @ R / (G * 10.0)       # N*mm -> kgf*cm
+    return contact_jacobian(leg, th, foot_r).T @ R / (G * 10.0)       # N*mm -> kgf*cm
 
 
 def roll_foot(x, y, phi, z=None):
@@ -581,6 +607,19 @@ def selftest(leg):
         want = np.array([path3[k, 0], path3[k, 1], FOOT_Z + 30.0 * np.sin(2 * np.pi * k / n3)])
         w3 = max(w3, np.linalg.norm(got - want))
     print(f"3-DOF path check (sway 30 mm): worst foot error {w3:.2e} mm")
+    # domed foot (B-P3-15): vertical loads must not depend on the dome radius; horizontal loads must act foot_r below F
+    wv = wh = 0.0
+    for t in evaluate(leg, gait_path(leg, 40)[0])["th"]:
+        wv = max(wv, np.abs(static_torque_kgfcm(leg, t, 1.0, foot_r=0.0) - static_torque_kgfcm(leg, t, 1.0, foot_r=9.0)).max())
+        p0 = leg.fk(*t); arm = rot(np.array([0.0, -FOOT_R]), -ang(p0["F"] - p0["K"]))     # contact point, tibia frame
+        for k in range(2):                                        # the same point tracked directly, central difference
+            q = [leg.fk(*(t + s * 1e-5 * np.eye(2)[k])) for s in (1, -1)]
+            c = [p["F"] + rot(arm, ang(p["F"] - p["K"])) for p in q]
+            wh = max(wh, abs((c[0] - c[1])[0] / 2e-5 / 10.0 - static_torque_kgfcm(leg, t, 0.0, 1.0)[k]))
+    print(f"domed foot: vertical load, foot_r 0 against 9: worst torque difference {wv:.1e} kgf*cm per kgf; "
+          f"horizontal load against the tracked contact point: {wh:.1e}")
+    if wv > 1e-9 or wh > 1e-4:
+        raise SystemExit("domed foot check FAILED")
 
 
 if __name__ == "__main__":
