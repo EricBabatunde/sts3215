@@ -1,5 +1,6 @@
-"""FeatureWorks help for the foot: LG-08_FOOT_NO_TREAD.step, the rebuild sheet out/07_leg/FOOT_REBUILD.md, and two checks:
-  1 no face or edge small enough to trip feature recognition (LG-06, LG-08, LG-08 without tread)
+"""FeatureWorks help for the foot: the rebuild sheet out/07_leg/FOOT_REBUILD.md, and two checks:
+  1 no face or edge small enough to trip feature recognition (LG-06, LG-08; the print version
+    LG-08_FOOT_PRINT.step is exported by build_leg.py stage foot and is not meant for FeatureWorks)
   2 the sheet is right: the sole and the foot rail are built again from the rounded sizes printed in it, with plain sketches,
     and compared with the STEP files."""
 import math, os, sys
@@ -9,7 +10,6 @@ from lib.common import export_part, ROOT
 from leg import leg_interface as L, lg06_tibia as lg06, lg08_foot as lg08
 
 OUT = os.path.join(ROOT, "out", "07_leg")
-NO_TREAD = "LG-08_FOOT_NO_TREAD"
 MIN_FACE, MIN_EDGE = 0.5, 0.25                         # mm2, mm                                      [Default]
 F3 = (*L.PINS["F"], L.Z_LEG_MID)
 
@@ -21,29 +21,25 @@ def small(shape):
 def sizes():
     """every number of the sheet, rounded as printed: x, y from F in the leg plane, z from the middle plane Z 51.00."""
     r = lambda v: round(v, 3)
-    c = lg08.crown()
     ear = [s for s in lg08.ear_outline() if s[0] == "A"][0]
-    return dict(profile=[(r(z), r(rr)) for z, rr in c] + [(r(lg08.HALF_W + lg08.WALL_T), r(c[-1][1] - lg08.WALL_T))],
-                tangent=(r(ear[1][0] - F3[0]), r(ear[1][1] - F3[1])),
+    return dict(R=r(lg08.R), bw=r(lg08.BLOCK_HW), up=r(lg08.SHOULDER_UP), hw=r(lg08.HALF_W), cz=r(lg08.CH_Z), cr=r(lg08.CH_R), czo=r(lg08.CH_Z_OUT), cro=r(lg08.CH_R_OUT), quads=[[(r(z), r(y)) for z, y in q] for q in lg08.bevel_quads()],
+                flat=r(lg08.FLAT_HW), wall=r(lg08.WALL_T), tangent=(r(ear[1][0] - F3[0]), r(ear[1][1] - F3[1])),
                 T=[(r(a[0] - F3[0]), r(a[1] - F3[1])) for _, a, _ in lg06.rail_outline()])
 
 
-def redo_sole(n, tread=True):
+def redo_sole(n):
     """the sole from the printed sizes, on a frame with its origin at F."""
     W = lambda z: cq.Workplane("XY", origin=(0, 0, z))
-    prof = [(z, -r) for z, r in n["profile"]]
-    prof = [(prof[0][0], 0.0)] + prof + [(prof[-1][0], 0.0)]
-    s = cq.Workplane("ZY").polyline(prof).close().revolve(360, (0, 0, 0), (1, 0, 0))
-    s = s.intersect(cq.Workplane("XY").box(60, 60, 60).translate((0, -30, 0)))
-    s = s.union(W(-8).polyline([(-9, 0), (9, 0), (9, 5), (-9, 5)]).close().extrude(16))
+    R, bw, up, hw, z1 = n["R"], n["bw"], n["up"], n["hw"], n["hw"] + n["wall"]
+    s = (W(-hw).moveTo(-R, 0).threePointArc((0, -R), (R, 0)).lineTo(bw, 0).lineTo(bw, up).lineTo(-bw, up).lineTo(-bw, 0).close()
+         .extrude(z1 + hw))
+    for qd in n["quads"]:                                   # sketch on x 0: (z, y) -> a face in the YZ plane, cut through all in x
+        f = cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(-15, y, z) for z, y in qd], close=True))
+        s = s.cut(cq.Workplane().add(cq.Solid.extrudeLinear(f, cq.Vector(30, 0, 0))))
     tx, ty = n["tangent"]
-    s = s.union(W(8).moveTo(-7, 0).lineTo(7, 0).lineTo(7, 5).lineTo(tx, ty).threePointArc((0, 14.0), (-tx, ty)).lineTo(-7, 5).close().extrude(2.5))
+    s = s.union(W(8).moveTo(-7, up).lineTo(7, up).lineTo(tx, ty).threePointArc((0, 14.0), (-tx, ty)).close().extrude(2.5))
     s = s.cut(W(-9).polyline(n["T"]).close().extrude(17))
     s = s.cut(W(7).center(0, 9.5).circle(1.7).extrude(5))
-    if tread:
-        slot = W(-9).polyline([(-0.6, -12), (0.6, -12), (0.6, -7.2), (-0.6, -7.2)]).close().extrude(21)
-        for a in (-60, -36, -12, 12, 36, 60):
-            s = s.cut(slot.rotate((0, 0, 0), (0, 0, 1), a))
     return s.val()
 
 
@@ -62,9 +58,11 @@ def diff(a, b):
 
 def main():
     rd = lambda n: cq.importers.importStep(os.path.join(OUT, n + ".step")).val()
-    export_part(lg08.body(), NO_TREAD, lg08.MAT, os.path.join(OUT, NO_TREAD + ".step"))
-    foot, plain, tib, ok = rd("LG-08_FOOT"), rd(NO_TREAD), rd("LG-06_TIBIA"), True
-    for n, s in (("LG-08_FOOT", foot), (NO_TREAD, plain), ("LG-06_TIBIA", tib)):
+    old = os.path.join(OUT, "LG-08_FOOT_NO_TREAD.step")    # retired 31 December 2026: LG-08_FOOT.step has no grooves now
+    if os.path.exists(old):
+        os.remove(old)
+    foot, tib, ok = rd("LG-08_FOOT"), rd("LG-06_TIBIA"), True
+    for n, s in (("LG-08_FOOT", foot), ("LG-06_TIBIA", tib)):
         a, e = small(s)
         types = sorted({f.geomType() for f in s.Faces()})
         good = a >= MIN_FACE and e >= MIN_EDGE and set(types) <= {"PLANE", "CYLINDER", "CONE"} and len(s.Solids()) == 1
@@ -72,16 +70,15 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {n:22s} {len(s.Faces()):3d} faces ({', '.join(types)}), smallest {a:.2f} mm2, shortest edge {e:.2f}")
     n, to = sizes(), cq.Location(cq.Vector(*F3))
     low = tib.intersect(cq.Solid.makeBox(60, 5, 60, cq.Vector(F3[0] - 30, F3[1], F3[2] - 30)))
-    for lab, d in (("sole", diff(redo_sole(n).moved(to), foot)), ("sole without tread", diff(redo_sole(n, False).moved(to), plain)),
-                   ("foot rail", diff(redo_ankle(n).moved(to), low))):
+    for lab, d in (("sole", diff(redo_sole(n).moved(to), foot)), ("foot rail", diff(redo_ankle(n).moved(to), low))):
         good = d < 0.2
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} {lab} rebuilt from the sheet's sizes: differs by {d:.4f} mm3")
-    write(n, foot, plain, tib)
+    write(n, foot, tib)
     return ok
 
 
-def write(n, foot, plain, tib):
+def write(n, foot, tib):
     pts = lambda ps: ", ".join(f"({a:g}, {b:g})" for a, b in ps)
     t = f"""# Rebuilding the foot in SolidWorks
 
@@ -95,23 +92,25 @@ the middle plane Z 51.00 (outboard positive).
 
 | File | Use |
 |---|---|
-| `LG-08_FOOT.step` | the finished sole |
-| `LG-08_FOOT_NO_TREAD.step` | the same without the grooves: the easier one for FeatureWorks. Recognise this, then add step 6 yourself |
+| `LG-08_FOOT.step` | the sole for SolidWorks: FeatureWorks version, used in the assembly and the motion studies |
+| `LG-08_FOOT_PRINT.step` | the sole to print: same R 9.0 round F, rail slot and ear, plus the full R 16 crown and the six grooves. Not for FeatureWorks |
 | `LG-06_TIBIA.step` | the tibia with the new foot rail; replaces the old one |
 
-Suggested order: run FeatureWorks on `LG-08_FOOT_NO_TREAD.step`, then add step 6 as one cut and one circular pattern. If a feature is not
-recognised, sketch it from the table.
+Suggested order: run FeatureWorks (automatic) on `LG-08_FOOT.step`. This version has only line-and-arc sketches on flat planes,
+extruded straight: no chamfers, fillets, revolves or patterns, and only planes and cylinders. (History: the revolve-based sole
+came up as "Unrecognized Body"; the next one, with chamfers on the tread arcs, was not fully recognised; and one build ended the
+sole at the wall face, which made SolidWorks open it as a surface body.) If any feature is still not recognised, sketch it from
+the table.
 
 ## LG-08 FOOT, features in order
 
 | # | Feature | Sketch and size |
 |---|---|---|
-| 1 | Revolve 180 deg, lower half | Axis: the line through F along Z. Profile (z, distance below the axis): {pts(n['profile'])}; close it along the axis |
-| 2 | Boss-extrude | Rectangle x -9 to 9, y 0 to 5; from z -8 to 8 |
-| 3 | Boss-extrude, wall and ear | x -7 to 7 at y 0, straight up to y 5, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-{n['tangent'][0]:g}, y {n['tangent'][1]:g}); from z 8 to 10.5 |
+| 1 | Extrude (base) | Arc R {n['R']:g} centred on F from (-{n['R']:g}, 0) through (0, -{n['R']:g}) to ({n['R']:g}, 0), line to ({n['bw']:g}, 0), up to ({n['bw']:g}, {n['up']:g}), across to (-{n['bw']:g}, {n['up']:g}), down to (-{n['bw']:g}, 0), back to the arc; from z -{n['hw']:g} to {n['hw'] + n['wall']:g} |
+| 2 | Cut-extrude, crown bevels | Sketch on the plane through F square to the walking direction (x 0), in (z, y): two quadrilaterals, {pts(n['quads'][0])} and {pts(n['quads'][1])}. Their top lines are the 30 deg bevels through (z +-{n['flat']:g}, y -{n['R']:g}); through all in x, both directions. The tread keeps a flat {2 * n['flat']:g} wide in the middle and comes up to y -{n['R'] - n['cr']:g} at z -{n['hw']:g} and y -{n['R'] - n['cro']:g} at z {n['hw'] + n['wall']:g} |
+| 3 | Boss-extrude, ear | On the block top: line x -7 to 7 at y {n['up']:g}, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-{n['tangent'][0]:g}, y {n['tangent'][1]:g}); from z 8 to 10.5 |
 | 4 | Cut-extrude, T-slot | {pts(n['T'])}; from z -8 to 8, open at the inboard end |
 | 5 | Hole, dia 3.4 | Centre (0, 9.5), through the ear |
-| 6 | Cut-extrude, groove, then circular pattern | Slot 1.2 wide, straddling a line 12 deg from straight down through F, flat floor 7.2 from F, open downwards; through all along Z. Pattern about the axis of step 1: 6 slots, at -60, -36, -12, 12, 36 and 60 deg |
 
 Material: flexible TPU, Shore 85A, 1.15 g/cm3. Set it in SolidWorks as a custom material for the mass.
 
@@ -132,7 +131,7 @@ Everything above the ankle is as in the version you already rebuilt.
 
 | Reading | Expected [model] |
 |---|---|
-| Volume of the sole | {foot.Volume():.1f} mm3 ({plain.Volume():.1f} without the grooves) |
+| Volume of the sole | {foot.Volume():.1f} mm3 |
 | Volume of the tibia | {tib.Volume():.1f} mm3 |
 | Arc Center of the sensor pocket rim (tibia) | F: ({F3[0]:.2f}, {F3[1]:.2f}, {F3[2]:.2f}) in the part file. This is the trace point |
 | Lowest point of the sole below F | 9.00 |

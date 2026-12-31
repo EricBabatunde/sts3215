@@ -36,6 +36,20 @@ def read_step(path):
     return out
 
 
+def non_manifold_edges(shape):
+    """edges not shared by exactly two faces (two bodies touching along a line). OCC still calls such a solid valid,
+    but SolidWorks cannot knit it and imports it as a surface body, so FeatureWorks cannot run on it."""
+    from OCP.TopExp import TopExp
+    from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+    from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
+    from OCP.BRep import BRep_Tool
+    from OCP.TopoDS import TopoDS
+    m = TopTools_IndexedDataMapOfShapeListOfShape()
+    TopExp.MapShapesAndAncestors_s(shape.wrapped, TopAbs_EDGE, TopAbs_FACE, m)
+    return sum(1 for i in range(1, m.Extent() + 1)
+               if m.FindFromIndex(i).Size() != 2 and not BRep_Tool.Degenerated_s(TopoDS.Edge_s(m.FindKey(i))))
+
+
 def verify_part(path, label, mat, built):
     errs = []
     head = open(path, errors="ignore").read(4000).upper()
@@ -60,6 +74,9 @@ def verify_part(path, label, mat, built):
     dv = abs(built.Volume() - sh.Volume())
     if dv > 1e-3 * max(1.0, built.Volume()):
         errs.append(f"volume {built.Volume():.3f} -> {sh.Volume():.3f}")
+    nm = non_manifold_edges(sh)
+    if nm:
+        errs.append(f"{nm} non-manifold edge(s): SolidWorks would import a surface body")
     nf = {}
     for f in sh.Faces():
         t = f.geomType(); nf[t] = nf.get(t, 0) + 1

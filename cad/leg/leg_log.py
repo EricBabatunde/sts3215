@@ -30,6 +30,7 @@ FLAGS = """
 | F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to {s1:.1f} and the roll servo to {rl:.1f} kgf cm rms, over the 10 rated; the peaks stay under 24. The foot adds only {ds:.2f} and {dr:.2f} of that; at F itself they would be {s0:.1f} and {r0l:.1f}. A better grip lets such forces build up instead of slipping, so this matters more now. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
 | F21 | **The foot rolls.** The tibia turns 24.4 deg over a stance, so an R 9.0 foot rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect up to 3.8 mm of scrub per step, or up to 3.8 mm (3.3%) more travel per step [model]. A larger radius would make this worse in proportion. | Accept. Allow for it when comparing the walking distance in P4-4. |
 | F22 | **The crown moves the contact sideways when the leg rolls.** {sw:.1f} mm in the crawl sway (6.4 deg), at most {sd:.1f} at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from {ra:.1f} to {rb:.1f} peak. The sphere had no shift but touched at a point. | **Accepted by Eric, 30 December 2026** (blueprint B-P3-16). |
+| F23 | **Two versions of the sole** (Eric, 30 and 31 December 2026: FeatureWorks left the first sole as 'Unrecognized Body' and could not fully recognise the chamfered one). `LG-08_FOOT.step` is the FeatureWorks version used in SolidWorks and every limb check: plain sketch-and-extrude features only (one extrude for the base, one cut for two flat 30 deg bevels instead of the R 16 crown, the ear, the T-slot, the hole), no grooves, planes and cylinders only. `LG-08_FOOT_PRINT.step` keeps the crown and the grooves and is the one to print. Both are R 9.0 round F, so the trace point, the motor and force tables and the vertical-load torques are the same. The FeatureWorks sole touches the ground up to {fws:.2f} mm sideways of F, {fwe:.2f} from the crown model at 20 deg roll; off the middle plane its tread stands up to {fwd:.2f} proud of the crown arc; its lowest other face is {fwg:.2f} above the ground (print version {prg:.2f}). | Use the FeatureWorks sole for the CAD, the motion studies and interference. Do not use it for a ground-contact study of roll torque; for that, or when printing, use the print version. |
 """
 
 
@@ -49,11 +50,16 @@ def side_table():
 
 
 def foot_section(foot, gr, side):
-    d, g, p = foot["sole"], gr["LG-04B"]["rows"], foot["patch"]
+    d, g, p = foot["sole_print"], gr["LG-04B"]["rows_print"], foot["patch"]
+    fw, gw = foot["sole"], gr["LG-04B"]["rows"]
     nxt = next(x for x in g if not x[1].startswith("LG-08"))
     own, n, of, best = gr["LG-04B"]["driver"]
     t = ["", "## 9. Foot: soft slide-on sole (blueprint B-P3-15, B-P3-16)", "",
          "Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`. Sizes for the SolidWorks rebuild: `FOOT_REBUILD.md`.", "",
+         "There are two versions (flag F23). This section describes the **print version**, `LG-08_FOOT_PRINT.step`. The FeatureWorks version, `LG-08_FOOT.step`, "
+         "is in the assemblies: same R 9.0 round F, rail slot and ear, but no grooves, and only extrudes and cuts: its crown is two flat 30 deg bevels. "
+         f"It touches the ground within {fw['fore']:.2f} fore and aft and {fw['side']:.2f} sideways of F, F stands {fw['height'][0]:.2f} to {fw['height'][1]:.2f} above the ground, "
+         f"and its lowest other face is {gw[0][0]:.2f} above it; mass {foot['mass']:.2f} g.", "",
          "**Against the reference** [measured on its STL]:", "", "| | Kangal | LG-08 | Why it differs |", "|---|---|---|---|",
          "| Sole | flexible TPU, slides onto a T-rail | same | - |",
          "| Size, along x wide x high | 28.0 x 20.0 x 16.0 | 18.0 x 18.5 x 14.0, ear to 23.0 | our ankle is 17.9 x 16.0 |",
@@ -69,7 +75,7 @@ def foot_section(foot, gr, side):
          f"| Lowest face above the ground, tread excepted | {g[0][0]:.2f} ({g[0][1]}) at {g[0][2]}, roll {g[0][3]:+.0f}. Limit 1.0 |",
          f"| Next part above the ground | {nxt[0]:.2f}, {nxt[1]}, at {nxt[2]}, roll {nxt[3]:+.0f} |",
          f"| Straight driver path to the screw (dia 6 x 100, from outboard) | clear of the rest of the limb in {n} of {of} poses |",
-         f"| Mass | {foot['mass']:.2f} g in TPU at 1.15 g/cm3 [datasheet, 1.11 to 1.19]; the dome was {foot['mass_dome']:.2f} g in PLA |", "",
+         f"| Mass | {foot['mass_print']:.2f} g in TPU at 1.15 g/cm3 [datasheet, 1.11 to 1.19]; the dome was {foot['mass_dome']:.2f} g in PLA |", "",
          "**Grip.** For a hard foot, groove or no groove, friction is set by the two materials, not by the area. What helps is a soft rubber-like sole: it follows the floor and its friction rises as the pressure falls. "
          "So the main change is the material, then the area, then the tread, which matters most on wet or dusty floors.", "",
          "| At 2.36 kgf [model, Hertz, grooves left out] | Contact patch | Mean pressure |", "|---|---|---|"]
@@ -149,7 +155,8 @@ def write():
                                tb=ms["part"]["LG-06"], to=ms["rev4"]["LG-06"],
                                s1=s1, s0=s0, ds=s1 - s0, rl=rl, r0l=r0l, dr=rl - r0l,
                                pl=foot["patch"]["tpu_stiff"][0], ph=foot["patch"]["tpu_soft"][0], pd=foot["patch"]["pla_dome"][0],
-                               sw=foot["sole"]["side_sway"], sd=foot["sole"]["side"], ra=float(side[0.0][0.0]["Z"][0]), rb=float(side[L.FOOT_R][0.0]["Z"][0])),
+                               sw=foot["sole_print"]["side_sway"], sd=foot["sole_print"]["side"], fws=foot["sole"]["side"], fwe=foot["sole"]["shift_err"], fwd=foot["sole"]["crown_dev"],
+                               fwg=gr["LG-04B"]["rows"][0][0], prg=gr["LG-04B"]["rows_print"][0][0], ra=float(side[0.0][0.0]["Z"][0]), rb=float(side[L.FOOT_R][0.0]["Z"][0])),
           "", "## 4. Masses", "", "Solid PLA at 1.24 g/cm3 [assumed, solid], except LG-08. Rev4 is the same density on the rev4 STEP volumes, before any weight reduction.", "",
           "| Part | New (g) | Rev4 (g) | Rev4 bodies |", "|---|---|---|---|"]
     for n in PARTS:

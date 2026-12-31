@@ -42,7 +42,7 @@ You cannot open native SolidWorks files. Ask Eric for a STEP export (AP214) or f
 | Interference check of the rebuilt hub and roll mount | **Done** in CadQuery and in SolidWorks (limb at roll -20 / 0 / +20 deg): no interference | Eric, 27 December 2026 |
 | Leg, links, `Servo CAM offset mod` and other leg parts | **Done:** LG-01 to LG-09 (`cad/leg/`), all recognised by FeatureWorks | Eric, 27 December 2026 |
 | New pin readings and `leg_model.py` update (P3-2) | **Pins done** (`--check` 0.01 mm, `--selftest` 1e-13); start pose 240 below H, 10 ahead; script work done: all generators start at the start pose and take gait, start foot, start phase and loads as arguments | 27 December 2026 |
-| Foot (LG-08) | **Soft treaded sole** (TPU 85A) that slides onto a T-rail on the tibia: round about F, R 9.0, crown R 16.0 (B-P3-15, B-P3-16). Sensor pocket between rail and sole. Limb checks rerun and passed; motor and force tables byte-identical. Next: rebuild LG-08 and LG-06 in SolidWorks from `out/07_leg/FOOT_REBUILD.md`. Material to be confirmed before printing (O16). Open flags F12, F18, F20 to F22 in `LEG_LOG.md` | 30 December 2026, branch `foot-dome` |
+| Foot (LG-08) | **Soft treaded sole** (TPU 85A) that slides onto a T-rail on the tibia: round about F, R 9.0, crown R 16.0 (B-P3-15, B-P3-16). Sensor pocket between rail and sole. Limb checks rerun and passed; motor and force tables byte-identical. Two versions since 30 December (F23): `LG-08_FOOT.step` for SolidWorks and the motion studies (plain sketch-and-extrude features only: base extrude, one cut for two flat 30 deg bevels instead of the crown, ear, T-slot, hole; no grooves; planes and cylinders only, because FeatureWorks did not fully recognise the revolve and chamfer versions) and `LG-08_FOOT_PRINT.step` with the full crown and grooves, for printing and for any ground-contact study. Next: FeatureWorks on `LG-08_FOOT.step`. Material to be confirmed before printing (O16). Open flags F12, F18, F20 to F23 in `LEG_LOG.md` | 30 December 2026, branch `foot-featureworks` |
 | Four-leg motor tables | Waiting for P3-3 | |
 
 Eric's validated assembly is `rev4 limb assembly`, not rev3. Its seven joint pins match `leg_model.py` within 0.04 mm.
@@ -208,7 +208,7 @@ Low poses matter for standing up and lowering. These gaps leave out print tolera
 
 The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/`) and merged through pull request 1. The current assembly is `out/07_leg/RIGHT_FRONT_LIMB_ASSEMBLY_LL623.step`.
 
-- **New since then:** the foot is a soft treaded sole on a T-rail (B-P3-15, B-P3-16), in draft pull request 2 from `foot-dome` into `servo-covers-featureworks`. That branch also holds the servo covers simplified for FeatureWorks and is not in `main` yet.
+- **New since then:** the foot is a soft treaded sole on a T-rail (B-P3-15, B-P3-16); pull requests 2 and 3 merged it, the servo covers and the ST-01 fix into `main` on 30 December 2026. The sole then got a FeatureWorks version (F23), on branch `foot-featureworks`.
 - Eric's decisions are in blueprint revisions 1.4 to 1.7 and in `out/07_leg/LEG_LOG.md`, section 3.
 - **Flags still open:** F10, F12, F15, F17, F18, F20, F21. They are listed at the top of `out/07_leg/PROGRESS.md` with when each one is due.
 

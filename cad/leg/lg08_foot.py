@@ -1,4 +1,25 @@
 """LG-08 FOOT - soft treaded sole that slides onto the T-rail of the tibia and wraps round it.
+
+TWO VERSIONS (Eric, 30 and 31 December 2026: FeatureWorks left the revolve build as 'Unrecognized Body', then could not fully
+recognise the chamfer-cone build, so the SolidWorks version is now plain sketch-and-extrude features only):
+  build()        FeatureWorks version: LG-08_FOOT.step, used in SolidWorks, the motion studies and every limb check here.
+  build_print()  print version: LG-08_FOOT_PRINT.step, the full R16 crown and the grooves described below. Print this one.
+  Both are R 9.0 round F in the leg plane, so the load passes through F in both and the tables do not change.
+
+FEATUREWORKS VERSION, features in order (x, y from F in the leg plane, z from Z 51.00). Only line and arc sketches on flat
+planes, extruded straight; no chamfers, fillets, revolves or patterns; faces are planes and cylinders only:
+  1 base extrude, z -8 to 10.5: arc R 9.0 about F from (-9, 0) through (0, -9) to (9, 0), ledges to x ±9.5 at y 0, block up to
+    y 5.0 (19.0 wide); the sole and block run on under the ear
+  2 cut extrude, crown: two quadrilaterals sketched on the plane x 0, cut through all in x; their top lines are the 30 deg
+    bevels through (z ±1.4, y -9): flat centre ±1.4, tread down to y -5.19 at z -8 and y -3.75 at z 10.5
+  3 boss extrude, ear, z 8 to 10.5, standing on the block top y 5: tangent lines to an R 4.5 arc round the screw (0, 9.5)
+  4 cut extrude, T-slot, z -8 to 8, open inboard
+  5 hole dia 3.4 through the ear
+  Lost against the print version (flag F23): no grooves; flat bevels instead of the crown arc, so off the middle plane the
+  tread keeps R 9.0 further round than the crown (up to 2.1 proud of it at the tread edges, at large fore-aft tilt) and the
+  contact sideways of F under roll differs; block 19.0 wide instead of 18.0 and full length under the ear.
+
+PRINT VERSION (the rest of this docstring):
 Old name: 'Foot low profile' (rev4 body 21). Idea: the foot of the 'Kangal' robot dog by Baris Alp (Eric's reference).
 
 LIMB FRAME, reference pose. STATED: contact R 9.0 about F in the leg plane (blueprint B-P3-15: F keeps its height and the
@@ -19,8 +40,8 @@ Features (build order):
   4 T-slot, open at the inboard end, closed by the outboard wall
   5 dia 3.4 hole in the ear
   6 cross groove: 1.2 slot cut through all along Z, circular pattern of 6 round F
-FEATUREWORKS: planes, cylinders and cones only, no fillets, smallest face 5.4 mm2. LG-08_FOOT_NO_TREAD.step is features 1 to 5,
-  for adding the grooves natively. Sizes for a rebuild by hand are in out/07_leg/FOOT_REBUILD.md.
+FEATUREWORKS: the print version is not meant for it; LG-08_FOOT.step is. Sizes for a rebuild by hand are in
+  out/07_leg/FOOT_REBUILD.md.
 CHANGED FROM THE DOMED LG-08: a separate soft sole instead of a hard smooth dome. The dome touched at a point on hard plastic;
   the sole is soft, touches over a patch and has edges across the slip direction. Wider sideways: crown R 16.0, not 9.0.
 SENSOR: the pocket is in the rail (LG-06), between hard rail and soft sole, so the foot load passes through it without a
@@ -70,18 +91,72 @@ def poly(pts, z0, z1):
     return O.prism([("L", a, b) for a, b in zip(pts, pts[1:] + pts[:1])], z0, z1)
 
 
-def ear_outline():
-    """wall and ear: straight sides up to the ankle shoulder, tangent lines to the arc round the screw."""
+def ear_outline(y0=0.0):
+    """wall and ear: straight sides from y0 up to the ankle shoulder, tangent lines to the arc round the screw. y0 = SHOULDER_UP
+    gives the ear alone, standing on the block top (FeatureWorks version)."""
     d, h = math.hypot(WALL_HW, SCREW_UP - SHOULDER_UP), SCREW_UP - SHOULDER_UP
     t = math.atan2(-h, WALL_HW) + math.acos(EAR_R / d)                    # tangent point on the arc, seen from the screw
     tx, ty = EAR_R * math.cos(t), SCREW_UP + EAR_R * math.sin(t)
-    return [("L", q(-WALL_HW, 0), q(WALL_HW, 0)), ("L", q(WALL_HW, 0), q(WALL_HW, SHOULDER_UP)), ("L", q(WALL_HW, SHOULDER_UP), q(tx, ty)),
-            ("A", q(tx, ty), q(0, SCREW_UP + EAR_R), q(-tx, ty)), ("L", q(-tx, ty), q(-WALL_HW, SHOULDER_UP)),
-            ("L", q(-WALL_HW, SHOULDER_UP), q(-WALL_HW, 0))]
+    top = [("L", q(WALL_HW, SHOULDER_UP), q(tx, ty)), ("A", q(tx, ty), q(0, SCREW_UP + EAR_R), q(-tx, ty)),
+           ("L", q(-tx, ty), q(-WALL_HW, SHOULDER_UP))]
+    if y0 >= SHOULDER_UP - 1e-9:
+        return [("L", q(-WALL_HW, SHOULDER_UP), q(WALL_HW, SHOULDER_UP))] + top
+    return ([("L", q(-WALL_HW, y0), q(WALL_HW, y0)), ("L", q(WALL_HW, y0), q(WALL_HW, SHOULDER_UP))] + top
+            + [("L", q(-WALL_HW, SHOULDER_UP), q(-WALL_HW, y0))])
+
+
+BLOCK_HW, FLAT_HW, CHAMFER_DEG = 9.5, 1.4, 30.0                     # FeatureWorks version [Default]
+CH_Z = HALF_W - FLAT_HW                                             # 6.6: bevel run along Z to the inboard end
+CH_R = CH_Z * math.tan(math.radians(CHAMFER_DEG))                   # 3.81: rise there (tread at y -5.19)
+CH_Z_OUT = CH_Z + WALL_T                                            # 9.1: the outboard bevel runs on under the ear
+CH_R_OUT = CH_Z_OUT * math.tan(math.radians(CHAMFER_DEG))           # 5.254 (tread at y -3.75)
+ROLL_SPAN = CHAMFER_DEG                                             # roll the tread covers (deg): 30 in both versions
+assert abs(ROLL_SPAN - FLATS[-1]) < 1e-9
+
+
+def bevel_quads():
+    """sketch of feature 2 on the plane x 0, as [(z from the middle, y from F)] per quadrilateral: the top line is the 30 deg
+    bevel, carried 0.5 short of the middle and 1.0 past the part end, so the cutter touches the tread nowhere but on that line."""
+    t = math.tan(math.radians(CHAMFER_DEG))
+    y = lambda z: -R + (abs(z) - FLAT_HW) * t
+    lo = -R - 2.0
+    zi, zo = RAIL_Z[0] - FZ - 1.0, Z_EXT[1] - FZ + 1.0
+    return [[(-0.5, y(-0.5)), (zi, y(zi)), (zi, lo), (-0.5, lo)], [(0.5, y(0.5)), (0.5, lo), (zo, lo), (zo, y(zo))]]
 
 
 def body():
-    """features 1 to 5: everything but the tread grooves."""
+    """FeatureWorks version, features 1 to 5 (the whole part)."""
+    z0, z1 = Z_EXT
+    v = lambda x, y: cq.Vector(FX + x, FY + y, z0)
+    w = cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(v(-R, 0), v(0, -R), v(R, 0)), cq.Edge.makeLine(v(R, 0), v(BLOCK_HW, 0)),
+                               cq.Edge.makeLine(v(BLOCK_HW, 0), v(BLOCK_HW, SHOULDER_UP)),
+                               cq.Edge.makeLine(v(BLOCK_HW, SHOULDER_UP), v(-BLOCK_HW, SHOULDER_UP)),
+                               cq.Edge.makeLine(v(-BLOCK_HW, SHOULDER_UP), v(-BLOCK_HW, 0)), cq.Edge.makeLine(v(-BLOCK_HW, 0), v(-R, 0))])
+    s = cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), cq.Vector(0, 0, z1 - z0))
+    span = 2 * R + 4
+    for quad in bevel_quads():
+        pts = [cq.Vector(FX - span / 2, FY + y, FZ + z) for z, y in quad]
+        s = s.cut(cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(pts, close=True)), cq.Vector(span, 0, 0)))
+    s = s.fuse(O.prism(ear_outline(SHOULDER_UP), Z_WALL, Z_WALL + WALL_T)).clean()
+    s = s.cut(O.prism(rail_outline(), RAIL_Z[0] - 1, Z_WALL))
+    return s.cut(cylz(M3_CLEAR, q(0, SCREW_UP), Z_WALL - 1, Z_WALL + WALL_T + 1))
+
+
+def grooves(s):
+    w = GROOVE_W / 2
+    slot = poly([(-w, -R - 3), (w, -R - 3), (w, -GROOVE_R), (-w, -GROOVE_R)], RAIL_Z[0] - 1, Z_WALL + WALL_T + 1)
+    for a in CROSS_AT:
+        s = s.cut(slot.rotate(cq.Vector(FX, FY, 0), cq.Vector(FX, FY, 1), a))
+    return s
+
+
+def build():
+    """FeatureWorks version (LG-08_FOOT.step): no grooves."""
+    return body()
+
+
+def body_print():
+    """print version, features 1 to 5: everything but the tread grooves."""
     c = crown()
     prof = [(c[0][0], 0.0)] + c + [(HALF_W + WALL_T, c[-1][1] - WALL_T), (HALF_W + WALL_T, 0.0)]       # 45 deg at the wall
     f = cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(FX - r, FY, FZ + z) for z, r in prof], close=True))
@@ -92,13 +167,9 @@ def body():
     return s.cut(cylz(M3_CLEAR, q(0, SCREW_UP), Z_WALL - 1, Z_WALL + WALL_T + 1))
 
 
-def build():
-    s = body()
-    w = GROOVE_W / 2
-    slot = poly([(-w, -R - 3), (w, -R - 3), (w, -GROOVE_R), (-w, -GROOVE_R)], RAIL_Z[0] - 1, Z_WALL + WALL_T + 1)
-    for a in CROSS_AT:
-        s = s.cut(slot.rotate(cq.Vector(FX, FY, 0), cq.Vector(FX, FY, 1), a))
-    return s
+def build_print():
+    """print version (LG-08_FOOT_PRINT.step): full R16 crown."""
+    return grooves(body_print())
 
 
 def build_dome():
@@ -112,7 +183,7 @@ def build_dome():
     return s.cut(cy(14.0, 5.0, 9.0)).cut(cy(4.2, 0.5, 6.0))
 
 
-PREVIOUS = ("smooth dome (replaced)", build_dome)
+PREVIOUS = ("print version (full R16 crown)", build_print)
 
 if __name__ == "__main__":
     s = build(); b = s.BoundingBox()

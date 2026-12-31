@@ -10,23 +10,25 @@ the middle plane Z 51.00 (outboard positive).
 
 | File | Use |
 |---|---|
-| `LG-08_FOOT.step` | the finished sole |
-| `LG-08_FOOT_NO_TREAD.step` | the same without the grooves: the easier one for FeatureWorks. Recognise this, then add step 6 yourself |
+| `LG-08_FOOT.step` | the sole for SolidWorks: FeatureWorks version, used in the assembly and the motion studies |
+| `LG-08_FOOT_PRINT.step` | the sole to print: same R 9.0 round F, rail slot and ear, plus the full R 16 crown and the six grooves. Not for FeatureWorks |
 | `LG-06_TIBIA.step` | the tibia with the new foot rail; replaces the old one |
 
-Suggested order: run FeatureWorks on `LG-08_FOOT_NO_TREAD.step`, then add step 6 as one cut and one circular pattern. If a feature is not
-recognised, sketch it from the table.
+Suggested order: run FeatureWorks (automatic) on `LG-08_FOOT.step`. This version has only line-and-arc sketches on flat planes,
+extruded straight: no chamfers, fillets, revolves or patterns, and only planes and cylinders. (History: the revolve-based sole
+came up as "Unrecognized Body"; the next one, with chamfers on the tread arcs, was not fully recognised; and one build ended the
+sole at the wall face, which made SolidWorks open it as a surface body.) If any feature is still not recognised, sketch it from
+the table.
 
 ## LG-08 FOOT, features in order
 
 | # | Feature | Sketch and size |
 |---|---|---|
-| 1 | Revolve 180 deg, lower half | Axis: the line through F along Z. Profile (z, distance below the axis): (-8, 6.856), (-6.788, 7.556), (-4.157, 8.514), (-1.4, 9), (1.4, 9), (4.157, 8.514), (6.788, 7.556), (8, 6.856), (10.5, 4.356); close it along the axis |
-| 2 | Boss-extrude | Rectangle x -9 to 9, y 0 to 5; from z -8 to 8 |
-| 3 | Boss-extrude, wall and ear | x -7 to 7 at y 0, straight up to y 5, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-4.094, y 11.368); from z 8 to 10.5 |
+| 1 | Extrude (base) | Arc R 9 centred on F from (-9, 0) through (0, -9) to (9, 0), line to (9.5, 0), up to (9.5, 5), across to (-9.5, 5), down to (-9.5, 0), back to the arc; from z -8 to 10.5 |
+| 2 | Cut-extrude, crown bevels | Sketch on the plane through F square to the walking direction (x 0), in (z, y): two quadrilaterals, (-0.5, -9.52), (-9, -4.612), (-9, -11), (-0.5, -11) and (0.5, -9.52), (0.5, -11), (11.5, -11), (11.5, -3.169). Their top lines are the 30 deg bevels through (z +-1.4, y -9); through all in x, both directions. The tread keeps a flat 2.8 wide in the middle and comes up to y -5.189 at z -8 and y -3.746 at z 10.5 |
+| 3 | Boss-extrude, ear | On the block top: line x -7 to 7 at y 5, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-4.094, y 11.368); from z 8 to 10.5 |
 | 4 | Cut-extrude, T-slot | (-6.5, 0), (6.5, 0), (6.5, 2.5), (4.5, 2.5), (4.5, 6), (-4.5, 6), (-4.5, 2.5), (-6.5, 2.5); from z -8 to 8, open at the inboard end |
 | 5 | Hole, dia 3.4 | Centre (0, 9.5), through the ear |
-| 6 | Cut-extrude, groove, then circular pattern | Slot 1.2 wide, straddling a line 12 deg from straight down through F, flat floor 7.2 from F, open downwards; through all along Z. Pattern about the axis of step 1: 6 slots, at -60, -36, -12, 12, 36 and 60 deg |
 
 Material: flexible TPU, Shore 85A, 1.15 g/cm3. Set it in SolidWorks as a custom material for the mass.
 
@@ -47,7 +49,7 @@ Everything above the ankle is as in the version you already rebuilt.
 
 | Reading | Expected [model] |
 |---|---|
-| Volume of the sole | 2675.3 mm3 (2805.9 without the grooves) |
+| Volume of the sole | 3086.3 mm3 |
 | Volume of the tibia | 56434.3 mm3 |
 | Arc Center of the sensor pocket rim (tibia) | F: (107.08, -175.18, 51.00) in the part file. This is the trace point |
 | Lowest point of the sole below F | 9.00 |

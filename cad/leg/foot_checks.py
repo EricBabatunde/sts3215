@@ -55,9 +55,11 @@ def contact(shape):
     return rows
 
 
-def sole(shape, tibia):
-    """-> (errors, facts) for the re-imported LG-08 and LG-06: tread round F, crown true to its arc, trace point on F, and
-    enough tread for the largest contact angles plus MARGIN."""
+def sole(shape, tibia, crown_model=True):
+    """-> (errors, facts) for the re-imported LG-08 and LG-06: tread round F, never proud of the crown arc, trace point on F,
+    and enough tread for the largest contact angles plus MARGIN. crown_model: also hold the sideways contact to
+    leg_model.contact_shift and the tread to the crown arc (the print version). The FeatureWorks version's flat 30 deg bevels
+    cannot follow the crown, so for it both are reported, not judged (flag F23)."""
     from OCP.BRepAdaptor import BRepAdaptor_Surface
     errs = []
     mid = []
@@ -73,7 +75,7 @@ def sole(shape, tibia):
     v = v[np.abs(v[:, 2]) <= lg08.HALF_W + 1e-6]
     r, arc = np.hypot(v[:, 0], v[:, 1]), np.sqrt(L.FOOT_CROWN_R ** 2 - v[:, 2] ** 2) - (L.FOOT_CROWN_R - L.FOOT_R)
     dev = float((r - arc).max())
-    if dev > 0.10:
+    if crown_model and dev > 0.10:
         errs.append(f"tread stands {dev:.3f} proud of the crown arc")
     rim = [e for e in tibia.Edges() if e.geomType() == "CIRCLE" and abs(e.radius() - lg06.POCKET_D / 2) < 1e-6]
     dt = min((float(np.linalg.norm(np.array(e.arcCenter().toTuple()) - CF)) for e in rim), default=9.9)
@@ -82,14 +84,14 @@ def sole(shape, tibia):
     rows = contact(shape)
     import leg_model as LM
     off = max(abs(x[5] - LM.contact_shift(math.radians(x[1]))[0]) for x in rows)      # half a flat of the crown is 1.4
-    if off > 1.5:
+    if crown_model and off > 1.5:
         errs.append(f"contact is {off:.2f} from leg_model.contact_shift")
     tilt, roll = max(abs(x[2]) for x in rows), max(abs(x[3]) for x in rows)
     span = max(lg08.CROSS_AT) + math.degrees(lg08.GROOVE_W / 2 / L.FOOT_R)          # tread pattern reaches this far fore and aft
-    if tilt + MARGIN > span or roll + MARGIN > lg08.FLATS[-1] + 1e-6:
-        errs.append(f"contact angles {tilt:.1f} / {roll:.1f} + {MARGIN:g} leave the tread ({span:.1f} / {lg08.FLATS[-1]:g})")
+    if tilt + MARGIN > span or roll + MARGIN > lg08.ROLL_SPAN + 1e-6:
+        errs.append(f"contact angles {tilt:.1f} / {roll:.1f} + {MARGIN:g} leave the tread ({span:.1f} / {lg08.ROLL_SPAN:g})")
     return errs, dict(axis_err=max(mid, default=9.9), crown_dev=dev, trace_err=dt, tilt=tilt, roll=roll, tilt_span=span,
-                      roll_span=lg08.FLATS[-1], fore=max(abs(x[4]) for x in rows), side=max(abs(x[5]) for x in rows),
+                      roll_span=lg08.ROLL_SPAN, fore=max(abs(x[4]) for x in rows), side=max(abs(x[5]) for x in rows),
                       height=[min(x[6] for x in rows), max(x[6] for x in rows)],
                       side_sway=(L.FOOT_CROWN_R - L.FOOT_R) * math.sin(math.radians(6.4)), cases=len(rows), shift_err=off)
 
@@ -102,10 +104,13 @@ def patch(E, nu=0.48, Rx=L.FOOT_R, Rz=L.FOOT_CROWN_R, load=2.36):
     return math.pi * a * a, P / (math.pi * a * a), a * a / Re
 
 
-def ground(variant):
-    """height of everything except the tread above the ground plane, in every case.
+def ground(variant, foot=None):
+    """height of everything except the tread above the ground plane, in every case. foot: another LG-08 shape to test in
+    place of lg08.build() (the print version).
     -> list of [min height, body, pose, roll] per body, lowest first. Mesh points find the case; the value is exact."""
     leg = M.leg_bodies(variant)
+    if foot is not None:
+        leg = [M.Body(b.name, foot, b.group, b.mod) if b.name.startswith("LG-08") else b for b in leg]
     static, disc = M.hub_bodies()
     items = []
     for b in leg + disc + static:

@@ -12,7 +12,7 @@ Tags: [measured] on the rev4 STEP, [model] from this CAD, [datasheet], [assumed]
 | 5 Roll -20 to +20 deg, reference pose and gait extremes | 0 interferences, nearest 0.99 | 0 interferences, nearest 0.99 |
 | 5+ Roll +-20 deg, all 60 poses (extra) | gait clear; 1 stand-up pose touches RM-01 (F2) | gait clear; 1 stand-up pose touches RM-01 (F2) |
 | 6 Hub rules | pass (LG-07 flange accepted, F8); crank pocket to 36.00 | pass (LG-07 flange accepted, F8); crank pocket to 36.00 |
-| Foot: lowest face above the ground, tread excepted (section 9) | 2.37 | 2.37 |
+| Foot: lowest face above the ground, tread excepted (section 9) | 2.40 | 2.40 |
 
 Check 1 (interface self-check) and check 2 (each part: one valid solid, AP214, name, colour, analytic faces, pin holes within 0.01, Z extents) pass for every part. `build_leg.py` prints them.
 
@@ -26,7 +26,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 199.2 g, 40 hardware parts | 202.8 g, 42 hardware parts |
+| Whole leg, printed + hardware | 199.7 g, 40 hardware parts | 203.3 g, 42 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -61,6 +61,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 | F20 | **Sideways loads.** A side force of 30% of the vertical load, held through the whole stance, takes servo 1 to 11.6 and the roll servo to 14.3 kgf cm rms, over the 10 rated; the peaks stay under 24. The foot adds only 0.14 and 0.36 of that; at F itself they would be 11.5 and 13.9. A better grip lets such forces build up instead of slipping, so this matters more now. | No change to the foot. A constant 30% is a hard case; use real side forces from the ground-contact study (P4-4, P6) before judging the servos. |
 | F21 | **The foot rolls.** The tibia turns 24.4 deg over a stance, so an R 9.0 foot rolls 3.8 mm along the ground. The motor tables hold F to the 115 stride, so in the contact study expect up to 3.8 mm of scrub per step, or up to 3.8 mm (3.3%) more travel per step [model]. A larger radius would make this worse in proportion. | Accept. Allow for it when comparing the walking distance in P4-4. |
 | F22 | **The crown moves the contact sideways when the leg rolls.** 0.8 mm in the crawl sway (6.4 deg), at most 2.4 at 20 deg, towards the roll axis when the foot swings outboard; F then sits up to 0.42 higher. Servos 1 and 2 and every table are unchanged; the roll torque without side force goes from 10.9 to 10.8 peak. The sphere had no shift but touched at a point. | **Accepted by Eric, 30 December 2026** (blueprint B-P3-16). |
+| F23 | **Two versions of the sole** (Eric, 30 and 31 December 2026: FeatureWorks left the first sole as 'Unrecognized Body' and could not fully recognise the chamfered one). `LG-08_FOOT.step` is the FeatureWorks version used in SolidWorks and every limb check: plain sketch-and-extrude features only (one extrude for the base, one cut for two flat 30 deg bevels instead of the R 16 crown, the ear, the T-slot, the hole), no grooves, planes and cylinders only. `LG-08_FOOT_PRINT.step` keeps the crown and the grooves and is the one to print. Both are R 9.0 round F, so the trace point, the motor and force tables and the vertical-load torques are the same. The FeatureWorks sole touches the ground up to 7.05 mm sideways of F, 4.65 from the crown model at 20 deg roll; off the middle plane its tread stands up to 2.14 proud of the crown arc; its lowest other face is 2.40 above the ground (print version 2.37). | Use the FeatureWorks sole for the CAD, the motion studies and interference. Do not use it for a ground-contact study of roll torque; for that, or when printing, use the print version. |
 
 ## 4. Masses
 
@@ -76,10 +77,10 @@ Solid PLA at 1.24 g/cm3 [assumed, solid], except LG-08. Rev4 is the same density
 | LG-05 FEMUR | 41.2 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
 | LG-06 TIBIA | 70.0 | 61.2 | 19 |
-| LG-08 FOOT | 3.1 | 1.8 | 21 |
+| LG-08 FOOT | 3.5 | 1.8 | 21 |
 | LG-09 BEARING_RETAINER | 1.2 | - | new part |
-| **Printed, with LG-04** | **161.8** | **145.2** | |
-| **Printed, with LG-04B** | **163.3** | **145.2** | |
+| **Printed, with LG-04** | **162.3** | **145.2** | |
+| **Printed, with LG-04B** | **163.8** | **145.2** | |
 
 The new foot is TPU at 1.15 g/cm3 [datasheet]; the rev4 one is counted as solid PLA.
 
@@ -117,7 +118,7 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-01_KNEE_CRANK : LG-02_SHORT_LINK | 0.30 | ref | 0.30 | ref |
 | LG-02_SHORT_LINK : LG-03_ROCKER | 0.30 | ref | 0.30 | ref |
 | LG-04 / LG-04B LONG LINK : BR-03_BEARING_61705@H | 0.40 | stand dx67.5 h250 | 0.40 | stand dx67.5 h250 |
-| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 30 | 0.50 | gait 30 |
+| LG-03_ROCKER : LG-07_HIP_SPACER | 0.50 | gait 03 | 0.50 | gait 03 |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@A | 0.50 | all | 0.50 | all |
 | LG-04 / LG-04B LONG LINK : LF-07_SPACER_5x3.2@P | - |  | 0.50 | all |
 | LG-02_SHORT_LINK : LF-07_SPACER_5x3.2@Q | 0.50 | all | 0.50 | all |
@@ -135,10 +136,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LG-05_FEMUR : LF-02_SCREW_M3x8_ISO7380@R3 | 0.55 | gait 00 | 0.55 | gait 00 |
 | LG-07_HIP_SPACER : A/MK-02_STS3215_MOUNT | 0.78 | gait 15 | 0.78 | gait 15 |
 | LG-01_KNEE_CRANK : B/MK-02_STS3215_MOUNT | 0.78 | stand dx20 h180 | 0.78 | stand dx20 h180 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 32 |
-| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h180 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h210 | 0.81 | stand dx20 h210 |
-| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | gait 30 | 0.81 | gait 30 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@P | 0.80 | ref | 0.81 | gait 33 |
+| LG-04 / LG-04B LONG LINK : LF-01_SCREW_M3x16_ISO7380@B | 0.80 | ref | 0.81 | stand dx20 h170 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@A | 0.81 | stand dx67.5 h230 | 0.81 | stand dx67.5 h230 |
+| LG-02_SHORT_LINK : LF-01_SCREW_M3x16_ISO7380@Q | 0.81 | stand dx20 h250 | 0.81 | stand dx20 h250 |
 | LF-02_SCREW_M3x8_ISO7380@R2 : A/MK-04_BOLT_M3x10_PAN-1 | 0.95 | ref | 0.95 | ref |
 | LG-04 / LG-04B LONG LINK : LG-05_FEMUR | 1.55 | stand dx67.5 h250 | 1.09 | stand dx20 h160 |
 | LG-01_KNEE_CRANK : B/MK-03_SCREW_M2x6_SELF_TAP-1 | 1.13 | stand dx20 h250 | 1.13 | stand dx20 h250 |
@@ -152,15 +153,15 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-3 | 1.55 | gait 00 | 1.55 | gait 00 |
 | LF-06_NUT_M3_ISO4032@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 1.66 | stand dx67.5 h250 | 1.66 | stand dx67.5 h250 |
 | LG-01_KNEE_CRANK : A/MK-04_BOLT_M3x10_PAN-3 | 1.70 | stand dx67.5 h160 | 1.70 | stand dx67.5 h160 |
-| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | gait 28 |
+| LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@B | 1.90 | ref | 2.63 | stand dx67.5 h210 |
 | BR-02_BEARING_623ZZ@B : LF-06_NUT_M3_ISO4032@B | - |  | 1.90 | all |
 | LF-03_SCREW_M3x20_ISO7380@H1 : A/MK-02_STS3215_MOUNT | 2.00 | gait 22 | 2.00 | gait 22 |
+| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx20 h250 | 2.00 | stand dx20 h250 |
 | LG-05_FEMUR : LG-06_TIBIA | 2.00 | ref | 2.00 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H2 : A/MK-02_STS3215_MOUNT | 2.00 | gait 35 | 2.00 | gait 35 |
-| LF-02_SCREW_M3x8_ISO7380@C4 : B/MK-02_STS3215_MOUNT | 2.00 | gait 27 | 2.00 | gait 27 |
+| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 10 | 2.00 | gait 10 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h210 | 2.00 | stand dx67.5 h210 |
-| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | gait 29 | 2.00 | gait 29 |
-| LF-03_SCREW_M3x20_ISO7380@H4 : A/MK-02_STS3215_MOUNT | 2.00 | gait 05 | 2.00 | gait 05 |
+| LF-02_SCREW_M3x8_ISO7380@C3 : B/MK-02_STS3215_MOUNT | 2.00 | stand dx67.5 h170 | 2.00 | stand dx67.5 h170 |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-13_SCREW_M2x25_PAN-4 | 2.06 | gait 23 | 2.06 | gait 23 |
 | LF-02_SCREW_M3x8_ISO7380@C4 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h160 | 2.06 | stand dx67.5 h160 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-3 | 2.06 | stand dx67.5 h250 | 2.06 | stand dx67.5 h250 |
@@ -172,10 +173,10 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-02_SCREW_M3x8_ISO7380@C1 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LF-03_SCREW_M3x20_ISO7380@H3 : MH-01_MOTOR_HUB | 2.13 | ref | 2.13 | ref |
 | LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-2 | 2.14 | gait 28 | 2.14 | gait 28 |
-| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | stand dx67.5 h170 | 2.14 | stand dx67.5 h170 |
+| LG-03_ROCKER : A/MK-03_SCREW_M2x6_SELF_TAP-1 | 2.14 | gait 36 | 2.14 | gait 36 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : A/MK-04_BOLT_M3x10_PAN-2 | 2.25 | stand dx67.5 h250 | 2.25 | stand dx67.5 h250 |
 | LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-1 | 2.30 | gait 00 | 2.30 | gait 00 |
-| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | stand dx20 h220 | 2.30 | stand dx20 h220 |
+| LG-07_HIP_SPACER : A/MK-04_BOLT_M3x10_PAN-2 | 2.30 | gait 23 | 2.30 | gait 23 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C2 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
 | LF-02_SCREW_M3x8_ISO7380@C3 : B/ST-02_TOP_COVER | 2.30 | ref | 2.30 | ref |
@@ -190,12 +191,12 @@ Smallest distance over all 60 poses, for pairs that move relative to each other.
 | LF-03_SCREW_M3x20_ISO7380@H3 : A/ST-13_SCREW_M2x25_PAN-4 | 2.48 | stand dx67.5 h250 | 2.48 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@C1 : B/ST-13_SCREW_M2x25_PAN-4 | 2.50 | stand dx67.5 h160 | 2.50 | stand dx67.5 h160 |
 | LG-07_HIP_SPACER : A/ST-02_TOP_COVER | 2.51 | gait 24 | 2.51 | gait 24 |
-| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.51 | gait 03 | 2.51 | gait 03 |
+| LG-01_KNEE_CRANK : B/ST-02_TOP_COVER | 2.51 | stand dx67.5 h200 | 2.51 | stand dx67.5 h200 |
 | LG-04 / LG-04B LONG LINK : LF-06_NUT_M3_ISO4032@P | 2.60 | ref | - |  |
 | BR-02_BEARING_623ZZ@A : LF-06_NUT_M3_ISO4032@A | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@Q : LF-06_NUT_M3_ISO4032@Q | 2.60 | all | 2.60 | all |
 | BR-02_BEARING_623ZZ@P : LF-06_NUT_M3_ISO4032@P | - |  | 2.60 | all |
-| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx67.5 h230 | 2.62 | stand dx67.5 h230 |
+| LG-03_ROCKER : LG-05_FEMUR | 2.62 | stand dx20 h170 | 2.62 | stand dx20 h170 |
 | LF-06_NUT_M3_ISO4032@R1 : BR-03_BEARING_61705@H | 2.75 | all | 2.75 | all |
 | LF-06_NUT_M3_ISO4032@Q : A/MK-04_BOLT_M3x10_PAN-4 | 2.81 | stand dx67.5 h250 | 2.81 | stand dx67.5 h250 |
 | LF-02_SCREW_M3x8_ISO7380@R3 : B/MK-03_SCREW_M2x6_SELF_TAP-4 | 2.86 | gait 39 | 2.86 | gait 39 |
@@ -317,10 +318,10 @@ Stated values come from the brief or `leg_interface.py`.
 - **Chosen:** barrel tread, R 9.0 round the Z axis through F, with a crown of R 16.0 across it, built from flats at 0, 10, 20 and 30 deg (within 0.07 of the arc); six grooves across the walking direction, 1.2 wide, 24 deg apart, with flat floors 7.2 from F: 1.8 deep in the middle, running out 7.4 either side of it; lips 2.5 thick that hook 2.0 over the rail; outboard wall 2.5 thick with an ear for one M3x8 (LF-02), washer (LF-05) and insert (LF-08). Material flexible TPU, Shore 85A (B-P3-16; to be confirmed before printing, F12).
 - **Changed from the domed LG-08:** a separate soft sole instead of a hard smooth dome. The dome touched at a point on hard plastic; the sole is soft, touches over a patch and has edges across the slip direction. Wider sideways: crown R 16.0, not 9.0.
 - **Changed from Kangal:** round about F instead of elliptical, so the load keeps passing through F and the motor and force tables stay valid; crowned, because our leg rolls 20 deg and a flat-sided sole would stand on its edge; smaller (18.0 long) to fit the 17.9 ankle; grooves are plain slots with square edges; one screw, so the sole cannot walk off the rail.
-- **FeatureWorks:** planes, cylinders and cones only, no fillets, smallest face 5.4 mm2. LG-08_FOOT_NO_TREAD.step is features 1 to 5, for adding the grooves natively. Sizes for a rebuild by hand are in out/07_leg/FOOT_REBUILD.md.
+- **FeatureWorks:** 1 base extrude, z -8 to 10.5: arc R 9.0 about F from (-9, 0) through (0, -9) to (9, 0), ledges to x ±9.5 at y 0, block up to y 5.0 (19.0 wide); the sole and block run on under the ear 2 cut extrude, crown: two quadrilaterals sketched on the plane x 0, cut through all in x; their top lines are the 30 deg bevels through (z ±1.4, y -9): flat centre ±1.4, tread down to y -5.19 at z -8 and y -3.75 at z 10.5 3 boss extrude, ear, z 8 to 10.5, standing on the block top y 5: tangent lines to an R 4.5 arc round the screw (0, 9.5) 4 cut extrude, T-slot, z -8 to 8, open inboard 5 hole dia 3.4 through the ear Lost against the print version (flag F23): no grooves; flat bevels instead of the crown arc, so off the middle plane the tread keeps R 9.0 further round than the crown (up to 2.1 proud of it at the tread edges, at large fore-aft tilt) and the contact sideways of F under roll differs; block 19.0 wide instead of 18.0 and full length under the ear. PRINT VERSION (the rest of this docstring): Old name: 'Foot low profile' (rev4 body 21). Idea: the foot of the 'Kangal' robot dog by Baris Alp (Eric's reference). LIMB FRAME, reference pose.
 - **Sensor:** the pocket is in the rail (LG-06), between hard rail and soft sole, so the foot load passes through it without a sliding joint. To fit a sensor, print a sole with a dia 7.0 x 1.3 button on the slot floor; nothing else changes.
 - **Assembly:** slide the sole on from outboard until the wall meets the rail, then one screw from outboard. Worn soles swap without touching the leg.
-- **Print:** outboard wall on the bed; the layers run round the tread, which slopes at most 45 deg from upright. The only overhang is a 2.0 step where the block stands out beside the wall.
+- **Print:** 1 base extrude, z -8 to 10.5: arc R 9.0 about F from (-9, 0) through (0, -9) to (9, 0), ledges to x ±9.5 at y 0, block up to y 5.0 (19.0 wide); the sole and block run on under the ear 2 cut extrude, crown: two quadrilaterals sketched on the plane x 0, cut through all in x; their top lines are the 30 deg bevels through (z ±1.4, y -9): flat centre ±1.4, tread down to y -5.19 at z -8 and y -3.75 at z 10.5 3 boss extrude, ear, z 8 to 10.5, standing on the block top y 5: tangent lines to an R 4.5 arc round the screw (0, 9.5) 4 cut extrude, T-slot, z -8 to 8, open inboard 5 hole dia 3.4 through the ear Lost against the print version (flag F23): no grooves; flat bevels instead of the crown arc, so off the middle plane the tread keeps R 9.0 further round than the crown (up to 2.1 proud of it at the tread edges, at large fore-aft tilt) and the contact sideways of F under roll differs; block 19.0 wide instead of 18.0 and full length under the ear. PRINT VERSION (the rest of this docstring): Old name: 'Foot low profile' (rev4 body 21). Idea: the foot of the 'Kangal' robot dog by Baris Alp (Eric's reference). LIMB FRAME, reference pose.
 
 ### LG-09 BEARING_RETAINER
 
@@ -336,6 +337,8 @@ In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x2
 ## 9. Foot: soft slide-on sole (blueprint B-P3-15, B-P3-16)
 
 Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`. Sizes for the SolidWorks rebuild: `FOOT_REBUILD.md`.
+
+There are two versions (flag F23). This section describes the **print version**, `LG-08_FOOT_PRINT.step`. The FeatureWorks version, `LG-08_FOOT.step`, is in the assemblies: same R 9.0 round F, rail slot and ear, but no grooves, and only extrudes and cuts: its crown is two flat 30 deg bevels. It touches the ground within 5.10 fore and aft and 7.05 sideways of F, F stands 8.94 to 10.54 above the ground, and its lowest other face is 2.40 above it; mass 3.55 g.
 
 **Against the reference** [measured on its STL]:
 
