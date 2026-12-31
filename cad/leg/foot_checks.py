@@ -58,8 +58,8 @@ def contact(shape):
 def sole(shape, tibia, crown_model=True):
     """-> (errors, facts) for the re-imported LG-08 and LG-06: tread round F, never proud of the crown arc, trace point on F,
     and enough tread for the largest contact angles plus MARGIN. crown_model: also hold the sideways contact to
-    leg_model.contact_shift (the print version). The FeatureWorks version's single 30 deg chamfer cannot follow the crown, so
-    for it the shift is reported, not judged (flag F23)."""
+    leg_model.contact_shift and the tread to the crown arc (the print version). The FeatureWorks version's flat 30 deg bevels
+    cannot follow the crown, so for it both are reported, not judged (flag F23)."""
     from OCP.BRepAdaptor import BRepAdaptor_Surface
     errs = []
     mid = []
@@ -75,7 +75,7 @@ def sole(shape, tibia, crown_model=True):
     v = v[np.abs(v[:, 2]) <= lg08.HALF_W + 1e-6]
     r, arc = np.hypot(v[:, 0], v[:, 1]), np.sqrt(L.FOOT_CROWN_R ** 2 - v[:, 2] ** 2) - (L.FOOT_CROWN_R - L.FOOT_R)
     dev = float((r - arc).max())
-    if dev > 0.10:
+    if crown_model and dev > 0.10:
         errs.append(f"tread stands {dev:.3f} proud of the crown arc")
     rim = [e for e in tibia.Edges() if e.geomType() == "CIRCLE" and abs(e.radius() - lg06.POCKET_D / 2) < 1e-6]
     dt = min((float(np.linalg.norm(np.array(e.arcCenter().toTuple()) - CF)) for e in rim), default=9.9)
