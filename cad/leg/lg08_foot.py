@@ -104,21 +104,29 @@ def ear_outline():
 BLOCK_HW, FLAT_HW, CHAMFER_DEG = 9.5, 1.4, 30.0                     # FeatureWorks version [Default]
 CH_Z = HALF_W - FLAT_HW                                             # 6.6 chamfer along Z
 CH_R = CH_Z * math.tan(math.radians(CHAMFER_DEG))                   # 3.81 chamfer radial
+CH_Z_OUT = CH_Z + WALL_T                                            # 9.1: the outboard chamfer runs on under the wall, same 30 deg cone
+CH_R_OUT = CH_Z_OUT * math.tan(math.radians(CHAMFER_DEG))           # 5.254
 ROLL_SPAN = CHAMFER_DEG                                             # roll the tread covers (deg): 30 in both versions
 assert abs(ROLL_SPAN - FLATS[-1]) < 1e-9
 
 
 def body():
-    """FeatureWorks version, features 1 to 5: everything but the tread grooves."""
-    z0 = RAIL_Z[0]
+    """FeatureWorks version, features 1 to 6: everything but the tread grooves.
+
+    The sole (half cylinder below F) runs the full length, under the wall too, as in the print version. Ending it at the
+    wall face left the wall standing on the sole along one line only (the slot floor): a non-manifold edge, which
+    SolidWorks imports as a surface body (31 December 2026)."""
+    z0, z1 = Z_EXT
     v = lambda x, y: cq.Vector(FX + x, FY + y, z0)
-    w = cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(v(-R, 0), v(0, -R), v(R, 0)), cq.Edge.makeLine(v(R, 0), v(BLOCK_HW, 0)),
-                               cq.Edge.makeLine(v(BLOCK_HW, 0), v(BLOCK_HW, SHOULDER_UP)),
-                               cq.Edge.makeLine(v(BLOCK_HW, SHOULDER_UP), v(-BLOCK_HW, SHOULDER_UP)),
-                               cq.Edge.makeLine(v(-BLOCK_HW, SHOULDER_UP), v(-BLOCK_HW, 0)), cq.Edge.makeLine(v(-BLOCK_HW, 0), v(-R, 0))])
-    s = cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), cq.Vector(0, 0, Z_WALL - z0))
-    s = (cq.Workplane().add(s).edges(cq.selectors.BoxSelector((FX - R - 1, FY - R - 1, z0 - 1), (FX + R + 1, FY - 0.01, Z_WALL + 1)))
-         .edges("%CIRCLE").chamfer(CH_Z, CH_R).val())
+    w = cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(v(-R, 0), v(0, -R), v(R, 0)), cq.Edge.makeLine(v(R, 0), v(-R, 0))])
+    s = cq.Workplane().add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), cq.Vector(0, 0, z1 - z0)))
+    for z, cz, cr in ((z0, CH_Z, CH_R), (z1, CH_Z_OUT, CH_R_OUT)):
+        s = s.edges(cq.selectors.BoxSelector((FX - R - 1, FY - R - 1, z - 0.1), (FX + R + 1, FY - 0.01, z + 0.1))).edges("%CIRCLE")
+        s = cq.Workplane().add(s.chamfer(cz, cr).val())
+    s = s.val()
+    for z, r in ((z0, R - CH_R), (z1, R - CH_R_OUT)):           # the chamfer distances landed on the faces meant
+        assert abs(min(abs(e.radius() - r) for e in s.Edges() if e.geomType() == "CIRCLE" and abs(e.Center().z - z) < 1e-6)) < 1e-6
+    s = s.fuse(poly([(-BLOCK_HW, 0), (BLOCK_HW, 0), (BLOCK_HW, SHOULDER_UP), (-BLOCK_HW, SHOULDER_UP)], z0, Z_WALL))
     s = s.fuse(O.prism(ear_outline(), Z_WALL, Z_WALL + WALL_T)).clean()
     s = s.cut(O.prism(rail_outline(), RAIL_Z[0] - 1, Z_WALL))
     return s.cut(cylz(M3_CLEAR, q(0, SCREW_UP), Z_WALL - 1, Z_WALL + WALL_T + 1))

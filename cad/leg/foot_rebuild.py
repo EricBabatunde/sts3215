@@ -23,7 +23,7 @@ def sizes():
     """every number of the sheet, rounded as printed: x, y from F in the leg plane, z from the middle plane Z 51.00."""
     r = lambda v: round(v, 3)
     ear = [s for s in lg08.ear_outline() if s[0] == "A"][0]
-    return dict(R=r(lg08.R), bw=r(lg08.BLOCK_HW), up=r(lg08.SHOULDER_UP), hw=r(lg08.HALF_W), cz=r(lg08.CH_Z), cr=r(lg08.CH_R),
+    return dict(R=r(lg08.R), bw=r(lg08.BLOCK_HW), up=r(lg08.SHOULDER_UP), hw=r(lg08.HALF_W), cz=r(lg08.CH_Z), cr=r(lg08.CH_R), czo=r(lg08.CH_Z_OUT), cro=r(lg08.CH_R_OUT),
                 flat=r(lg08.FLAT_HW), wall=r(lg08.WALL_T), tangent=(r(ear[1][0] - F3[0]), r(ear[1][1] - F3[1])),
                 T=[(r(a[0] - F3[0]), r(a[1] - F3[1])) for _, a, _ in lg06.rail_outline()])
 
@@ -32,9 +32,12 @@ def redo_sole(n, tread=True):
     """the sole from the printed sizes, on a frame with its origin at F."""
     W = lambda z: cq.Workplane("XY", origin=(0, 0, z))
     R, bw, up, hw = n["R"], n["bw"], n["up"], n["hw"]
-    s = (W(-hw).moveTo(-R, 0).threePointArc((0, -R), (R, 0)).lineTo(bw, 0).lineTo(bw, up).lineTo(-bw, up).lineTo(-bw, 0).close()
-         .extrude(2 * hw))
-    s = s.edges(cq.selectors.BoxSelector((-R - 1, -R - 1, -hw - 1), (R + 1, -0.01, hw + 1))).edges("%CIRCLE").chamfer(n["cz"], n["cr"])
+    z1 = hw + n["wall"]
+    s = W(-hw).moveTo(-R, 0).threePointArc((0, -R), (R, 0)).close().extrude(z1 + hw)
+    for z, cz, cr in ((-hw, n["cz"], n["cr"]), (z1, n["czo"], n["cro"])):
+        s = s.edges(cq.selectors.BoxSelector((-R - 1, -R - 1, z - 0.1), (R + 1, -0.01, z + 0.1))).edges("%CIRCLE").chamfer(cz, cr)
+        s = cq.Workplane().add(s.val())
+    s = s.union(W(-hw).rect(2 * bw, up, centered=(True, False)).extrude(2 * hw))
     tx, ty = n["tangent"]
     s = s.union(W(8).moveTo(-7, 0).lineTo(7, 0).lineTo(7, 5).lineTo(tx, ty).threePointArc((0, 14.0), (-tx, ty)).lineTo(-7, 5).close().extrude(2.5))
     s = s.cut(W(-9).polyline(n["T"]).close().extrude(17))
@@ -100,15 +103,19 @@ the middle plane Z 51.00 (outboard positive).
 | `LG-06_TIBIA.step` | the tibia with the new foot rail; replaces the old one |
 
 Suggested order: run FeatureWorks (automatic) on `LG-08_FOOT.step`. The base is now one extrude, so it should not stop at
-"Unrecognized Body" again (the first sole's base was a 180 deg revolve fused to a block on the same face). If it stops at the grooves,
+"Unrecognized Body" again (the first sole's base was a 180 deg revolve fused to a block on the same face). The sole runs on
+under the wall: the first extrude version ended at the wall face, so the wall met the sole along one line only and SolidWorks
+opened the file as a surface body. If it stops at the grooves,
 use `LG-08_FOOT_NO_TREAD.step` and add step 6 as one cut and one circular pattern. If any feature is not recognised, sketch it from the table.
 
 ## LG-08 FOOT, features in order
 
 | # | Feature | Sketch and size |
 |---|---|---|
-| 1 | Extrude (base) | Arc R {n['R']:g} centred on F from (-{n['R']:g}, 0) through (0, -{n['R']:g}) to ({n['R']:g}, 0), line to ({n['bw']:g}, 0), up to ({n['bw']:g}, {n['up']:g}), across to (-{n['bw']:g}, {n['up']:g}), down to (-{n['bw']:g}, 0), back to the arc; from z -{n['hw']:g} to {n['hw']:g} |
-| 2 | Chamfer, distance-distance | Both tread arc edges (z -{n['hw']:g} and z {n['hw']:g}): {n['cz']:g} along Z, {n['cr']:g} radial (30 deg). Leaves a flat {2 * n['flat']:g} wide in the middle |
+| 1 | Extrude (base), the sole | Half circle R {n['R']:g} centred on F: arc from (-{n['R']:g}, 0) through (0, -{n['R']:g}) to ({n['R']:g}, 0), closed by the line y 0; from z -{n['hw']:g} to {n['hw'] + n['wall']:g} (it runs on under the wall) |
+| 2 | Chamfer, distance-distance | Inboard arc edge (z -{n['hw']:g}): {n['cz']:g} along Z, {n['cr']:g} radial (30 deg) |
+| 2b | Chamfer, distance-distance | Outboard arc edge (z {n['hw'] + n['wall']:g}): {n['czo']:g} along Z, {n['cro']:g} radial (30 deg, the same cone carried on under the wall). With step 2 it leaves a flat {2 * n['flat']:g} wide in the middle |
+| 2c | Boss-extrude, block | Rectangle x -{n['bw']:g} to {n['bw']:g}, y 0 to {n['up']:g}; from z -{n['hw']:g} to {n['hw']:g} |
 | 3 | Boss-extrude, wall and ear | x -7 to 7 at y 0, straight up to y 5, then lines tangent to an R4.5 arc centred (0, 9.5) (they touch at x +-{n['tangent'][0]:g}, y {n['tangent'][1]:g}); from z 8 to 10.5 |
 | 4 | Cut-extrude, T-slot | {pts(n['T'])}; from z -8 to 8, open at the inboard end |
 | 5 | Hole, dia 3.4 | Centre (0, 9.5), through the ear |

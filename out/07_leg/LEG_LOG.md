@@ -26,7 +26,7 @@ The disagreements D1 to D4 between the brief and the interface file are in `PROG
 |---|---|---|
 | Link, solid PLA | 9.2 g | 10.8 g |
 | Bushings, or bearings and sleeves, at P and B | 2.1 g, 2 parts | 4.1 g, 4 parts |
-| Whole leg, printed + hardware | 198.9 g, 40 hardware parts | 202.4 g, 42 hardware parts |
+| Whole leg, printed + hardware | 199.0 g, 40 hardware parts | 202.5 g, 42 hardware parts |
 | Eye diameter | 10.0 | 15.0 |
 | Smallest gap to the femur | 1.55 at stand dx67.5 h250 | 1.09 at stand dx20 h160 |
 | Smallest gap to the rocker | 0.00: the eye turns on the pin boss edge | 0.30 (eye over its seat) |
@@ -77,10 +77,10 @@ Solid PLA at 1.24 g/cm3 [assumed, solid], except LG-08. Rev4 is the same density
 | LG-05 FEMUR | 41.2 | 46.9 | 10 |
 | LG-07 HIP_SPACER | 3.2 | 2.2 | 11 |
 | LG-06 TIBIA | 70.0 | 61.2 | 19 |
-| LG-08 FOOT | 2.7 | 1.8 | 21 |
+| LG-08 FOOT | 2.8 | 1.8 | 21 |
 | LG-09 BEARING_RETAINER | 1.2 | - | new part |
-| **Printed, with LG-04** | **161.4** | **145.2** | |
-| **Printed, with LG-04B** | **163.0** | **145.2** | |
+| **Printed, with LG-04** | **161.5** | **145.2** | |
+| **Printed, with LG-04B** | **163.1** | **145.2** | |
 
 The new foot is TPU at 1.15 g/cm3 [datasheet]; the rev4 one is counted as solid PLA.
 
@@ -338,7 +338,7 @@ In `hardware/`: LF-01 M3x16, LF-02 M3x8 and LF-03 M3x20 (ISO 7380-1), LF-04 M3x2
 
 Eric asked for more grip and pointed to the foot of the 'Kangal' robot dog by Baris Alp. This version takes its idea and fits it to this leg. Picture: `renders/FOOT_SECTION.png`. Sizes for the SolidWorks rebuild: `FOOT_REBUILD.md`.
 
-There are two versions (flag F23). This section describes the **print version**, `LG-08_FOOT_PRINT.step`. The FeatureWorks version, `LG-08_FOOT.step`, is in the assemblies: same R 9.0 round F, rail slot, ear and grooves, but its base is one extrude and its crown a 30 deg chamfer on each edge. It touches the ground within 0.52 fore and aft and 1.76 sideways of F, F stands 8.92 to 9.06 above the ground, and its lowest other face is 1.64 above it; mass 2.71 g.
+There are two versions (flag F23). This section describes the **print version**, `LG-08_FOOT_PRINT.step`. The FeatureWorks version, `LG-08_FOOT.step`, is in the assemblies: same R 9.0 round F, rail slot, ear and grooves, but its base is one extrude and its crown a 30 deg chamfer on each edge. It touches the ground within 0.52 fore and aft and 1.76 sideways of F, F stands 8.92 to 9.06 above the ground, and its lowest other face is 1.64 above it; mass 2.80 g.
 
 **Against the reference** [measured on its STL]:
 
