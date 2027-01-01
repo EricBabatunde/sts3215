@@ -55,3 +55,16 @@ against an edge of the roll servo mount (RM-01), so it depends on the roll angle
 
 No interference in any pose; nearest gap recorded (O9). A gap that reads 0.69 means the links are resting on their
 seats instead of floating 0.30 mm (the mate issue found in P3-2).
+
+## Result, run 1 (1 Jan 2027): `poses Trace Path1.csv` — PASS (confirmed by Eric)
+
+| Check | SolidWorks `[simulated]` | Expected `[model]` |
+|---|---|---|
+| Foot trace, whole run (1851 points) | 0.004 mm rms, 0.006 mm max against the model | within 0.5 mm |
+| Foot at the 12 holds | 0.001 to 0.006 mm from the model | within 0.5 mm |
+| Check Interference, whole run | 0 interferences | none |
+| Long link to RM-01, roll −20° (poses 1, 4, 7, 10) | 0.99 mm | 0.989 mm |
+| Long link to RM-01, roll 0 (poses 2, 5, 8, 11) | 13.9 mm | 13.90 mm (13.17 at pose 8, lift-off) |
+| Roll +20° (poses 3, 6, 9, 12) | at least 6 mm | long link to RM-01 8.77 to 10.39; nearest part overall: rocker to the roll servo kit (MK-02) 5.51 to 5.83 |
+
+O9 confirmed in SolidWorks: 0.99 mm at −20° roll (foot inboard), blueprint rev 1.8 (B-P3-17).

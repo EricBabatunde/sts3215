@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.7 | 30 December 2026 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.8 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -128,7 +128,7 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 - Eric's SolidWorks assembly has its origin on the roll axis: leg frame = SolidWorks frame + (0, 9.75, 10.0).
 - Start pose of the tables and motion studies (Eric, 27 December 2026): foot (104.05, -212.25, 51.00), hip 240 mm above the foot, foot 10 mm ahead of the hip; ground 249 mm below the hip (B-P3-15).
 - Closure: servo 1 alone never locks the linkage; servo 2 alone locks at +115 degrees from the start pose `[model]`. Interference, not closure, sets the working limits.
-- Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at +20 degrees `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
+- Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; roll sign as in the sign-convention table) `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
 - rev4 (CLS6336) values for the record: H (95.15, 24.25), C (115.15, -4.75), A (147.55, 8.40), Q (129.77, 49.73), P (62.75, 52.49), B (-14.10, -53.60), K (14.18, -77.45), F (108.18, -178.68); foot Z 53.77; start foot (122.24, -188.43).
 
 
@@ -386,6 +386,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.8 | 1 January 2027 | O9 sign corrected: the 0.99 mm minimum clearance is at -20 degrees roll (foot inboard), not +20 | B-P3-17 | P3-3 b in SolidWorks: 0.99 mm at all four -20 degree poses `[simulated]` |
 | 1.7 | 30 December 2026 | Soft slide-on sole with tread instead of the smooth dome; F, tables and vertical-load torques of servos 1 and 2 unchanged; foot material to be confirmed later (O16) | B-P3-16 | `--check`, `--selftest`, all limb checks `[model]` |
 | 1.6 | 30 December 2026 | Domed foot: sphere R 9.0 centred on F; pins, tables and vertical-load torques unchanged | B-P3-15 | `--check`, `--selftest` after the script work |
 | 1.5 | 27 December 2026 | STS3215 limb pins read (P3-2); foot Z at the contact-face centre; new start pose 240 below H, 10 ahead | B-P3-14 | P3-2 gates (`--check`, `--selftest`) |
@@ -413,6 +414,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | B-P3-14 | §5.1 | rev4 pins (H 95.15, 24.25 ... F 108.18, -178.68); foot Z 53.77; roll axis 14.5 below hip; foot 43.77 outboard; start foot (122.24, -188.43, 53.77); closure limits; O9 clearance never recorded | STS3215 pins `[measured]` H (94.05, 27.75), C (121.55, -8.25), A (162.66, 1.75), Q (134.18, 41.91), P (69.72, 48.52), B (-15.40, -61.38), K (28.45, -84.48), F (100.74, -202.20); lengths femur 130.0, tibia 138.1, long link 139.0, short link 49.2, crank 42.3, lever 49.6, rocker arms 42.6 / 32.0; foot Z 51.00 (contact-face centre); roll axis 18.00 below hip; foot 41.00 outboard; start foot (104.05, -212.25, 51.00); closure line replaced; O9 0.99 mm `[model]`. Consequences: §5.2 foot track 188.0 and ground clearance 184.25, §5.4 start foot, §5.5 STS3215 row, D-03 offset | P3-2 readings (`--check` 0.01 mm, `--selftest` 1e-13), F13, start-pose decision; Eric approved | No | Applied |
 | B-P3-15 | §5.1 foot, §5.2, F13 | Flat contact face rigid on the tibia; trace point = centre of the flat face, Z 51.00 | Domed foot: spherical contact R 9.0 centred on F (Z 51.00); trace point = sphere centre; F path unchanged (240 below H), ground 249 below H at the start pose; ground clearance +9.0 | The flat face tilts -6 to -31 deg over each stance `[model]` and runs on its rim, 5.3 to 6.3 mm from the trace point; the sphere keeps the contact directly below F at any tilt or roll. Pins, motor tables, P2 force tables and vertical-load torques unchanged; sideways and friction loads gain a 9.0 mm lever arm. Eric approved, 30 December 2026 | No | Applied |
 | B-P3-16 | §5.1 foot, §5.2, §5.7, D-08, O16 | Domed foot: spherical contact R 9.0 centred on F; material open; sensor pocket in the foot | Soft treaded sole (flexible TPU, Shore 85A) on a T-rail of the tibia, one M3x8: round about F in the leg plane, R 9.0, crown R 16.0 across; sensor pocket in the rail, between rail and sole. F, start pose, ground 249 below H and ground clearance 193.25 unchanged at roll 0. Material to be confirmed before printing (O16) | More grip: a hard smooth dome touches over 0.4 mm² at the 2.36 kgf peak, the sole over 10 to 18 mm² `[model]`. Vertical-load torque of servos 1 and 2 and all tables unchanged; the contact shifts sideways by 0.8 mm at the crawl sway and 2.4 mm at 20 degrees of roll. Eric asked for the redesign and approved, 30 December 2026 | No | Applied |
+| B-P3-17 | §5.1 roll range; L4 O9 | "long link to roll servo mount 0.99 mm at +20 degrees" | "long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; blueprint roll sign)" | The CAD check used a right-hand roll about +X, the opposite of the §5.1 roll sign (+ = foot outboard). Eric approved, 1 January 2027 | No | Applied |
 
 ### L3. Decision register
 
@@ -450,7 +452,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | O6 | Battery and electronics positions | Chassis centre | P3-4 | Open |
 | O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
 | O8 | Roll mount screw positions | None | P7 | Open |
-| O9 | Minimum clearance, long link to roll mount | 0.99 mm at +20 degrees `[model]` (B-P3-14) | P3-3 (confirm in SolidWorks) | Open |
+| O9 | Minimum clearance, long link to roll mount | 0.99 mm at -20 degrees roll, foot inboard `[model]` (B-P3-14, sign corrected by B-P3-17) | P3-3 (confirm in SolidWorks) | Open |
 | O10 | Controller, sensors, operator link | None | P8 | Open |
 | O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
 | O12 | How close to a fire, and which material | Not PLA near heat | P7, P9 | Open |
