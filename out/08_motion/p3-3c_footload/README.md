@@ -62,3 +62,14 @@ rail underside (the sensor-pocket face), which sits 15° off horizontal at the s
 Inverting the readings gives a force of exactly 10.00 N at +15.0° only when servo 1 has the opposite sign to servo 2,
 so servo 1 should read with the opposite sign to the other two. Fix: set the force direction to the assembly Top Plane
 (vertical) instead of the default normal of the picked edge, and rerun.
+
+## Result, run 2 (1 Jan 2027): force direction = Top Plane (vertical) — PASS (confirmed by Eric)
+
+| Motor | Model | SolidWorks `[simulated]` | Error |
+|---|---|---|---|
+| Servo 1 | 301.4 N·mm | 301 | 0.1 % |
+| Servo 2 | 377.7 N·mm | 378 | 0.1 % |
+| Roll | 410.0 N·mm | 410 | 0.0 % |
+
+All three read with the same sign (Torque Z component), as predicted. The run 1 servo 1 sign was not checked before the
+study was rerun; the 15° explanation rests on the roll, which needs the upward part of the force to be 9.66 N.
