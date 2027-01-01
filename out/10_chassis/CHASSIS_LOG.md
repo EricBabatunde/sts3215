@@ -393,7 +393,7 @@ of the bolt holes and tabs, so **bolt preload on the 1.2 mm wall is not covered*
 
 | # | Flag | Recommendation |
 |---|---|---|
-| **C1** | **Rear knee crank hits the roll mount at inboard roll**: above 15.5° with the relieved RM-01B, above 10.5° with RM-01 | **RM-01B kept (Eric, 1 January 2027).** Limit the rear legs to 14° inboard (54 mm of foot travel): blueprint diff B-P3-20, still to be approved. Fallback: RM-01 and 9° (35 mm). The full 20° is not possible without changing the mount kit |
+| **C1** | **Rear knee crank hits the roll mount at inboard roll**: above 15.5° with the relieved RM-01B, above 10.5° with RM-01 | **RM-01B kept (Eric, 1 January 2027).** Limit the rear legs to 14° inboard (54 mm of foot travel): blueprint rev 1.11, B-P3-20. Fallback: RM-01 and 9° (35 mm). The full 20° is not possible without changing the mount kit |
 | C1b | RM-01B leaves 1.2 mm of wall beside the lower outboard ear bolt hole (rule 2.0) | **Accepted (Eric, 1 January 2027): keep the 14° relief.** Check the wall with bolt preload in P7 |
 | C2 | The nozzle allowance alone moves the centre of mass to +11.6 mm, past the 10 mm gate | Keep pump and strain relief at the rear, and set the touchdown from the final centre of mass (57.5 + offset) |
 | C3 | Ground clearance is 173.6 mm, 19.7 less than blueprint §5.2: RM-01 sits 12 mm lower than the rev4 mount, and the deck, tray and screw heads are below it | Accept; still far above the 20 mm step case |
@@ -417,12 +417,12 @@ of the bolt holes and tabs, so **bolt preload on the 1.2 mm wall is not covered*
 | C21 | CH-02 is one part used twice, so each copy carries the electronics holes of both ends | Accept |
 | C22 | Hose diameter 18 mm, strain relief and all reserve masses are `[assumed]` | Settle with O14 |
 
-## 11. Proposed blueprint diffs (blueprint not edited)
+## 11. Blueprint diffs (B-P3-20 and B-P3-30 applied in rev 1.11, the others proposed)
 
 | ID | Section | Old | New | Reason | Affects custom instructions? | State |
 |---|---|---|---|---|---|---|
-| B-P3-20 | §5.1 roll range | ±20°, inboard at most 15° at long reach (B-P3-13) | Add: **rear legs at most 14° inboard with roll mount RM-01B** (9° with the original RM-01) | Knee crank to roll mount and kit: 1.0 mm gap at 14° over the gait, 0.83 mm at the one stand-up pose 250 below, 67.5 ahead `[model]` | No | Proposed |
-| B-P3-30 | §5.2 roll servo assemblies; §5.6 | RM-01 | RM-01B: RM-01 with a relief for the rear knee cranks at both ends, 68.5 g; every interface as RM-01 | Eric asked for a relief, 1 January 2027 | No | Proposed |
+| B-P3-20 | §5.1 roll range | ±20°, inboard at most 15° at long reach (B-P3-13) | Add: **rear legs at most 14° inboard with roll mount RM-01B** (9° with the original RM-01) | Knee crank to roll mount and kit: 1.0 mm gap at 14° over the gait, 0.83 mm at the one stand-up pose 250 below, 67.5 ahead `[model]` | No | **Applied**, blueprint rev 1.11 |
+| B-P3-30 | §5.2 roll servo assemblies; §5.6 | RM-01 | RM-01B: RM-01 with a relief for the rear knee cranks at both ends, 68.5 g; every interface as RM-01 | Eric asked for a relief, 1 January 2027 | No | **Applied**, blueprint rev 1.11 |
 | B-P3-21 | §5.2 front to rear hub planes; hip axes; hub orientation | 210.3 mm; hips +95.15 / −115.15; midpoint 10 mm behind the centre | Hip to hip **215.60**; hips **+94.05 / −121.55** from the middle between the roll discs; midpoint **−13.75**; rear hub = MH-01 turned 180° about the axis through its top face | New hubs and RM-01; turned rear hub `[model]` | No | Proposed |
 | B-P3-22 | §5.2 structure; foot track | Two shoulder plates, rails and covers; track 188.0 | Frame CH-01 to CH-05: two bottom and two top halves, two bulkheads with the 625 bearings, battery tray, LiDAR stand. Track unchanged, 188.0 | Chassis rebuilt | No | Proposed |
 | B-P3-23 | §5.2 ground clearance | 193.25 mm | **173.6 mm** at the 240 mm stance (battery tray screw heads, 57.4 below the roll axis); hubs 195.0 | New RM-01, deck and tray `[model]` | No | Proposed |

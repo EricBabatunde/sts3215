@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.10 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.11 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -128,7 +128,7 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 - Eric's SolidWorks assembly has its origin on the roll axis: leg frame = SolidWorks frame + (0, 9.75, 10.0).
 - Start pose of the tables and motion studies (Eric, 27 December 2026): foot (104.05, -212.25, 51.00), hip 240 mm above the foot, foot 10 mm ahead of the hip; ground 249 mm below the hip (B-P3-15).
 - Closure: servo 1 alone never locks the linkage; servo 2 alone locks at +115 degrees from the start pose `[model]`. Interference, not closure, sets the working limits.
-- Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; roll sign as in the sign-convention table) `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`.
+- Roll range: +/-20 degrees with no interference `[model]` and in SolidWorks. Minimum clearance (O9): long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; roll sign as in the sign-convention table) `[model]`, with the links floating 0.30 above their seats; to be confirmed in SolidWorks in P3-3. **Limit (B-P3-13):** inboard roll at most 15 degrees when the foot is more than 240 mm below H or more than 67.5 mm ahead of it. At 250 mm below and 67.5 mm ahead, the long link touches the roll servo mount (RM-01) at 20 degrees inboard and is free up to 18.75 degrees `[model]`. **Rear legs (B-P3-20):** inboard roll at most 14 degrees with the roll servo mount RM-01B (9 degrees with the original RM-01), at every foot position. Beyond that the knee crank LG-01 meets the mount and its servo kit: at 14 degrees the gap is 1.0 mm over the gait and 0.83 mm at the stand-up pose 250 mm below and 67.5 mm ahead; first contact at 15.5 degrees `[model]`.
 - rev4 (CLS6336) values for the record: H (95.15, 24.25), C (115.15, -4.75), A (147.55, 8.40), Q (129.77, 49.73), P (62.75, 52.49), B (-14.10, -53.60), K (14.18, -77.45), F (108.18, -178.68); foot Z 53.77; start foot (122.24, -188.43).
 
 
@@ -141,6 +141,7 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 | Item | Value |
 |---|---|
 | Structure | Two shoulder plates (front and rear), top and bottom shoulder rails and covers, two side-mounted roll servo assemblies, each holding one front and one rear roll servo facing its hub |
+| Roll servo mount | RM-01B (B-P3-30): RM-01 with a relief for the rear knee cranks at both ends, 68.5 g `[model]`, solid PLA. One part serves both sides; roll axis, disc faces, servo seats, holes and body tabs as RM-01 |
 | Left to right roll axis spacing | 106.0 mm `[measured]` |
 | Front to rear hub planes | 210.3 mm `[measured]`, between the hubs' Right planes |
 | Roll axis above the chassis underside | 37.75 mm `[measured]` |
@@ -226,7 +227,7 @@ These figures leave out leg mass, inertia, friction, hose drag and nozzle thrust
 
 Per leg: roll servo assembly 97.92 g; motor assembly 168.19 g; leg linkage 200.05 g; SolidWorks limb total 468.29 g. These include 60 g per servo.
 
-**STS3215 mounts (B-P3-10, 26 December 2026)** `[model]`, CadQuery volume x 1.24 g/cm3, solid PLA, per robot: 4 motor hubs 186 g (old 180 g), 8 leg-servo mount kits 142 g (new), 2 roll servo mounts 140 g (old 73 g), 4 roll-servo mount kits 71 g (new): 539 g against 254 g, **+285 g**, about +0.6 kgf·cm on servo 1 rms. Weight reduction is planned for the whole limb assembly after the linkage rebuild.
+**STS3215 mounts (B-P3-10, 26 December 2026)** `[model]`, CadQuery volume x 1.24 g/cm3, solid PLA, per robot: 4 motor hubs 186 g (old 180 g), 8 leg-servo mount kits 142 g (new), 2 roll servo mounts 140 g (old 73 g), 4 roll-servo mount kits 71 g (new): 539 g against 254 g, **+285 g**, about +0.6 kgf·cm on servo 1 rms. Weight reduction is planned for the whole limb assembly after the linkage rebuild. **RM-01B (B-P3-30, 1 January 2027):** the 2 roll servo mounts become 137 g, so the total is 536 g, **+282 g** `[model]`.
 
 #### 5.7 Power, control and sensing (components chosen, not yet designed)
 
@@ -387,6 +388,7 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.11 | 1 January 2027 | Roll servo mount RM-01B with a relief for the rear knee cranks; rear legs at most 14 degrees inboard. B-P3-21 to B-P3-29 are proposed in `out/10_chassis/CHASSIS_LOG.md` and not applied | B-P3-20, B-P3-30 | Whole-robot static, sweep and roll checks with RM-01B `[model]`; SolidWorks check of a rear limb at 14 degrees still to do |
 | 1.10 | 1 January 2027 | Electronics and battery capacity recorded from the Bill of Engineering Materials; misplaced B-P3-18 row moved from L1 to L2 | B-P3-19 | None |
 | 1.9 | 1 January 2027 | P3-3 recorded as passed; O9 closed; §9.2 brought up to date | B-P3-18 | P3-3 a to e in SolidWorks `[simulated]`, L6 |
 | B-P3-19 | §5.7, D-19, O10 | Controller, IMU, camera or thermal sensing, operator link: not chosen. Battery 3S, capacity sized in P6 | Electronics as listed in §5.7 from the Bill of Engineering Materials (1 Jan 2027); battery 3S LiPo 5500 mAh; O10 open for the operator link only | Eric's bill of materials and decision, 1 January 2027 | No | Applied |
@@ -420,6 +422,8 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | B-P3-16 | §5.1 foot, §5.2, §5.7, D-08, O16 | Domed foot: spherical contact R 9.0 centred on F; material open; sensor pocket in the foot | Soft treaded sole (flexible TPU, Shore 85A) on a T-rail of the tibia, one M3x8: round about F in the leg plane, R 9.0, crown R 16.0 across; sensor pocket in the rail, between rail and sole. F, start pose, ground 249 below H and ground clearance 193.25 unchanged at roll 0. Material to be confirmed before printing (O16) | More grip: a hard smooth dome touches over 0.4 mm² at the 2.36 kgf peak, the sole over 10 to 18 mm² `[model]`. Vertical-load torque of servos 1 and 2 and all tables unchanged; the contact shifts sideways by 0.8 mm at the crawl sway and 2.4 mm at 20 degrees of roll. Eric asked for the redesign and approved, 30 December 2026 | No | Applied |
 | B-P3-17 | §5.1 roll range; L4 O9 | "long link to roll servo mount 0.99 mm at +20 degrees" | "long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; blueprint roll sign)" | The CAD check used a right-hand roll about +X, the opposite of the §5.1 roll sign (+ = foot outboard). Eric approved, 1 January 2027 | No | Applied |
 | B-P3-18 | L4 O9; L6 gate and results log; §9.2 status | O9 "to be confirmed in SolidWorks", Open; no P3-3 results | O9 closed: 0.99 mm at -20 degrees roll confirmed in SolidWorks. L6 gains the P3-3 results; P3-3 marked passed | P3-3 complete; Eric confirmed each stage and approved, 1 January 2027 | No | Applied |
+| B-P3-20 | §5.1 roll range | +/-20 degrees, inboard at most 15 degrees at long reach (B-P3-13) | Added: rear legs at most 14 degrees inboard with roll servo mount RM-01B (9 degrees with the original RM-01) | The rear knee crank LG-01 meets the roll servo mount beyond that `[model]`, `out/10_chassis/CHASSIS_LOG.md` section 7. Eric kept the 14 degree relief and approved, 1 January 2027 | No | Applied |
+| B-P3-30 | §5.2 roll servo mount, §5.6 | RM-01, 2 mounts 140 g | RM-01B: RM-01 with a relief for the rear knee cranks at both ends, 68.5 g each; every interface as RM-01. 1.2 mm of wall beside the lower outboard ear bolt accepted, to be checked with bolt preload in P7 | Eric asked for the relief and approved, 1 January 2027 | No | Applied |
 
 ### L3. Decision register
 
