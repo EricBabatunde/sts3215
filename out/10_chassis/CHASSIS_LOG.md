@@ -393,8 +393,8 @@ of the bolt holes and tabs, so **bolt preload on the 1.2 mm wall is not covered*
 
 | # | Flag | Recommendation |
 |---|---|---|
-| **C1** | **Rear knee crank hits the roll mount at inboard roll**: above 15.5° with the relieved RM-01B, above 10.5° with RM-01 | Use RM-01B and limit the rear legs to 14° inboard (54 mm of foot travel). Fallback: RM-01 and 9° (35 mm). The full 20° is not possible without changing the mount kit |
-| C1b | RM-01B leaves 1.2 mm of wall beside the lower outboard ear bolt hole (rule 2.0) | Accept: the bolt compresses it. Check it with bolt preload in P7, or set the relief to 12.5° |
+| **C1** | **Rear knee crank hits the roll mount at inboard roll**: above 15.5° with the relieved RM-01B, above 10.5° with RM-01 | **RM-01B kept (Eric, 1 January 2027).** Limit the rear legs to 14° inboard (54 mm of foot travel): blueprint diff B-P3-20, still to be approved. Fallback: RM-01 and 9° (35 mm). The full 20° is not possible without changing the mount kit |
+| C1b | RM-01B leaves 1.2 mm of wall beside the lower outboard ear bolt hole (rule 2.0) | **Accepted (Eric, 1 January 2027): keep the 14° relief.** Check the wall with bolt preload in P7 |
 | C2 | The nozzle allowance alone moves the centre of mass to +11.6 mm, past the 10 mm gate | Keep pump and strain relief at the rear, and set the touchdown from the final centre of mass (57.5 + offset) |
 | C3 | Ground clearance is 173.6 mm, 19.7 less than blueprint §5.2: RM-01 sits 12 mm lower than the rev4 mount, and the deck, tray and screw heads are below it | Accept; still far above the 20 mm step case |
 | C4 | The hub end faces are exactly 2.000 mm from bulkheads and top cover | Accept for now; recheck with the print allowances |

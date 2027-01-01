@@ -10,7 +10,7 @@ STATED: crank underside 25.40 outboard of the roll axis (leg_interface Z_SWEEP_M
 MEASURED [model]: lowest crank angle over the 60 gait and stand-up poses -16.64 deg (foot 250 below, 67.5 ahead of the
   hip); in the gait -15.98. The mount kit's own ear and nut (MK-02, MK-05) come within 1.0 of the crank at 14.09 deg,
   so a larger relief would gain nothing.
-CHOSEN [Default]: ROLL_DEG 14.0 of inboard roll with GAP 1.0 to the crank; WALL_MIN 2.0.
+CHOSEN: ROLL_DEG 14.0 of inboard roll (Eric); [Default]: GAP 1.0 to the crank; WALL_MIN 2.0.
 
 Features added after RM-01's (the same at both ends, so one part serves the right and, turned 180 about Y, the left side):
   7 crank pocket: one sketch on a plane tilted 14 deg about X, 24.40 from the roll axis, cut outward. Outline = the crank at
@@ -20,7 +20,7 @@ Features added after RM-01's (the same at both ends, so one part serves the righ
 BOTH ENDS: only the rear legs need it; the front end has it too, so that one part still serves both sides. The front legs'
   smallest gap to the mount (0.989, long link) does not change.
 WALLS: 1.20 left between the crank pocket and the lower outboard ear bolt hole (rule: 2.0), over the 3.0 under the ear seat.
-  The bolt clamps that wall in compression. ROLL_DEG 12.5 would keep about 2.0 there.
+  The bolt clamps that wall in compression. ROLL_DEG 12.5 would keep 2.13 there; Eric kept 14 deg, 1 January 2027.
 PRINT: as RM-01, upright on one flange face. The tilted pocket floor stands vertical; the lower opening's end (6.4 wide) bridges.
 """
 import math, os, sys
