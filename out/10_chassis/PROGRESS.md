@@ -17,3 +17,4 @@ Branch `chassis-build` (from `p3-4-left-chassis`), brief `docs/tasks/chassis_bri
 - **2027-01-01**: **CH-03 BULKHEAD** (two, 50.2 g each): 625 seats Ø16.0 line-to-line with a 2.0 lip, 2.00 clear of the hub end faces at every roll angle. No open issue.
 - **2027-01-01**: **CH-04 BATTERY_TRAY** (33.8 g): battery floor and bottom hatch in one, pack strapped to it, out through the belly with 8 M3 bolts and the electronics untouched.
 - **2027-01-01**: **CH-05 LIDAR_STAND** (25.5 g): LiDAR roof at Y 67 on four legs. Whole robot with the frame: 0 interferences at the start pose; RF and RR roll ±20°: 0 interferences, nearest 2.00 mm (hub to bulkhead, by design).
+- **2027-01-01**: **Whole-robot checks ready:** masses and centre of mass, crawl rerun with the new hips, ground clearance, LiDAR view, STEP assemblies (both rear limbs written and read back, 131 solids each) and renders. They run on the current frame and electronics; final numbers follow after the covers.
