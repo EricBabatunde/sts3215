@@ -11,3 +11,4 @@ Branch `chassis-build` (from `p3-4-left-chassis`), brief `docs/tasks/chassis_bri
 ## Log
 
 - **2027-01-01**: **Interface and skeleton robot.** `cad/chassis/robot_interface.py` (frames, placements, frame layout, bays) checks itself: hips at +94.05 / -121.55, BR-01 at ±(141.45..146.45). Four limbs and both roll assemblies, 674 bodies: 0 interferences at the start pose, all four hub bosses line-to-line on their roll discs `[model]`. Check harness (static, sweep, roll, keep-out map) runs against an empty frame. Open: C1.
+- **2027-01-01**: **Crawl options** `--hip-front` / `--hip-rear` in `scripts/crawl_stability.py`. Default output byte-identical; `leg_model.py --check` and `--selftest` unchanged.
