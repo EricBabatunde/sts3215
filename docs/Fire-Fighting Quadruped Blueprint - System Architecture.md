@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.8 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.9 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -300,7 +300,7 @@ Nothing purchased. CAD assemblies on Eric's computer: `rev1.5 leg assembly`, `mo
 
 #### 9.2 Current position (start here)
 
-Servo, battery voltage, stance and hub orientation are settled. **26 December 2026:** servo model, mount kits, motor hub (with the 625 bearing journal) and roll servo mount rebuilt in CadQuery with no interference; the leg linkage is being re-optimised (B-P3-09), weight reduction follows for the whole limb (B-P3-10). **Next was stage P3-1:** get the STS3215 CAD and rebuild the servo pockets, hub and roll mount around it. The four-leg tables wait for P3-3, because the pin positions will change.
+Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo model, mount kits, motor hub, roll servo mount, leg rebuilt in CadQuery), P3-2 (pins read, `leg_model.py` updated) and **P3-3 (one-limb regression in SolidWorks) passed on 1 January 2027** (L6). **Next is P3-4:** chassis frame, hip positions, masses and positions of battery, electronics, covers and hose, and the total centre of mass (O5 to O7). Weight reduction for the whole limb (B-P3-10) and FEA come later.
 
 #### Phase P3: chassis and ST3215 rework
 
@@ -386,7 +386,9 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.9 | 1 January 2027 | P3-3 recorded as passed; O9 closed; §9.2 brought up to date | B-P3-18 | P3-3 a to e in SolidWorks `[simulated]`, L6 |
 | 1.8 | 1 January 2027 | O9 sign corrected: the 0.99 mm minimum clearance is at -20 degrees roll (foot inboard), not +20 | B-P3-17 | P3-3 b in SolidWorks: 0.99 mm at all four -20 degree poses `[simulated]` |
+| B-P3-18 | L4 O9; L6 gate and results log; §9.2 status | O9 "to be confirmed in SolidWorks", Open; no P3-3 results | O9 closed: 0.99 mm at -20 degrees roll confirmed in SolidWorks. L6 gains the P3-3 results; P3-3 marked passed | P3-3 complete; Eric confirmed each stage and approved, 1 January 2027 | No | Applied |
 | 1.7 | 30 December 2026 | Soft slide-on sole with tread instead of the smooth dome; F, tables and vertical-load torques of servos 1 and 2 unchanged; foot material to be confirmed later (O16) | B-P3-16 | `--check`, `--selftest`, all limb checks `[model]` |
 | 1.6 | 30 December 2026 | Domed foot: sphere R 9.0 centred on F; pins, tables and vertical-load torques unchanged | B-P3-15 | `--check`, `--selftest` after the script work |
 | 1.5 | 27 December 2026 | STS3215 limb pins read (P3-2); foot Z at the contact-face centre; new start pose 240 below H, 10 ahead | B-P3-14 | P3-2 gates (`--check`, `--selftest`) |
@@ -452,7 +454,7 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | O6 | Battery and electronics positions | Chassis centre | P3-4 | Open |
 | O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
 | O8 | Roll mount screw positions | None | P7 | Open |
-| O9 | Minimum clearance, long link to roll mount | 0.99 mm at -20 degrees roll, foot inboard `[model]` (B-P3-14, sign corrected by B-P3-17) | P3-3 (confirm in SolidWorks) | Open |
+| O9 | Minimum clearance, long link to roll mount | 0.99 mm at -20 degrees roll, foot inboard `[model]` (B-P3-14, sign corrected by B-P3-17); confirmed 0.99 mm in SolidWorks, P3-3 b `[simulated]` | P3-3 | Closed 1 January 2027 (B-P3-18) |
 | O10 | Controller, sensors, operator link | None | P8 | Open |
 | O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
 | O12 | How close to a fire, and which material | Not PLA near heat | P7, P9 | Open |
@@ -485,6 +487,11 @@ Servo, battery voltage, stance and hub orientation are settled. **26 December 20
 | P1 interference, 12 poses | 6 Dec 2026 | None at +/-20 degrees roll. A first inspection had reported contact; Eric found that set-up was flawed | Eric's inspection |
 | P2 torque runs, gravity on | 7 Dec 2026 | Table below | Torque exports |
 | P3 chassis readings | 13 Dec 2026 | §5.2 | Screenshots |
+| P3-3 a sign test, STS3215 limb | 1 Jan 2027 | Whole trace 0.005 mm rms, 0.009 mm max; all three motor signs as the model | `out/08_motion/p3-3a_signtest/` |
+| P3-3 b interference, 12 poses at roll -20, 0, +20 degrees | 1 Jan 2027 | 0 interferences; trace 0.004 mm rms; minimum clearance 0.99 mm, long link to roll mount at -20 degrees (O9) | `out/08_motion/p3-3b_poses/` |
+| P3-3 c foot load, 10 N at the start pose | 1 Jan 2027 | Servo 1 301, servo 2 378, roll 410 N·mm, against 301.4, 377.7, 410.0 predicted | `out/08_motion/p3-3c_footload/` |
+| P3-3 d gait trace, stride 115, duty 0.8 | 1 Jan 2027 | Planar 0.001 mm max at the table rows; with ±25 mm sway 0.0009 mm max (3-D) | `out/08_motion/p3-3d_gait/`, `p3-3d_gait_sway/` |
+| P3-3 e soft-start torque, crawl load of the right-front foot (peak 2.35 kgf), ±25 mm sway | 1 Jan 2027 | Gravity off: rms within 0.2 % of the model on all three motors. Gravity on, masses from Eric's CAD (moving mass 397.6 g, servo 55.07 g `[assumed]`): table below | `out/08_motion/p3-3e_softstart/` |
 
 P2 torque, old stance, peak / rms in kgf·cm `[simulated]`:
 
@@ -497,6 +504,14 @@ P2 torque, old stance, peak / rms in kgf·cm `[simulated]`:
 | 2.25 kgf, 30 mm sway | 23.9 / 17.7 | 19.3 / 10.6 | 15.4 / 9.4 |
 
 The simulation read 1 to 7% below the model on servos 1 and 2 and 7 to 14% below on the roll, so the model is slightly cautious.
+
+P3-3 e torque, STS3215 limb, 4.5 kg crawl, gravity on, peak / rms over the last cycle in kgf·cm `[simulated]` (limits 24 / 10):
+
+| Servo 1 | Servo 2 | Roll |
+|---|---|---|
+| 10.24 / 5.30 | 8.39 / 4.65 | 14.31 / 7.28 |
+
+Sway at the table generator's default phase `[Default]`, no side force; the roll figure is to be repeated with the P4-1 sway pattern.
 
 ### L7. Change-impact matrix
 

@@ -1,6 +1,6 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 1 January 2027 | **Blueprint revision:** 1.8 | **Stage:** P3-3, regression on one limb. P3-3 a (sign test), b (12 held poses), c (10 N foot load), d (gait trace, planar and with sway) and e (soft-start torque) passed: P3-3 is complete; next is P3-4 (full mass and centre of mass)
+**Date:** 1 January 2027 | **Blueprint revision:** 1.9 | **Stage:** P3-3, regression on one limb. P3-3 a (sign test), b (12 held poses), c (10 N foot load), d (gait trace, planar and with sway) and e (soft-start torque) passed: P3-3 is complete; next is P3-4 (full mass and centre of mass)
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 
