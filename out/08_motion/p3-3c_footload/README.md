@@ -71,5 +71,7 @@ so servo 1 should read with the opposite sign to the other two. Fix: set the for
 | Servo 2 | 377.7 N·mm | 378 | 0.1 % |
 | Roll | 410.0 N·mm | 410 | 0.0 % |
 
-All three read with the same sign (Torque Z component), as predicted. The run 1 servo 1 sign was not checked before the
+Correction (1 Jan 2027, from P3-3 e): SolidWorks reports the component along the global axis, and servo 1 turns +
+clockwise while servo 2 turns + anticlockwise, so servo 2 reads with the opposite sign to servo 1 for loads that push
+both in their + direction. "Same sign on all three" in the expectation above holds in the motors' own + directions only. The run 1 servo 1 sign was not checked before the
 study was rerun; the 15° explanation rests on the roll, which needs the upward part of the force to be 9.66 N.

@@ -86,3 +86,34 @@ The planar set gives servo 1 10.0 / 5.3, servo 2 7.9 / 4.6, roll 9.6 / 5.5, the 
   all three as in P3-3 c.
 - **Run 2** (gravity on): on every motor, peak at most **24** and rms at most **10** kgf·cm over 4.5 to 8.5 s. The
   difference from run 1 is the weight and inertia of the leg and hub; record it.
+
+## Results (1 Jan 2027) — PASS
+
+Exports: `*run1.csv` (gravity off), `*run2.csv` (gravity on), Motor Torque in N·mm at 0.01 s. RotaryMotor1 = roll,
+RotaryMotor2 = servo 1, RotaryMotor3 = servo 2. SolidWorks reports the component along the global axis: servo 1 turns
++ clockwise and servo 2 + anticlockwise, so a load that pushes both in their + direction shows with opposite signs
+(servo 2 negative here). Signs below are in each motor's + direction.
+
+### Run 1, gravity off: load check against `ss_expected_torque.csv` (sway columns)
+
+| Motor | Rms, model (4.5–8.5 s) | Rms, SolidWorks | Rms error | Correlation | Largest error away from force steps |
+|---|---|---|---|---|---|
+| Servo 1 | 482.0 N·mm | 481.4 | −0.1 % | 0.9994 | 20 N·mm (3.4 %) |
+| Servo 2 | 443.3 N·mm | 443.1 | −0.04 % | 0.9994 | 14 N·mm (3.2 %) |
+| Roll | 650.5 N·mm | 651.8 | +0.2 % | 0.9996 | 17 N·mm (2.9 %) |
+
+The larger errors (up to 73 N·mm) sit within 0.08 s of the 16 force steps, where SolidWorks' Akima curve rounds and
+overshoots the step the expected file draws straight. Peaks read 2 to 4 % high for the same reason (servo 1 941.7 against
+913.6 N·mm, servo 2 804.9 / 788.8, roll 1322.1 / 1266.5), so run 2's peaks are on the safe side.
+
+### Run 2, gravity on, Eric's masses: the P3-3 e pass `[simulated]`
+
+| Motor | Peak (kgf·cm) | Rms 4.5–8.5 s (kgf·cm) | Limits | Weight and inertia (run 2 − run 1), mean |
+|---|---|---|---|---|
+| Servo 1 | 10.24 at 5.87 s | 5.30 | 24 / 10 | +0.45 kgf·cm (43.7 N·mm) |
+| Servo 2 | 8.39 at 8.14 s | 4.65 | 24 / 10 | +0.16 kgf·cm (15.8 N·mm) |
+| Roll | 14.31 at 4.87 s | 7.28 | 24 / 10 | +0.76 kgf·cm (74.1 N·mm) |
+
+All within limits. Roll has the least margin: rms at 73 % of the limit, peak at 60 %. Basis: 4.5 kg robot, the
+right-front foot's crawl load (peak 2.35 kgf), ±25 mm sway at the table's default phase, no side force, servo mass
+55.07 g material-derived `[assumed]`, leg and hub masses from Eric's CAD.
