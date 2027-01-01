@@ -1,0 +1,258 @@
+{
+ "rows": [
+  [
+   -20,
+   "ref",
+   0.9887563973883874,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -20,
+   "gait 32",
+   0.9887563973883966,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -20,
+   "gait 00",
+   0.9887563973883927,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -20,
+   "gait 36",
+   0.9887563973883955,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -15,
+   "ref",
+   3.915685535907673,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -15,
+   "gait 32",
+   3.9156855359076785,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -15,
+   "gait 00",
+   3.9156855359076816,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -15,
+   "gait 36",
+   3.915685535907682,
+   "LG-04B_LONG_LINK_623ZZ",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   -10,
+   "ref",
+   null,
+   null,
+   null
+  ],
+  [
+   -10,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   -10,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   -10,
+   "gait 36",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "ref",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "gait 36",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "ref",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 36",
+   null,
+   null,
+   null
+  ],
+  [
+   5,
+   "ref",
+   5.3798057801579535,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   5,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   5,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   5,
+   "gait 36",
+   5.939556455049244,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   10,
+   "ref",
+   4.18780263546294,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   10,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   10,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   10,
+   "gait 36",
+   5.468456709446866,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   15,
+   "ref",
+   3.919619165791631,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   15,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   15,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   15,
+   "gait 36",
+   5.542728964631129,
+   "LG-03L_ROCKER_LEFT",
+   "R/MK-02_STS3215_MOUNT"
+  ],
+  [
+   20,
+   "ref",
+   4.43682946013861,
+   "LG-03L_ROCKER_LEFT",
+   "RM-01_ROLL_SERVO_MOUNT"
+  ],
+  [
+   20,
+   "gait 32",
+   5.741935017310854,
+   "LG-03L_ROCKER_LEFT",
+   "R/MK-02_STS3215_MOUNT"
+  ],
+  [
+   20,
+   "gait 00",
+   5.8259295418009,
+   "LG-03L_ROCKER_LEFT",
+   "R/MK-02_STS3215_MOUNT"
+  ],
+  [
+   20,
+   "gait 36",
+   5.506956335493286,
+   "LG-03L_ROCKER_LEFT",
+   "R/MK-02_STS3215_MOUNT"
+  ]
+ ],
+ "clashes": [],
+ "ok": true
+}

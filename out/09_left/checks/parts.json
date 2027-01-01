@@ -1,0 +1,30 @@
+[
+ {
+  "part": "LG-01L_KNEE_CRANK_LEFT",
+  "right": "LG-01_KNEE_CRANK",
+  "volume": 5289.813855936795,
+  "mass_g": 6.559369181361626,
+  "ok": true
+ },
+ {
+  "part": "LG-03L_ROCKER_LEFT",
+  "right": "LG-03_ROCKER",
+  "volume": 15489.743996333675,
+  "mass_g": 19.207282555453755,
+  "ok": true
+ },
+ {
+  "part": "LG-05L_FEMUR_LEFT",
+  "right": "LG-05_FEMUR",
+  "volume": 33201.08521820036,
+  "mass_g": 41.16934567056845,
+  "ok": true
+ },
+ {
+  "part": "LG-06L_TIBIA_LEFT",
+  "right": "LG-06_TIBIA",
+  "volume": 56435.21315513701,
+  "mass_g": 69.97966431236989,
+  "ok": true
+ }
+]
