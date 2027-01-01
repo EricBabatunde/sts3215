@@ -56,7 +56,7 @@ integrated and 5.00° as displacement; 15.05° at 2.5 s against 15.00° integrat
 All three motor directions are correct. Eric found the roll motor showing Displacement; re-selecting Displacement and reloading
 the table fixed it (run 2), so the setting had not taken effect in run 1.
 
-## Result, run 2 (1 Jan 2027): `signtest Trace Path2.csv` — PASS
+## Result, run 2 (1 Jan 2027): `signtest Trace Path2.csv` — PASS (P3-3 a closed, confirmed by Eric)
 
 Roll motor Displacement re-selected and the table reloaded; nothing else changed.
 

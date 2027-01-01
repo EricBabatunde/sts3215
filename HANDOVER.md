@@ -1,6 +1,6 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 30 December 2026 | **Blueprint revision:** 1.7 | **Stage:** P3-3, regression on one limb. First Eric rebuilds the new foot (LG-08) and ankle (LG-06) in SolidWorks
+**Date:** 1 January 2027 | **Blueprint revision:** 1.7 | **Stage:** P3-3, regression on one limb. P3-3 a (sign test) passed; P3-3 b (12 held poses) is next
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 
@@ -216,7 +216,9 @@ The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/
 
 1. **Eric:** rebuild LG-08 and the ankle of LG-06 in SolidWorks from `out/07_leg/FOOT_REBUILD.md`, and check the volumes and the trace point given there.
 2. **Eric:** fit both in the limb and run Interference Detection. Expect contact only.
-3. **Then P3-3** (section 6.3): sign test, 12-pose interference, 10 N foot load, gait trace, soft-start torque runs. The tables come from 6.4; none are in the repository yet.
+3. **Then P3-3** (section 6.3): sign test, 12-pose interference, 10 N foot load, gait trace, soft-start torque runs. Tables and results live in `out/08_motion/`, one folder per stage with a README of run settings.
+   - **P3-3 a passed, 1 January 2027:** whole trace 0.005 mm rms, 0.009 mm max [simulated]; all three motor signs as the model. Run 1 failed because the roll motor ran as Velocity although the dialog showed Displacement: re-select the value type and reload the table after editing a motor.
+   - **P3-3 b tables written:** `out/08_motion/p3-3b_poses/`, 18.5 s.
 4. Merge pull request 2, then `servo-covers-featureworks` into `main`, when Eric has reviewed them.
 
 ## 6. Simulation and motion studies
@@ -249,7 +251,7 @@ Positive directions on the right leg: servo 1 clockwise and servo 2 anticlockwis
 | Stage | Study | Pass |
 |---|---|---|
 | P3-2 | Read all eight pins, foot X, Y, Z and roll axis in one sitting; update `leg_model.py` | `--check` within about 0.4 mm; `--selftest` about 1e-13 |
-| P3-3 a | Staged sign test, 11 s | Foot reaches the three predicted positions |
+| P3-3 a | Staged sign test, 11 s | Foot reaches the three predicted positions. **Passed 1 January 2027: 0.005 mm rms, 0.009 mm max** |
 | P3-3 b | 12 held poses, roll -20°, 0°, +20° | No interference; minimum clearance recorded |
 | P3-3 c | 10 N foot load, motors held | Torques match the model |
 | P3-3 d | Gait trace at the 240 mm stance | Within 0.5 mm of the prediction |
