@@ -40,3 +40,16 @@ The run starts at mid-stance with the foot already moving backwards at 36 mm/s; 
 ## Pass
 
 Whole trace within 0.5 mm of the model path; both cycles identical.
+
+## Result, run 1 (1 Jan 2027): `s115_duty80 planar Trace Path1.csv` — PASS (confirmed by Eric)
+
+801 points, 0.01 s apart. `[simulated]` against `[model]`:
+
+| Check | Result |
+|---|---|
+| Foot at the 201 table rows | 0.000 mm rms, 0.001 mm max |
+| Z | 41.0000 throughout |
+| Stance line | Y −222.03 to −221.99: flat to 0.039 mm (the Akima curve between 0.04 s rows; 0.0001 mm at the rows) |
+| Swing lift | 25.001 mm |
+| Cycle 1 against cycle 2 | 0.0001 mm |
+| Lift-off, top of swing, touchdown, both cycles | within 0.001 mm |
