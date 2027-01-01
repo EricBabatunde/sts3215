@@ -42,5 +42,6 @@ Not comparable with the rev4 result (0.822 / 0.916 / 0.418 N·m): that leg was l
 ## Pass
 
 Each motor torque within 5 % of the prediction (the rev4 leg gave 0.1 % on servos 1 and 2 and 5 % on roll).
-A 2 to 3 times larger servo torque usually means the force is not at F or not vertical; a roll torque near zero means
-the force sits on the leg plane instead of at F.
+A servo torque far off usually means the force is not at F or not vertical. The roll torque is 10 N times the
+application point's Z in your frame: 0.41 N·m at Z 41.00 (the leg mid-plane). Another value means the force sits on a
+face at another Z, for example the foot's outboard face.
