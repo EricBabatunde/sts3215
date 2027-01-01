@@ -25,7 +25,7 @@ Usage:
     python leg_model.py --check          # measured vs stated lengths
     python leg_model.py --selftest       # FK/IK round trip
     python leg_model.py --stride 115 --sway 25        # crawl gait tables from the start pose (GAIT defaults)
-    python leg_model.py --signtest | --poses | --p2force 2.36 | --softstart   # P3-3 test tables
+    python leg_model.py --signtest | --poses | --footload 10 | --p2force 2.36 | --softstart   # P3-3 test tables
     python leg_model.py                  # search the longest D-path stride (duty 0.5), write CSVs
 Every table starts at START_FOOT (mid-stance of the decided crawl since P3-2). --duty, --stride, --lift, --period,
 --start-foot, --start-phase, --loads, --roll-deg and --ease override the defaults.
@@ -544,6 +544,23 @@ def softstart_tables(prefix, ease=1.0, cycles=2, period=None, duty=None, stride=
     return T
 
 
+def foot_load_test(prefix, newtons=10.0, T=1.0, dt=0.05):
+    """P3-3 c: all three motors held at the start pose (all-zero table, T s) with a constant upward force on F.
+    Writes <prefix>_hold_zero.csv and returns the static torques (N*m) the load puts on each motor, in that motor's
+    positive direction (servo 1, servo 2, roll). The motor holds the opposite. Vertical load: independent of FOOT_R."""
+    ts = np.arange(0, T + 1e-9, dt)
+    with open(f"{prefix}_hold_zero.csv", "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\r\n")
+        for t in ts:
+            w.writerow([f"{clean(t):.4f}", "0.0000"])
+    leg = Leg()
+    th = np.array(leg.ik(np.array(START_FOOT, float)))
+    t = static_torque_kgfcm(leg, th, newtons / 9.80665) * 9.80665 / 100          # J^T R, world angles, N*m
+    F = leg.fk(*th)["F"]
+    m_roll = -(FOOT_Z - ROLL_Z) * newtons / 1000.0        # right-hand moment about +X of an upward force at F
+    return T, np.array([S1 * t[0], S2 * t[1], ROLL_SIGN * m_roll]), F
+
+
 def clean(x, nd=4):
     return round(float(x), nd) + 0.0           # +0.0 turns -0.0 into 0.0
 
@@ -642,6 +659,8 @@ if __name__ == "__main__":
                     help="write the P2 foot-force table (kgf per foot in stance) and the expected static torques")
     ap.add_argument("--poses", action="store_true",
                     help="write interference-inspection tables: 12 poses (4 gait poses x roll -20, 0, +20 deg), each held for 1 s")
+    ap.add_argument("--footload", type=float, default=None, metavar="N",
+                    help="P3-3 c: write an all-zero hold table and print the static motor torques for N newtons up at F")
     ap.add_argument("--signtest", action="store_true",
                     help="write a staged +10 deg test of the roll, servo 1 and servo 2 directions, plus the expected foot positions")
     ap.add_argument("--lift", type=float, default=None, help=f"foot lift (mm); default {GAIT['lift']:g}")
@@ -694,6 +713,13 @@ if __name__ == "__main__":
         print(f"pose tables written with prefix {a.prefix}; run the study for {T:.1f} s")
         for (i, label, tt, h0, h1, d1, d2, r) in sched:
             print(f"  pose {i:2d} {label:16s} hold {h0:5.2f}-{h1:5.2f} s  servo1 {d1:+6.2f}  servo2 {d2:+6.2f}  roll {r:+5.1f}")
+        raise SystemExit
+    if a.footload is not None:
+        T, tq, F = foot_load_test(a.prefix, a.footload)
+        print(f"hold table written: {a.prefix}_hold_zero.csv (all three motors); run the study for {T:.1f} s")
+        print(f"  force {a.footload:g} N upward (+Y) at F = ({F[0]:.2f}, {F[1]:.2f}, {FOOT_Z:.2f}) model frame, roll 0, gravity off")
+        for name, v in zip(("servo 1", "servo 2", "roll"), tq):
+            print(f"  {name:7s} load torque {v:+.4f} N*m ({v / 0.0980665:+.2f} kgf*cm) in the motor's + direction; the motor holds {-v:+.4f}")
         raise SystemExit
     if a.signtest:
         T, out = sign_test(a.prefix)
