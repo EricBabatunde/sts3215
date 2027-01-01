@@ -1,0 +1,98 @@
+{
+ "scan": 96.8,
+ "lowest_modelled": [
+  77.23649233694852,
+  "RR-LG-02_SHORT_LINK",
+  "stand dx67.5 h160, roll outboard 20"
+ ],
+ "lowest_with_reserves": [
+  88.0,
+  "NOZZLE_MOUNT_ZONE (reserve)",
+  ""
+ ],
+ "limbs": [
+  [
+   77.23649233694852,
+   "RF-LG-02_SHORT_LINK",
+   "stand dx67.5 h160, roll outboard 20"
+  ],
+  [
+   77.23649233694852,
+   "LF-LG-02_SHORT_LINK",
+   "stand dx67.5 h160, roll outboard 20"
+  ],
+  [
+   77.23649233694852,
+   "RR-LG-02_SHORT_LINK",
+   "stand dx67.5 h160, roll outboard 20"
+  ],
+  [
+   77.23649233694852,
+   "LR-LG-02_SHORT_LINK",
+   "stand dx67.5 h160, roll outboard 20"
+  ]
+ ],
+ "bodies": [
+  [
+   88.0,
+   "NOZZLE_MOUNT_ZONE (reserve)",
+   ""
+  ],
+  [
+   87.0,
+   "HOSE_CORRIDOR (reserve)",
+   ""
+  ],
+  [
+   87.0,
+   "HOSE_ENTRY_STRAIN_RELIEF (reserve)",
+   ""
+  ],
+  [
+   70.5,
+   "CF-01_SCREW_M2P5x6_BUTTON-LIDAR-1",
+   ""
+  ],
+  [
+   70.5,
+   "CF-01_SCREW_M2P5x6_BUTTON-LIDAR-2",
+   ""
+  ],
+  [
+   70.5,
+   "CF-01_SCREW_M2P5x6_BUTTON-LIDAR-3",
+   ""
+  ],
+  [
+   70.5,
+   "CF-01_SCREW_M2P5x6_BUTTON-LIDAR-4",
+   ""
+  ],
+  [
+   69.0,
+   "CV-01_TOP_COVER",
+   ""
+  ],
+  [
+   69.0,
+   "CF-04_SCREW_M3x8_COUNTERSUNK-TOP-1",
+   ""
+  ],
+  [
+   69.0,
+   "CF-04_SCREW_M3x8_COUNTERSUNK-TOP-2",
+   ""
+  ],
+  [
+   69.0,
+   "CF-04_SCREW_M3x8_COUNTERSUNK-TOP-3",
+   ""
+  ],
+  [
+   69.0,
+   "CF-04_SCREW_M3x8_COUNTERSUNK-TOP-4",
+   ""
+  ]
+ ],
+ "ok": true
+}

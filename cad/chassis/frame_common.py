@@ -1,4 +1,4 @@
-"""Shared helpers of the frame parts CH-01 to CH-05 (agent A).
+"""Shared helpers of the frame parts CH-01 to CH-05.
 
 Flat parts are sketched in a LOCAL frame (XY = sketch plane, +Z = extrude direction) with the leg's line-and-arc tools
 (leg/outline.py, leg/leg_common.py) and turned into the robot frame as the last step:

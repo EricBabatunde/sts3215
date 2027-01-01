@@ -4,7 +4,7 @@ No rev4 counterpart.
 ROBOT FRAME, its only place.
 STATED (robot_interface): centre X -24; roof Y 63..67, X -56..8, |Z| <= 48; legs |Z| 44..48; feet on the deck (Y 20.75), bolts
   (-39 / -9, +-45), M3x8 into nuts in CH-02; top cover bolts (-51 / 3, +-39) into nuts in the roof; underside clear above
-  Y 62 (DECK_BAY). RPLIDAR C1 [datasheet via agent B's electronics notes]: 4 x M2.5 on 43 x 43, at most 4.0 into the C1.
+  Y 62 (DECK_BAY). RPLIDAR C1: 4 x M2.5 on 43 x 43 [assumed: two community projects, not Slamtec's drawing], at most 4.0 into the C1 [datasheet].
 CHOSEN [Default]: feet 3.0 thick, legs 8 x 4 with a 6 x 45 deg gusset under the roof, roof rim 8 and webs 7 wide.
 
 Features (build order):

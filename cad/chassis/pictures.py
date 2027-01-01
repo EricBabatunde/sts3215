@@ -124,12 +124,12 @@ def near(x0, x1, y0=-999, y1=999):
 def main():
     out, have = [], {b.kind for b in B.chassis_bodies()}
     s = Scene(items())
-    out.append(sheet("ROBOT_VIEWS", [(n, s.shot(v, u, zoom=1.5)) for n, v, u in VIEWS4], title="Four-leg robot at the start pose"))
+    out.append(sheet("ROBOT_VIEWS", [(n, s.shot(v, u, zoom=1.5 if sum(map(bool, v)) == 1 else 1.28)) for n, v, u in VIEWS4], title="Four-leg robot at the start pose"))
     ex = [("rear right, above", (-0.75, 0.55, 0.9), (0, 1, 0)), ("from below", (0.45, -1.0, 0.55), (0, 1, 0))]
     if "covers" in have:
         s2 = Scene(items(skip=("covers",)))
-        out.append(sheet("ROBOT_COVERS_OFF", [(n, s2.shot(v, u, zoom=1.5)) for n, v, u in VIEWS4[:1] + VIEWS4[2:] + ex[:1]], title="Covers off"))
-    out.append(sheet("ROBOT_REAR_AND_BELOW", [(n, s.shot(v, u, zoom=1.5)) for n, v, u in ex]))
+        out.append(sheet("ROBOT_COVERS_OFF", [(n, s2.shot(v, u, zoom=1.5 if sum(map(bool, v)) == 1 else 1.28)) for n, v, u in VIEWS4[:1] + VIEWS4[2:] + ex[:1]], title="Covers off"))
+    out.append(sheet("ROBOT_REAR_AND_BELOW", [(n, s.shot(v, u, zoom=1.5 if sum(map(bool, v)) == 1 else 1.28)) for n, v, u in ex]))
     chassis = lambda b: b.kind in ("frame", "electronics", "battery")
     roll = lambda b: b.kind == "roll"
     s3 = Scene(items(only=(chassis, roll), ghost=("roll",)))

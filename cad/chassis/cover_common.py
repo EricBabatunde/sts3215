@@ -1,4 +1,4 @@
-"""Shared helpers of the cover parts CV-01 to CV-06 (agent D).
+"""Shared helpers of the cover parts CV-01 to CV-06.
 
 Everything is modelled in the robot frame. Sketches are closed line-and-arc outlines (frame_common.rounded / rect), extruded along
 one robot axis:  px(profile (Z, Y), x0, x1)   py(profile (X, Z), y0, y1)   pz(profile (X, Y), z0, z1)

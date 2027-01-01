@@ -18,7 +18,7 @@ ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
 RHO_PLA = 1.24e-3                                    # g/mm3, solid PLA [assumed]
 EXTRA = ("rear_checks", "mass_checks", "assembly")   # modules that register more stages in RUN, if they exist
 STAGES = ["iface", "keepout", "parts:frame", "parts:electronics", "parts:covers", "static",
-          *[f"sweep:{l}" for l in LIMBS], *[f"roll:{l}" for l in LIMBS]]
+          *[f"sweep:{l}" for l in LIMBS], *[f"roll:{l}" for l in LIMBS], "legs"]
 label = lambda m: f"{m.PN}_{m.NAME}"
 
 
@@ -123,7 +123,36 @@ def stage_roll(limb):
     return _pass("roll", limb, B.roll_cases(limb), True, True, "roll +-20 deg")
 
 
-RUN = dict(iface=stage_iface, keepout=stage_keepout, parts=stage_parts, static=stage_static, sweep=stage_sweep, roll=stage_roll)
+def stage_legs(_):
+    """extra: front leg against rear leg of one side, every pair of the 40 gait poses, both at the same inboard roll."""
+    import numpy as np
+    from chassis import robot as B
+    P = [(n, p) for n, p in B.M.poses() if n.startswith("gait")]
+    out, ok = [], True
+    with B.sweep_slot():
+        for roll in (0, 9, 20):                       # deg inboard: right-hand about +X on the right side
+            side = []
+            for l in ("RF", "RR"):
+                bs = [b for b in B.movers(l, leg=True, hub=False) if b.mod.PN[:2] in ("LG", "LF")]
+                side.append([(b, n, m[b.group] @ b.p) for n, m in ((n, B.motion(l, p, roll)) for n, p in P) for b in bs])
+            bx = [[np.array(v) for v in zip(*(B.aabb(b.geo, t) for b, _, t in s))] for s in side]
+            g = np.linalg.norm(np.maximum(0, np.maximum(bx[0][0][:, None] - bx[1][1][None], bx[1][0][None] - bx[0][1][:, None])), axis=2)
+            best = (np.inf,)
+            for k in np.argsort(g, axis=None):
+                i, j = np.unravel_index(k, g.shape)
+                if g[i, j] >= best[0]:
+                    break
+                a, c = side[0][i], side[1][j]
+                d = B.mesh_distance(a[0], a[2], c[0], c[2])
+                if d < best[0]:
+                    best = (d, a[0].name, a[1], c[0].name, c[1])
+            ok &= say(best[0] >= R.CLEAR, f"front against rear leg, {roll} deg inboard: at least {best[0]:.2f} mm, {best[1]} ({best[2]}) | {best[3]} ({best[4]})")
+            out.append([roll, *best])
+    save("legs", dict(rows=out, ok=ok))
+    return ok
+
+
+RUN = dict(legs=stage_legs, iface=stage_iface, keepout=stage_keepout, parts=stage_parts, static=stage_static, sweep=stage_sweep, roll=stage_roll)
 
 
 def load_extra():
