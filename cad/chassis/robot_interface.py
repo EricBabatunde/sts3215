@@ -84,10 +84,11 @@ BOT_RIB_Y1 = -43.00                                             # highest rib of
 TOP_DECK = dict(x_wide=58.0, z_wide=50.0, x_core=72.0, z_core=32.0)
 BEAM_Z = 12.5                                                   # cable keep-outs roll in to |Z| 15.5 at X 100..116
 LAP_X = 16.0                                                    # lap tongue reaches this far past X 0
-LAP_BOLTS_TOP = [(sx * 8.0, sz * z) for sx in (1, -1) for sz in (1, -1) for z in (10.0, 22.0)]   # (X, Z)
-LAP_BOLTS_BOT = [(sx * 8.0, sz * z) for sx in (1, -1) for sz in (1, -1) for z in (34.0, 44.0)]
+LAP_BOLTS_TOP = [(-s * 8.0, s * z) for s in (1, -1) for z in (10.0, 22.0)]   # (X, Z): the front half's tongue is at Z > 0,
+# the rear half's at Z < 0, so each side has one row
+LAP_BOLTS_BOT = [(-s * 8.0, s * z) for s in (1, -1) for z in (34.0, 44.0)]
 # bulkhead joints: M3 along X from outside into nuts captive in the end blocks of the halves; (Y, Z)
-END_BLOCK = dict(x=14.0, z_top=16.0, z_bot=31.0)                # solid ends of the halves: X (142.45 - 14)..142.45
+END_BLOCK = dict(x=9.0, z_top=16.0, z_bot=31.0)                # solid ends of the halves: X (142.45 - 9)..142.45
 BULK_BOLTS_TOP = [(y, s * 10.5) for y in (15.85, 7.65) for s in (1, -1)]      # nut flats normal to Y: 2.05 walls
 BULK_BOLTS_BOT = [(-47.87, s * z) for z in (10.0, 25.0) for s in (1, -1)]
 # accessory holes in the bulkhead (both ends the same): nut pocket on the inner face, bolt from outside; (Y, Z)
@@ -101,14 +102,14 @@ PACK_Y0 = BOT_Y[0]                                              # stands on the 
 PACK_BOX = (PACK_X - 69.25, PACK_X + 69.25, PACK_Y0, PACK_Y0 + 38.8, -23.45, 23.45)
 BAY = (PACK_X - 70.5, PACK_X + 70.5, PACK_Y0, PACK_Y0 + 41.0, -24.5, 24.5)   # 141 x 41 x 49 interior
 DECK_OPENING = dict(x=77.0, z=27.0)                             # half sizes, symmetric, through both bottom halves
-TRAY = dict(x=86.0, z=30.0, ear_z=37.5, y=(BOT_Y[0] - 3.0, BOT_Y[0]), stop_y1=-43.3)     # stops at the pack ends stay under the hub
+TRAY = dict(x=81.0, z=30.0, ear_z=37.5, y=(BOT_Y[0] - 3.0, BOT_Y[0]), stop_y1=-43.3)     # stops at the pack ends stay under the hub
 TRAY_BOLTS = [(sx * x, sz * 33.5) for x in (26.0, 68.0) for sx in (1, -1) for sz in (1, -1)]   # (X, Z), from below
 BELLY_BOLTS = [(sx * x, sz * z) for x, z in ((27.0, 45.0), (112.0, 22.0)) for sx in (1, -1) for sz in (1, -1)]
 
 # ---- LiDAR stand and top cover --------------------------------------------------------------------------
 LIDAR_X = -24.0
 STAND = dict(x=(LIDAR_X - 32.0, LIDAR_X + 32.0), z=48.0, roof=(63.0, 67.0), leg_z=(44.0, 48.0))   # legs at the 4 corners
-STAND_BOLTS = [(LIDAR_X + sx * 16.0, sz * 45.0) for sx in (1, -1) for sz in (1, -1)]   # into the top halves, nuts below
+STAND_BOLTS = [(LIDAR_X + sx * 15.0, sz * 45.0) for sx in (1, -1) for sz in (1, -1)]   # into the top halves, nuts below
 STAND_COVER_BOLTS = [(LIDAR_X + sx * 27.0, sz * 39.0) for sx in (1, -1) for sz in (1, -1)]   # top cover onto the roof
 LIDAR_BASE_Y = STAND["roof"][1]
 
@@ -205,7 +206,7 @@ def check_sweep():
     for n, (x0, x1, y0, y1, z) in {
             "top beam": (72.0, 142.45, RIB_TOP_Y0, TOP_Y[1], BEAM_Z), "top deck, core": (-72.0, 72.0, *TOP_Y, TOP_DECK["z_core"]),
             "top deck, wide": (-58.0, 58.0, *TOP_Y, TOP_DECK["z_wide"]), "bottom half": (-142.0, 142.0, BOT_Y[0], BOT_RIB_Y1, 50.0),
-            "tray": (-86.0, 86.0, *TRAY["y"], TRAY["ear_z"]), "stand": (*STAND["x"], TOP_Y[1], 67.0, STAND["z"]),
+            "tray": (-81.0, 81.0, *TRAY["y"], TRAY["ear_z"]), "stand": (*STAND["x"], TOP_Y[1], 67.0, STAND["z"]),
             "deck bay": DECK_BAY[:4] + (DECK_BAY[5],), "nose": (152.0, 205.0, NOSE[2], NOSE[3], NOSE[5]),
             "tail": (-195.0, -152.0, TAIL[2], TAIL[3], TAIL[5]), "bulkhead top": (143.0, BULK_X[1], 40.0, 57.0, 45.0),
             "covers over the core": (-72.0, 72.0, 22.0, 69.0, COVER_MAX["z"]), "covers over the hubs": (-205.0, 205.0, 43.5, 69.0, COVER_MAX["z"]),

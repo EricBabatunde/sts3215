@@ -1,0 +1,86 @@
+[
+ {
+  "part": "CH-01_BOTTOM_HALF",
+  "volume": 35316.90622022869,
+  "mass_g": 43.79296371308357,
+  "size": [
+   158.45,
+   9.75,
+   100.0
+  ],
+  "faces": {
+   "CYLINDER": 58,
+   "PLANE": 163,
+   "CONE": 8
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CH-02_TOP_HALF",
+  "volume": 39255.55719722255,
+  "mass_g": 48.67689092455596,
+  "size": [
+   158.45,
+   18.000000000000018,
+   100.0
+  ],
+  "faces": {
+   "CYLINDER": 100,
+   "PLANE": 196,
+   "CONE": 16
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M3x8_BUTTON",
+  "volume": 84.68412121985018,
+  "mass_g": 0.6647703515758239,
+  "size": [
+   5.7,
+   5.7,
+   9.65
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-02_NUT_M3",
+  "volume": 45.90884398536536,
+  "mass_g": 0.36038442528511805,
+  "size": [
+   6.3508529610858835,
+   5.5,
+   2.4
+  ],
+  "faces": {
+   "PLANE": 8,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M3x10_BUTTON",
+  "volume": 98.82128816100425,
+  "mass_g": 0.7757471120638832,
+  "size": [
+   5.7,
+   5.7,
+   11.65
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ }
+]
