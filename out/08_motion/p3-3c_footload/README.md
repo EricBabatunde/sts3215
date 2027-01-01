@@ -45,3 +45,20 @@ Each motor torque within 5 % of the prediction (the rev4 leg gave 0.1 % on servo
 A servo torque far off usually means the force is not at F or not vertical. The roll torque is 10 N times the
 application point's Z in your frame: 0.41 N·m at Z 41.00 (the leg mid-plane). Another value means the force sits on a
 face at another Z, for example the foot's outboard face.
+
+## Result, run 1 (1 Jan 2027): force direction tilted 15° — rerun with the force vertical
+
+Eric's readings [simulated]: roll 396, servo 1 133, servo 2 549 N·mm, constant; trace point still.
+
+They are exactly what the model gives for a 10 N force **tilted 15.0° from vertical toward +X**, i.e. normal to the tibia
+rail underside (the sensor-pocket face), which sits 15° off horizontal at the start pose:
+
+| Motor | 10 N vertical (intended) | 10 N at 15° (model) | SolidWorks | Error vs 15° case |
+|---|---|---|---|---|
+| Servo 1 | +301.4 | −134.0 | 133 | 0.7 % |
+| Servo 2 | +377.7 | +549.3 | 549 | 0.05 % |
+| Roll | +410.0 | +396.0 (9.66 N × 41.0) | 396 | 0.01 % |
+
+Inverting the readings gives a force of exactly 10.00 N at +15.0° only when servo 1 has the opposite sign to servo 2,
+so servo 1 should read with the opposite sign to the other two. Fix: set the force direction to the assembly Top Plane
+(vertical) instead of the default normal of the picked edge, and rerun.
