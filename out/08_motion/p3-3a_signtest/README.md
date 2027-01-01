@@ -47,10 +47,24 @@ direction arrow is reversed in SolidWorks: flip the motor direction, not the tab
 | Stage | Direction | Error | Verdict |
 |---|---|---|---|
 | Start pose | — | 0.000 mm | pass |
-| Roll | outboard (+Z), as the model | 0.20 mm at t = 2.0 s, but the foot then goes on to 20° and stays there | **fail: roll motor value type is Velocity, not Displacement** |
+| Roll | outboard (+Z), as the model | 0.20 mm at t = 2.0 s, but the foot then goes on to 20° and stays there | **fail: the roll motor behaved as a Velocity motor** |
 | Servo 1 | back (−X), as the model | 0.006 mm rms, 0.009 max (roll offset removed) | pass |
 | Servo 2 | forward (+X), as the model | 0.006 mm rms, 0.009 max (roll offset removed) | pass |
 
 Evidence for the roll fault: the measured roll angle follows the time integral of the roll table (0.93° at 1.0 s against 0.91°
 integrated and 5.00° as displacement; 15.05° at 2.5 s against 15.00° integrated and 10.00° as displacement; 20.05° from 3.5 s on).
-All three motor directions are correct. Rerun with the roll motor set to Displacement: the whole trace should then be within 0.5 mm.
+All three motor directions are correct. Eric found the roll motor showing Displacement; re-selecting Displacement and reloading
+the table fixed it (run 2), so the setting had not taken effect in run 1.
+
+## Result, run 2 (1 Jan 2027): `signtest Trace Path2.csv` — PASS
+
+Roll motor Displacement re-selected and the table reloaded; nothing else changed.
+
+| Stage | Held position (SW) | Expected | Error |
+|---|---|---|---|
+| Roll +10°, t = 2.0 s | 104.053, −211.508, 78.927 | 104.05, −211.51, 78.93 | 0.005 mm |
+| Servo 1 +10°, t = 5.5 s | 76.489, −214.591, 41.000 | 76.48, −214.59, 41.00 | 0.009 mm |
+| Servo 2 +10°, t = 9.0 s | 116.525, −214.526, 41.000 | 116.52, −214.52, 41.00 | 0.007 mm |
+| Back at start, t = 3.5 / 7.0 / 11.0 s | 104.053, −222.001, 41.000 | 104.05, −222.00, 41.00 | 0.003 mm |
+
+Whole trace: 0.005 mm rms, 0.009 mm max (limit 0.5). Signs confirmed: `S1 = -1`, `S2 = +1`, `ROLL_SIGN = -1` stand.
