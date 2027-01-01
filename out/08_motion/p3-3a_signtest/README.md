@@ -39,3 +39,18 @@ Servo world angles from the pin-reading pose: servo 1 +5.43°, servo 2 −9.20°
 
 The foot reaches each held position within 0.5 mm. A stage that moves the foot the opposite way means that motor's
 direction arrow is reversed in SolidWorks: flip the motor direction, not the table, and rerun.
+
+## Result, run 1 (1 Jan 2027): `signtest Trace Path1.csv`
+
+1101 points, 0.01 s apart, in the SW frame. Compared with `signtest_expected_foot.csv` (converted to SW).
+
+| Stage | Direction | Error | Verdict |
+|---|---|---|---|
+| Start pose | — | 0.000 mm | pass |
+| Roll | outboard (+Z), as the model | 0.20 mm at t = 2.0 s, but the foot then goes on to 20° and stays there | **fail: roll motor value type is Velocity, not Displacement** |
+| Servo 1 | back (−X), as the model | 0.006 mm rms, 0.009 max (roll offset removed) | pass |
+| Servo 2 | forward (+X), as the model | 0.006 mm rms, 0.009 max (roll offset removed) | pass |
+
+Evidence for the roll fault: the measured roll angle follows the time integral of the roll table (0.93° at 1.0 s against 0.91°
+integrated and 5.00° as displacement; 15.05° at 2.5 s against 15.00° integrated and 10.00° as displacement; 20.05° from 3.5 s on).
+All three motor directions are correct. Rerun with the roll motor set to Displacement: the whole trace should then be within 0.5 mm.
