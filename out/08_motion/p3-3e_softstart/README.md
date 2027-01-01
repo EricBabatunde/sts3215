@@ -38,6 +38,30 @@ the moving mass.
 | Bearings, screws, nuts, inserts | steel 7.85 g/cm³, or the catalogue masses |
 | Foot (LG-08) | TPU about 1.2 g/cm³ `[assumed]` |
 
+### Masses as set by Eric (1 Jan 2027), Mass Properties in SolidWorks
+
+Fasteners, spacers and washers are left out of the motion study. Printed parts in Eric's custom PLA.
+
+| Item | Mass (g) | Note |
+|---|---|---|
+| Leg, LG-01 to LG-09 with four 623ZZ (8.88) and the 61705 (9.72) | 182.72 | printed parts 164.12, against 164 from the CAD at PLA 1.24 g/cm³ `[model]` |
+| ST3215 servo | 55.07 | PLA case, carbon-steel discs, pins and screws. Material-derived, not weighed `[assumed]`; the servo model has no internals |
+| Kitted ST3215 (servo, MK-02 mount, screws, bolts, nuts) | 79.27 | |
+| Motor hub MH-01 | 46.54 | |
+| Motor hub assembly (2 kitted servos, hub, 625-2Z 7 g, screws) | 214.91 | rolls with the leg |
+| Roll servo mount RM-01 | 70.20 | fixed |
+| Roll mount assembly (RM-01, 2 kitted servos, motor hub assembly) | 443.64 | |
+| **Carried by the roll servo** (motor hub assembly + leg) | **397.63** | |
+| Whole study | 626.36 | |
+
+## Run order
+
+1. **Run 1**, sway set, gravity off, force on: checks the load path against `ss_expected_torque.csv`.
+2. **Run 2**, sway set, gravity on (−Y), force on: the P3-3 e pass.
+
+The planar set is not needed. Use it only if run 1 misses on servos 1 or 2: with `ss_planar_motor1/2_deg.csv` and
+`ss_roll_zero_deg.csv` the roll is out of the picture, and the planar columns of `ss_expected_torque.csv` apply.
+
 ## Expected torques [model], foot force only
 
 `ss_expected_torque.csv` gives, at every table row, the static torque the foot force alone puts on each motor, in that
