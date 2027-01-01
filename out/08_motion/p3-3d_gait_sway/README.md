@@ -44,3 +44,17 @@ Whole path at every table row: `s115_duty80_sway25_expected_foot_SW.csv` (time, 
 ## Pass
 
 Whole 3-D trace within 0.5 mm of the expected path; both cycles identical.
+
+## Result, run 1 (1 Jan 2027): `s115_duty80_sway25 Trace path.csv` — PASS
+
+801 points, 0.01 s apart. `[simulated]` against `[model]`:
+
+| Check | Result |
+|---|---|
+| Foot at the 201 table rows, 3-D | 0.0004 mm rms, 0.0009 mm max (X 0.0009, Y 0.0004, Z 0.0001) |
+| Sideways sway (Z) | 16.000 to 66.000, as planned |
+| Stance line | flat to 0.039 mm (the Akima curve between rows, as in the planar run) |
+| Swing lift | 25.001 mm |
+| Cycle 1 against cycle 2 | 0.0000 mm |
+
+All three motors together reproduce the model's 3-D foot path. P3-3 d is complete (planar and sway).
