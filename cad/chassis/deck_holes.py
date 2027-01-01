@@ -8,7 +8,9 @@ import itertools, math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from chassis import robot_interface as R
 
-HOLES = []                  # (x, z, d)
+HOLES = [(x, z, 2.9) for x in (18.5, -39.5) for z in (11.5, -37.5)]                                      # EL-01 Pi standoffs, M2.5
+HOLES += [(x, z, R.M3_CLEAR_D) for x, z in ((-61.5, 21.0), (-24.5, 21.0), (-24.5, -21.0), (24.5, -21.0), (61.5, -21.0))]   # CH-13 posts
+HOLES += [(x, z, R.M3_CLEAR_D) for x, z in ((-36.0, 22.5), (40.0, 22.5))]                                # CH-14 bosses
 
 
 def half_holes():

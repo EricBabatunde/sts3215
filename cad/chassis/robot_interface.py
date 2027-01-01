@@ -114,7 +114,7 @@ STAND_COVER_BOLTS = [(LIDAR_X + sx * 27.0, sz * 39.0) for sx in (1, -1) for sz i
 LIDAR_BASE_Y = STAND["roof"][1]
 
 # ---- zones for the electronics (x0, x1, y0, y1, z0, z1) ---------------------------------------------------
-DECK_BAY = (-72.0, 72.0, TOP_Y[1], STAND["roof"][0] - 1.0, -49.0, 49.0)      # minus the stand legs and its feet
+DECK_BAY = (-72.0, 72.0, TOP_Y[1], STAND["roof"][1], -49.0, 49.0)            # minus the stand: roof Y 63..67 over X -56..8, legs, feet
 CORE_BAY = (-66.0, 66.0, -11.5, TOP_Y[0], -28.0, 28.0)                       # minus the lap zone |X| < 17, Y > 11
 NOSE = (BULK_X[1], 205.0, -50.0, 57.0, -50.0, 50.0)
 TAIL = (-195.0, -BULK_X[1], -50.0, 57.0, -50.0, 50.0)
@@ -122,9 +122,13 @@ COVER_MAX = dict(z=54.0, y1=69.0, y0=-61.0)                                  # o
 
 # ---- reserves: named empty envelopes, no part yet (brief 5.3) ---------------------------------------------
 RESERVES = {
-    "NOZZLE_MOUNT_ZONE": dict(box=(85.0, 200.0, 69.0, 88.0, -25.0, 25.0), mass=150.0),      # below the scan plane
+    "NOZZLE_MOUNT_ZONE": dict(box=(85.0, 200.0, 69.0, 88.0, -25.0, 25.0), mass=150.0),      # below the scan plane (Y 96.8)
     "HOSE_CORRIDOR": dict(box=(-195.0, 85.0, 69.0, 87.0, 33.0, 51.0), mass=0.0),            # hose outside the covers
     "HOSE_ENTRY_STRAIN_RELIEF": dict(box=(-195.0, -150.0, 57.0, 87.0, 30.0, 54.0), mass=40.0),
+    "PUMP": dict(box=(-192.0, -152.0, -48.0, 0.0, -38.0, 38.0), mass=120.0),                # open in the bill; tail, under the switch
+    "BATTERY_TEMPERATURE_SENSOR": dict(box=(-6.0, 6.0, -13.9, -9.4, -5.0, 5.0), mass=3.0),  # on top of the pack, under CH-13
+    "FLAME_SENSOR": dict(box=(150.5, 182.0, 46.5, 56.5, -18.0, 18.0), mass=5.0),            # nose, above the cameras
+    "AI_HAT_DETAILS": dict(box=(-43.0, 22.0, 49.9, 55.9, -41.0, 15.0), mass=10.0),          # taller module or heatsink on the HAT
 }
 
 # copies of a symmetric half / end part: front as modelled, rear turned 180 about Y
