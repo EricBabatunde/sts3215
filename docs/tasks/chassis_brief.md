@@ -43,7 +43,8 @@ Build the chassis of the fire-fighting quadruped so that the whole robot exists 
 | Battery | 3S LiPo 5500 mAh; pack not yet bought | B-P3-19 |
 | Electronics | blueprint §5.7 list (from Eric's Bill of Engineering Materials) | B-P3-19 |
 | Long link | model the LG-04B (623ZZ) limbs in the robot assembly | B-P3-12 |
-| Print | PLA, FDM | blueprint |
+| Print | PLA, FDM; modular parts within 180 mm cubes, bolted after printing | blueprint; Eric, 1 Jan 2027 |
+| Emergency stop | the master switch, for now | Eric, 1 Jan 2027 |
 
 ## 3. Frames and placements
 
@@ -145,7 +146,7 @@ rest of the project. The split below is a starting point. Merge or split parts w
 
 ### 5.2 Battery bay (BT-01)
 
-- BT-01 is a placeholder pack of 5500 mAh 3S. **Reference pack [Default]: Gens Ace 5500 mAh 3S 60C hard case,
+- BT-01 is a placeholder pack of 5500 mAh 3S. **Reference pack (Eric accepted a pack about 138 mm long, 1 Jan 2027): Gens Ace 5500 mAh 3S 60C hard case,
   138.5 × 46.9 × 38.8 mm, 376 g** (retailer listing; confirm the datasheet and cite it).
 - The bay: **in the core, between the two RM-01s, on the bottom deck, centred on the robot's centreline and
   fore-aft on the hips' midpoint as far as the core allows**. Interior at least 141 × 49 × 41 mm, with a strap or
@@ -204,7 +205,10 @@ rest of the project. The split below is a starting point. Merge or split parts w
   (add `pcb_green` 0.10, 0.35, 0.20 and `battery_blue` 0.12, 0.25, 0.60 to `COLOURS`).
 - Export every part with `lib.common.export_part` (AP214, named `<PN>_<NAME>`, coloured) and assemblies with
   `write_assy`.
-- **Print bed [Default]: 220 × 220 × 250 mm.** A part that does not fit is split with a bolted lap joint; list them.
+- **Modular parts (Eric, 1 Jan 2027):** the printer's bed size is not known, so build the frame and covers from
+  modules that are bolted together after printing. Keep every part inside **180 × 180 × 180 mm** [Default, fits
+  common 220 mm beds with margin]. Split longer parts with bolted lap joints (M3 + captive nuts), and list every
+  joint and why it is there.
 - Walls ≥ 2.0 mm around holes and nut pockets; parts print flat; record any part that needs supports.
 
 ## 7. Checks (`cad/chassis/build_chassis.py`, stages like `cad/leg/build_leg.py`; all must pass)
@@ -245,8 +249,8 @@ rest of the project. The split below is a starting point. Merge or split parts w
 
 ## 8. Safety (blueprint §5.8, O13): design space for these, raise the rest
 
-- The master switch must be reachable from outside with the covers on and must cut servo power. Mark it as the
-  **emergency stop** until a separate hardware stop is chosen (Eric to confirm).
+- **The master switch is the emergency stop for now (Eric, 1 Jan 2027).** It must be reachable from outside with the
+  covers on, at the rear top, and cut servo power. Mark it clearly (red cover area or label recess).
 - Fuse next to the battery, before the switch.
 - The battery comes out to charge. Charge it outside the robot, in the LiPo bag (BEME).
 - **PLA near fire:** keep the thermocouple probe and the nose away from the battery. Record the distances.
