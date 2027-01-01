@@ -56,7 +56,7 @@ def floor_pockets():
 def build():
     seg = outline()
     s = O.prism(seg, Y0, Y1)
-    w = O.prism(rect(BX0 - WALL, BX1 + WALL, -BZ - WALL, BZ + WALL, 2.5), Y0 + 1, YW)
+    w = O.prism(rect(BX0 - WALL, BX1 + WALL, -BZ - WALL, BZ + WALL, 2.0), Y0 + 1, YW)
     s = s.fuse(w.cut(block(BX0, BX1, -BZ, BZ, Y1, YW + 1)).cut(block(BX0, BX1, -BZ, BZ, Y0, Y1))).clean()
     for p in floor_pockets():
         s = s.cut(O.prism(rounded(p, 2.0), Y0 - 1, Y1 + 1))

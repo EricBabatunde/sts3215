@@ -14,8 +14,8 @@ Features (build order):
   2 ribs under it: core ribs to Y 6.75, cross rib X 69..72 to 2.75, beam walls |Z| 10..12.5 to 2.75, end block |Z| 16, X 133.45..142.45
   3 lap tongue on the +Z side, X -16..16, Z 4..28.5, Y 12.15..16.75: lies under the other half's plate
   4 pads under the stand bolts, 0.75 deep (nut pocket floor 2.15)
-  5 pockets: cable passage through cross rib and end block, two cable windows in the deck, stadiums in the beam, lightening pockets in the deck.
-    A pocket is left out where deck_holes.py puts an electronics hole
+  5 pockets: cable passage through cross rib and end block, windows in the beam, pockets in the deck round the electronics
+    holes (also the cable ways between deck and core); a pocket that a hole runs into is left out
   6 holes dia 3.4: 2 tabs, 2 + 2 lap, 4 stand, 4 bulkhead; electronics holes from deck_holes.py
   7 nut pockets AF 5.7 from below (lap, stand) and from the sides of the end block (bulkhead)
   8 0.5 x 45 chamfer on the top outline
@@ -46,12 +46,10 @@ OUT_R = [2] + _RH + _RH[::-1] + [2]
 
 
 def candidates():
-    """deck pockets as polygons (robot X, |Z|) with corner radius; each on both sides."""
-    return [([(13.5, 35.0), (43.0, 35.0), (34.0, 40.5), (13.5, 40.5)], 2.0),           # wing, inboard of the stand bolts
-            ([(14.5, 42.5), (33.5, 42.5), (33.5, 47.5), (14.5, 47.5)], 2.0),           # wing edge, between the stand bolts
-            ([(18.5, 3.0), (42.0, 26.0), (18.5, 26.0)], 2.0),                          # core triangles: an X of webs
-            ([(21.5, 0.0 + 2.8), (64.5, 2.8), (44.5, 22.8)], 2.0),
-            ([(66.0, 7.0), (66.0, 26.0), (47.0, 26.0)], 2.0)]
+    """deck pockets [(robot X0, X1, Z0, Z1)], laid out round the holes of deck_holes.py with at least 5 mm of plate at each
+    hole. They are also the ways for cables between deck and core. One that a later hole runs into is left out."""
+    return [(25.0, 33.0, -14.0, 14.0), (38.0, 65.5, -4.5, 15.5), (45.5, 54.5, -26.0, -9.5), (48.0, 65.5, 20.5, 26.0),      # core
+            (13.5, 32.5, 35.0, 40.5), (14.5, 32.5, 43.0, 47.5), (25.5, 43.0, -39.9, -35.0), (14.5, 32.5, -47.7, -43.6)]    # wings
 
 
 def _free(poly, holes, gap=4.5):
@@ -78,11 +76,10 @@ def build():
     s = s.cut(block(XC - 4, XC + 1, -(BZ - WALL), BZ - WALL, YB - 1, Y0 - 4.0))
     s = s.cut(block(XB - 1, XE + 1, -5.0, 5.0, YB - 1, Y0 - 1.0))
     holes = [(x, -z, d) for x, z, d in deck_holes.half_holes()]
-    for poly, r in candidates():
-        for sg in (1, -1):
-            p = [(x, sg * y) for x, y in poly]
-            if _free(p, holes):
-                s = s.cut(O.prism(rounded(p, r), Y0 - 1, Y1 + 1))
+    for x0, x1, z0, z1 in candidates():
+        p = [(x0, -z1), (x1, -z1), (x1, -z0), (x0, -z0)]
+        if _free(p, holes):
+            s = s.cut(O.prism(rounded(p, 2.0), Y0 - 1, Y1 + 1))
     for x in (82.0, 100.0, 118.0):                                 # stadiums along the beam
         s = s.cut(O.prism(rect(x - 6.5, x + 6.5, -6.5, 6.5, 3.0), Y0 - 1, Y1 + 1))
     hole = lambda x, z, d=D: cylz(d, xz(x, z), 0.0, Y1 + 1)
@@ -96,7 +93,7 @@ def build():
     for x, z in stand:
         s = s.cut(hexz(AF, xz(x, z), PAD_Y - 1, PAD_Y + NUT_DEEP))
     for y, z in R.BULK_BOLTS_TOP:
-        s = s.cut(cq.Solid.makeCylinder(D / 2, 8.0, cq.Vector(XE + 0.5, -z, y), cq.Vector(-1, 0, 0)))
+        s = s.cut(cq.Solid.makeCylinder(D / 2, 7.5, cq.Vector(XE + 0.5, -z, y), cq.Vector(-1, 0, 0)))
         s = s.cut(nut_slot_side(z, y))
     return deck(chamfer(s, [O.wire(seg)], (Y1,)))
 
