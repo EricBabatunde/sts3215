@@ -1,6 +1,6 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 1 January 2027 | **Blueprint revision:** 1.9 | **Stage:** P3-3, regression on one limb. P3-3 a (sign test), b (12 held poses), c (10 N foot load), d (gait trace, planar and with sway) and e (soft-start torque) passed: P3-3 is complete; next is P3-4 (full mass and centre of mass)
+**Date:** 1 January 2027 | **Blueprint revision:** 1.10 | **Stage:** P3-4, chassis and the whole robot's mass and centre of mass. P3-3 is complete. The left front limb is built and checked; the chassis build runs in a cloud session from `docs/tasks/chassis_brief.md`
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 
@@ -224,6 +224,29 @@ The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/
    - **P3-3 d sway passed, 1 January 2027:** `out/08_motion/p3-3d_gait_sway/`, same gait with ±25 mm sideways sway, all three motors moving: 3-D trace 0.0004 mm rms, 0.0009 mm max.
    - **P3-3 e passed, 1 January 2027:** `out/08_motion/p3-3e_softstart/`, soft-start crawl with ±25 mm sway and the right-front foot's crawl load (peak 2.35 kgf), `--crawl-load FR`. Gravity off: rms within 0.2 % of the model on all three motors. Gravity on, real masses (leg 182.72 g, motor hub assembly 214.91 g, servo 55.07 g material-derived): peak / rms servo 1 10.24 / 5.30, servo 2 8.39 / 4.65, roll 14.31 / 7.28 kgf·cm; limits 24 / 10.
 4. Merge pull request 2, then `servo-covers-featureworks` into `main`, when Eric has reviewed them.
+
+### 5.7 P3-4: left limb and chassis, 1 January 2027
+
+- **Left front limb built and checked** (`out/09_left/`, `cad/left/`, branch `p3-4-left-chassis`).
+  - New parts: LG-01L, LG-03L, LG-05L and LG-06L, exact mirrors of the right parts.
+  - Reused unchanged: every other part, including MH-01, MK-02 and RM-01. The servo is the real servo, placed in the
+    mirrored kit.
+  - Checks: static and 60-pose sweep pass with 0 interferences; roll ±20° gives 0.989 mm, equal to the right limb's to
+    0.0000 mm.
+- **Rear hubs: MH-01 turned 180° about the axis through its top face.** Eric chose "MH-01R"; it proved to be the same
+  part. Only the roll boss, journal and cable channel change ends. The rear limbs keep the front legs' side view
+  (A-02, D-15).
+  - Hip-to-hip distance 215.60 mm [model] (rev4 210.3). It goes into the blueprint after the chassis results.
+- **Battery 3S 5500 mAh and electronics from the Bill of Engineering Materials:** blueprint rev 1.10 (B-P3-19).
+- **Load capacity (Eric asked):**
+  - From the P3-3 e runs, the roll servo reaches 10 kgf·cm rms at a robot mass of about 6.3 kg [simulated, placeholder
+    sway]. Servo 1 reaches it at 8.8 kg and servo 2 at 9.8 kg.
+  - The blueprint's 8.5 kg (crawl model) covered servos 1 and 2 only.
+  - The design mass stays 4.5 kg; P4 and P6 confirm.
+- **Chassis:** a cloud session builds the frame, electronics and battery placeholders, covers and the four-leg robot
+  from `docs/tasks/chassis_brief.md` on branch `chassis-build`, with a draft PR into `p3-4-left-chassis`. Review it and
+  rerun its checks locally before merging.
+- **Still to do for the left side:** a `--side L` option in `leg_model.py`, then the left limb's sign test.
 
 ## 6. Simulation and motion studies
 

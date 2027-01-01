@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.9 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.10 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -228,12 +228,13 @@ Per leg: roll servo assembly 97.92 g; motor assembly 168.19 g; leg linkage 200.0
 
 **STS3215 mounts (B-P3-10, 26 December 2026)** `[model]`, CadQuery volume x 1.24 g/cm3, solid PLA, per robot: 4 motor hubs 186 g (old 180 g), 8 leg-servo mount kits 142 g (new), 2 roll servo mounts 140 g (old 73 g), 4 roll-servo mount kits 71 g (new): 539 g against 254 g, **+285 g**, about +0.6 kgf·cm on servo 1 rms. Weight reduction is planned for the whole limb assembly after the linkage rebuild.
 
-#### 5.7 Power, control and sensing (not designed)
+#### 5.7 Power, control and sensing (components chosen, not yet designed)
 
-- **Battery:** 3S LiPo (D-19), replacing the 2S 5200 mAh first planned. A 3S pack of the same capacity is about half as heavy again; it must stay inside the 1.0 kg electronics allowance. Capacity to be sized in P6.
+- **Battery:** 3S LiPo 5500 mAh (D-19, B-P3-19), replacing the 2S 5200 mAh first planned. It must stay inside the 1.0 kg electronics allowance. Pack not yet chosen: listed 3S 5200 packs are 134 to 160 mm long and 335 to 410 g `[datasheet]`, so the chassis reserves an envelope until one is picked. A full 3S pack (12.6 V) equals the servo's maximum supply `[datasheet]` (P8). Capacity confirmed against the P6 energy use.
 - **Current estimate, ST3215** `[model]`: about 10 A average at 12 V for 12 servos at the old stance with 1.5 kgf per foot, about 13.5 A at 2.25 kgf. Redo after the stance changes. All 12 stalled is 32 A.
 - **Foot contact:** infer from servo load and current. A pocket in the tibia's foot rail, between rail and sole, takes a switch or force sensor later, with a cable channel up the ankle (B-P3-16, D-08); the channel along the shank is still to be added.
-- **Controller, IMU, camera or thermal sensing, operator link:** not chosen (O10).
+- **Electronics (B-P3-19, from Eric's Bill of Engineering Materials, 1 January 2027):** Raspberry Pi 5 8 GB with the AI HAT and Active Cooler (SLAM, vision, inference; Ubuntu and ROS 2); ESP32-S3 (gait, servo bus, foot contact; native USB to the Pi 5); Waveshare Bus Servo Adapter (A) (UART from the ESP32, powers the servo bus); IMU BNO085 (I2C to the ESP32); RPLIDAR C1 (USB to the Pi 5); Pi Camera Module 3 (CSI); thermal camera MLX90640 (I2C on the Pi 5); ultrasonic US-100 (ESP32, obstacle stop); K-type thermocouple with a MAX31856 amplifier kept on the body; smoke sensor ZE07-CO; two buck converters (one 5 V 5 A for the Pi 5, input rated above 12.6 V); fuse and holder next to the battery; master power switch after the fuse; XT60 connectors; bulk capacitor on the servo rail; INA226 power monitor; battery temperature sensor; voltage sensor; two 40 mm fans. Optional: four foot microswitches, a particulate sensor. Pump motor, temperature sensor, flame sensor and AI HAT details are still open in the bill.
+- **Operator link:** not chosen (O10).
 
 #### 5.8 Safety and failsafe
 
@@ -386,9 +387,10 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.10 | 1 January 2027 | Electronics and battery capacity recorded from the Bill of Engineering Materials; misplaced B-P3-18 row moved from L1 to L2 | B-P3-19 | None |
 | 1.9 | 1 January 2027 | P3-3 recorded as passed; O9 closed; §9.2 brought up to date | B-P3-18 | P3-3 a to e in SolidWorks `[simulated]`, L6 |
+| B-P3-19 | §5.7, D-19, O10 | Controller, IMU, camera or thermal sensing, operator link: not chosen. Battery 3S, capacity sized in P6 | Electronics as listed in §5.7 from the Bill of Engineering Materials (1 Jan 2027); battery 3S LiPo 5500 mAh; O10 open for the operator link only | Eric's bill of materials and decision, 1 January 2027 | No | Applied |
 | 1.8 | 1 January 2027 | O9 sign corrected: the 0.99 mm minimum clearance is at -20 degrees roll (foot inboard), not +20 | B-P3-17 | P3-3 b in SolidWorks: 0.99 mm at all four -20 degree poses `[simulated]` |
-| B-P3-18 | L4 O9; L6 gate and results log; §9.2 status | O9 "to be confirmed in SolidWorks", Open; no P3-3 results | O9 closed: 0.99 mm at -20 degrees roll confirmed in SolidWorks. L6 gains the P3-3 results; P3-3 marked passed | P3-3 complete; Eric confirmed each stage and approved, 1 January 2027 | No | Applied |
 | 1.7 | 30 December 2026 | Soft slide-on sole with tread instead of the smooth dome; F, tables and vertical-load torques of servos 1 and 2 unchanged; foot material to be confirmed later (O16) | B-P3-16 | `--check`, `--selftest`, all limb checks `[model]` |
 | 1.6 | 30 December 2026 | Domed foot: sphere R 9.0 centred on F; pins, tables and vertical-load torques unchanged | B-P3-15 | `--check`, `--selftest` after the script work |
 | 1.5 | 27 December 2026 | STS3215 limb pins read (P3-2); foot Z at the contact-face centre; new start pose 240 below H, 10 ahead | B-P3-14 | P3-2 gates (`--check`, `--selftest`) |
@@ -417,6 +419,7 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | B-P3-15 | §5.1 foot, §5.2, F13 | Flat contact face rigid on the tibia; trace point = centre of the flat face, Z 51.00 | Domed foot: spherical contact R 9.0 centred on F (Z 51.00); trace point = sphere centre; F path unchanged (240 below H), ground 249 below H at the start pose; ground clearance +9.0 | The flat face tilts -6 to -31 deg over each stance `[model]` and runs on its rim, 5.3 to 6.3 mm from the trace point; the sphere keeps the contact directly below F at any tilt or roll. Pins, motor tables, P2 force tables and vertical-load torques unchanged; sideways and friction loads gain a 9.0 mm lever arm. Eric approved, 30 December 2026 | No | Applied |
 | B-P3-16 | §5.1 foot, §5.2, §5.7, D-08, O16 | Domed foot: spherical contact R 9.0 centred on F; material open; sensor pocket in the foot | Soft treaded sole (flexible TPU, Shore 85A) on a T-rail of the tibia, one M3x8: round about F in the leg plane, R 9.0, crown R 16.0 across; sensor pocket in the rail, between rail and sole. F, start pose, ground 249 below H and ground clearance 193.25 unchanged at roll 0. Material to be confirmed before printing (O16) | More grip: a hard smooth dome touches over 0.4 mm² at the 2.36 kgf peak, the sole over 10 to 18 mm² `[model]`. Vertical-load torque of servos 1 and 2 and all tables unchanged; the contact shifts sideways by 0.8 mm at the crawl sway and 2.4 mm at 20 degrees of roll. Eric asked for the redesign and approved, 30 December 2026 | No | Applied |
 | B-P3-17 | §5.1 roll range; L4 O9 | "long link to roll servo mount 0.99 mm at +20 degrees" | "long link to roll servo mount 0.99 mm at -20 degrees roll (foot swung inboard; blueprint roll sign)" | The CAD check used a right-hand roll about +X, the opposite of the §5.1 roll sign (+ = foot outboard). Eric approved, 1 January 2027 | No | Applied |
+| B-P3-18 | L4 O9; L6 gate and results log; §9.2 status | O9 "to be confirmed in SolidWorks", Open; no P3-3 results | O9 closed: 0.99 mm at -20 degrees roll confirmed in SolidWorks. L6 gains the P3-3 results; P3-3 marked passed | P3-3 complete; Eric confirmed each stage and approved, 1 January 2027 | No | Applied |
 
 ### L3. Decision register
 
@@ -440,7 +443,7 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | D-16 | Electronics allowance 1.0 kg including battery | Eric's figure | Decided |
 | D-17 | Safe state and emergency stop | Not discussed yet | Open, closes in P8 |
 | D-18 | Strictness: Strict | One-shot build, battery, moving machine | Default, applies unless Eric changes it |
-| D-19 | Battery: 3S LiPo | Direct supply to the 12 V servos | Decided, 24 Dec 2026 |
+| D-19 | Battery: 3S LiPo, 5500 mAh (capacity B-P3-19) | Direct supply to the 12 V servos | Decided, 24 Dec 2026 |
 
 ### L4. Open items
 
@@ -455,7 +458,7 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
 | O8 | Roll mount screw positions | None | P7 | Open |
 | O9 | Minimum clearance, long link to roll mount | 0.99 mm at -20 degrees roll, foot inboard `[model]` (B-P3-14, sign corrected by B-P3-17); confirmed 0.99 mm in SolidWorks, P3-3 b `[simulated]` | P3-3 | Closed 1 January 2027 (B-P3-18) |
-| O10 | Controller, sensors, operator link | None | P8 | Open |
+| O10 | Controller, sensors, operator link | Controller and sensors chosen (B-P3-19); operator link open | P8 | Open (operator link only) |
 | O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
 | O12 | How close to a fire, and which material | Not PLA near heat | P7, P9 | Open |
 | O13 | **BLOCKER:** emergency stop, fuse, failsafe, safe state | None | P8 | Open |
