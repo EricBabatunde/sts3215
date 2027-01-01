@@ -497,12 +497,16 @@ def foot_force_tables(prefix, kgf, period=None, duty=None, cycles=2, dt=0.1, ram
 
 
 def softstart_tables(prefix, ease=1.0, cycles=2, period=None, duty=None, stride=None, lift=None, sway=30.0, dt=0.04,
-                     loads=None, ramp=0.2, n=800, start_foot=None, start_phase=None):
+                     loads=None, ramp=0.2, n=800, start_foot=None, start_phase=None, history=None):
     """Soft-start versions of the baseline tables, so the solver never sees a velocity step. Real time t maps to gait time
     tau(t) = t^2/(2 ease) for t < ease and t - ease/2 afterwards (zero speed at t = 0, full speed from t = ease). The run lasts
     cycles*period + ease/2 seconds. Writes <prefix>_planar_motor1/motor2_deg.csv, <prefix>_sway_motor1/motor2/roll_deg.csv,
     <prefix>_roll_zero_deg.csv (roll held at zero) and <prefix>_force_<kgf>kgf_N.csv (force follows gait time and is
-    eased in over `ease` s with the motion). Defaults: the decided crawl (GAIT), START_FOOT at mid-stance, FOOT_LOADS_KGF."""
+    eased in over `ease` s with the motion). Defaults: the decided crawl (GAIT), START_FOOT at mid-stance, FOOT_LOADS_KGF.
+    history: (name, array) = a foot's vertical load in kgf over one cycle, sample j at gait phase j/len from touchdown
+    (crawl_stability.run()["load"][leg]). Then the force table <prefix>_force_crawl_<name>_N.csv follows it instead of
+    the constant loads, and <prefix>_expected_torque.csv gives the static motor torques (N*m, in each motor's +
+    direction, foot force only) that this force puts on the planar and the sway set, row by row."""
     leg = Leg()
     period = GAIT["period"] if period is None else period
     duty = GAIT["duty"] if duty is None else duty
@@ -538,9 +542,38 @@ def softstart_tables(prefix, ease=1.0, cycles=2, period=None, duty=None, stride=
     def gf(t):                                  # force in real time: follows gait time, eased in with the motion
         return g(tau(t)) * (0.5 * (1 - np.cos(np.pi * t / ease)) if t < ease else 1.0)
 
-    for kgf in loads:
-        tag = f"{kgf:g}".replace(".", "p")
-        write(f"force_{tag}kgf_N", lambda t, k=kgf: k * 9.80665 * gf(t))
+    if history is None:
+        for kgf in loads:
+            tag = f"{kgf:g}".replace(".", "p")
+            write(f"force_{tag}kgf_N", lambda t, k=kgf: k * 9.80665 * gf(t))
+        return T
+    hname, hist = history
+    hist = np.asarray(hist, float)
+    x = np.arange(len(hist) + 1) / len(hist)
+    y = np.concatenate([hist, [hist[0]]])
+
+    def hf(t):                                  # crawl load (N) at real time t, eased in with the motion
+        e = 0.5 * (1 - np.cos(np.pi * t / ease)) if t < ease else 1.0
+        return 9.80665 * float(np.interp((tau(t) / period + ph0) % 1.0, x, y)) * e
+    write(f"force_crawl_{hname}_N", hf)
+    th0 = np.array(leg.ik(np.array(START_FOOT if start_foot is None else start_foot, float)))
+    with open(f"{prefix}_expected_torque.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["time_s", "force_N", "planar_servo1_Nm", "planar_servo2_Nm", "planar_roll_Nm",
+                    "sway_servo1_Nm", "sway_servo2_Nm", "sway_roll_Nm"])
+        for t in ts:
+            Fn = hf(t)
+            row = [f"{clean(t):.4f}", f"{Fn:.4f}"]
+            for setname, ev in evs.items():
+                d1, d2 = periodic(ev["d1"], tau(t)), periodic(ev["d2"], tau(t))
+                r = periodic(ev["d3"], tau(t)) if setname == "sway" else 0.0
+                th = th0 + np.radians([S1 * d1, S2 * d2])
+                phi = ROLL_SIGN * np.radians(r)                 # right-hand roll about +X
+                tq = static_torque_kgfcm(leg, th, Fn / 9.80665 * np.cos(phi)) * 0.0980665     # in-plane part, world angles
+                P = roll_foot(*leg.fk(*th)["F"], phi)
+                m_roll = -(P[2] - ROLL_Z) * Fn / 1000.0          # right-hand moment about +X of the upward force
+                row += [f"{S1 * tq[0]:.4f}", f"{S2 * tq[1]:.4f}", f"{ROLL_SIGN * m_roll:.4f}"]
+            w.writerow(row)
     return T
 
 
@@ -675,6 +708,9 @@ if __name__ == "__main__":
                     help=f"--softstart foot-force tables, kgf per foot in stance; default {' '.join(f'{x:g}' for x in FOOT_LOADS_KGF)}")
     ap.add_argument("--roll-deg", type=float, default=20.0, help="--poses: roll angle visited each side (deg)")
     ap.add_argument("--ease", type=float, default=1.0, help="--softstart: ease-in time (s)")
+    ap.add_argument("--crawl-load", choices=("FL", "FR", "RL", "RR"), default=None,
+                    help="--softstart: foot force follows this foot's load in the crawl (crawl_stability.py) instead of --loads")
+    ap.add_argument("--mass", type=float, default=4.5, help="--crawl-load: robot mass (kg)")
     ap.add_argument("--samples", type=int, default=50)
     ap.add_argument("--max-range", type=float, default=60.0, help="max total travel per servo (deg)")
     ap.add_argument("--mu-min", type=float, default=30.0, help="min joint transmission angle (deg)")
@@ -698,7 +734,15 @@ if __name__ == "__main__":
     if a.selftest:
         selftest(leg); raise SystemExit
     if a.softstart:
-        T = softstart_tables(a.prefix, ease=a.ease, loads=a.loads, sway=a.sway or 30.0, **kw, **cyc)
+        hist = None
+        if a.crawl_load:
+            import crawl_stability as CS
+            r = CS.run(PINS["H"][1] - START_FOOT[1], START_FOOT[0] - PINS["H"][0] + (a.stride or GAIT["stride"]) / 2, a.duty or GAIT["duty"],
+                       a.stride or GAIT["stride"], sway=a.sway or 25.0, mass=a.mass)
+            hist = (a.crawl_load, r["load"][a.crawl_load])
+            print(f"force follows the crawl load of foot {a.crawl_load} (crawl_stability, {a.mass:g} kg, sway {a.sway or 25.0:g} mm): "
+                  f"peak {hist[1].max():.2f} kgf")
+        T = softstart_tables(a.prefix, ease=a.ease, loads=a.loads, sway=a.sway or 30.0, history=hist, **kw, **cyc)
         print(f"soft-start tables written with prefix {a.prefix}; run the study for {T:.2f} s")
         raise SystemExit
     if a.p2force is not None:
