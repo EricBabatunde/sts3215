@@ -151,10 +151,14 @@ def main():
     def one(s):
         p = subprocess.run([sys.executable, os.path.abspath(__file__), "--stage", s], capture_output=True, text=True)
         print(f"---- {s}\n{p.stdout}" + (p.stderr[-2000:] if p.returncode and p.stderr else ""), flush=True)
+        flags.extend(l for l in p.stdout.splitlines() if l.startswith("FLAG"))
         return p.returncode == 0
+    flags = []
     with ThreadPoolExecutor(int(arg("-j", 3))) as ex:
         res = dict(zip([s for s in STAGES if s != "keepout"], ex.map(one, [s for s in STAGES if s != "keepout"])))
-    print("ALL PASS" if all(res.values()) else "FAILED: " + ", ".join(k for k, v in res.items() if not v))
+    bad = [k for k, v in res.items() if not v]
+    print("FAILED: " + ", ".join(bad) if bad else "ALL PASS, EXCEPT THE FLAGGED FAILURES BELOW" if flags else "ALL PASS")
+    print("\n".join(flags))
     return all(res.values())
 
 

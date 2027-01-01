@@ -223,8 +223,15 @@ def overlap(a, ta, b, tb):
     return _VOL[k]
 
 
+_DIST = {}
+
+
 def exact_distance(a, ta, b, tb):
-    return M.min_distance(a.shape(ta), b.shape(tb))
+    """exact (B-rep) distance, computed once per pair of solids in the same relative place, as overlap()."""
+    k = (id(a.geo), id(b.geo), tuple(np.round(np.linalg.inv(ta) @ tb, 5).ravel() + 0.0))
+    if k not in _DIST:
+        _DIST[k] = M.min_distance(a.shape(ta), b.shape(tb))
+    return _DIST[k]
 
 
 # ---- the sweep slots: never more than two heavy interference runs at once on the machine ----------------------
@@ -254,7 +261,20 @@ def all_bodies(kinds=None):
     return b + chassis_bodies(kinds)
 
 
-def static_check(bodies=None, only=None, pose=None, contact_tol=1e-3):
+_JOBS = []
+
+
+def _job(i):
+    a, ta, b, tb, touch = _JOBS[i]
+    v = overlap(a, ta, b, tb)
+    return v, exact_distance(a, ta, b, tb) if touch and v is not None and v <= TOL_V else None
+
+
+def _rel_key(a, ta, b, tb):
+    return id(a.geo), id(b.geo), tuple(np.round(np.linalg.inv(ta) @ tb, 5).ravel() + 0.0)
+
+
+def static_check(bodies=None, only=None, pose=None, contact_tol=1e-3, workers=2):
     """every pair of bodies at the start pose. only: a set of kinds; then only pairs with at least one body of these.
     -> (number of close pairs, clashes [a, b, mm3], contacts [a, b] of pairs that touch and are not both in one
     servo kit, leg or hub that was checked before)."""
@@ -264,23 +284,38 @@ def static_check(bodies=None, only=None, pose=None, contact_tol=1e-3):
     T = [b.p if b.group == "FIXED" else mv[b.limb][b.group] @ b.p for b in bodies]
     box_ = [aabb(b.geo, t) for b, t in zip(bodies, T)]
     lo, hi = np.array([b[0] for b in box_]), np.array([b[1] for b in box_])
-    n, clash, touch = 0, [], []
+    pairs = []
     for i, a in enumerate(bodies):
         near = np.where(np.all(lo[i + 1:] <= hi[i] + TOUCH, axis=1) & np.all(hi[i + 1:] >= lo[i] - TOUCH, axis=1))[0] + i + 1
         for j in near:
             b = bodies[j]
             if only and a.kind not in only and b.kind not in only:
                 continue
-            d = mesh_distance(a, T[i], b, T[j])
-            if d > TOUCH and not nested(box_[i], box_[j]):
+            if mesh_distance(a, T[i], b, T[j]) > TOUCH and not nested(box_[i], box_[j]):
                 continue
-            n += 1
-            v = overlap(a, T[i], b, T[j])
-            if v is None or v > TOL_V:
-                clash.append((a.name, b.name, v))
-            elif (a.kind not in ("limb", "roll") or b.kind not in ("limb", "roll") or a.kind != b.kind) and \
-                    exact_distance(a, T[i], b, T[j]) < contact_tol:
-                touch.append((a.name, b.name))
+            pairs.append((a, T[i], b, T[j], a.kind not in ("limb", "roll") or b.kind not in ("limb", "roll") or a.kind != b.kind))
+    # every distinct pair once (equal solids in the same relative place), shared between forked workers
+    uniq = {}
+    for p in pairs:
+        k = _rel_key(*p[:4])
+        if k not in uniq or p[4]:
+            uniq[k] = p
+    _JOBS[:] = uniq.values()
+    if workers > 1 and len(_JOBS) > 40:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(workers) as pool:
+            res = pool.map(_job, range(len(_JOBS)), chunksize=4)
+    else:
+        res = [_job(i) for i in range(len(_JOBS))]
+    res = dict(zip(uniq, res))
+    clash, touch = [], []
+    for p in pairs:
+        v, d = res[_rel_key(*p[:4])]
+        if v is None or v > TOL_V:
+            clash.append((p[0].name, p[2].name, v))
+        elif p[4] and d < contact_tol:
+            touch.append((p[0].name, p[2].name))
+    n = len(pairs)
     return n, clash, touch
 
 
