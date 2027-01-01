@@ -1,6 +1,6 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 30 December 2026 | **Blueprint revision:** 1.7 | **Stage:** P3-3, regression on one limb. First Eric rebuilds the new foot (LG-08) and ankle (LG-06) in SolidWorks
+**Date:** 1 January 2027 | **Blueprint revision:** 1.9 | **Stage:** P3-3, regression on one limb. P3-3 a (sign test), b (12 held poses), c (10 N foot load), d (gait trace, planar and with sway) and e (soft-start torque) passed: P3-3 is complete; next is P3-4 (full mass and centre of mass)
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 
@@ -216,7 +216,13 @@ The leg parts were rebuilt in CadQuery (LG-01 to LG-09, `cad/leg/`, `out/07_leg/
 
 1. **Eric:** rebuild LG-08 and the ankle of LG-06 in SolidWorks from `out/07_leg/FOOT_REBUILD.md`, and check the volumes and the trace point given there.
 2. **Eric:** fit both in the limb and run Interference Detection. Expect contact only.
-3. **Then P3-3** (section 6.3): sign test, 12-pose interference, 10 N foot load, gait trace, soft-start torque runs. The tables come from 6.4; none are in the repository yet.
+3. **Then P3-3** (section 6.3): sign test, 12-pose interference, 10 N foot load, gait trace, soft-start torque runs. Tables and results live in `out/08_motion/`, one folder per stage with a README of run settings.
+   - **P3-3 a passed, 1 January 2027:** whole trace 0.005 mm rms, 0.009 mm max [simulated]; all three motor signs as the model. Run 1 failed because the roll motor ran as Velocity although the dialog showed Displacement: re-select the value type and reload the table after editing a motor.
+   - **P3-3 b passed, 1 January 2027:** `out/08_motion/p3-3b_poses/`, 18.5 s. Trace 0.004 mm rms; 0 interferences; long link to roll mount 0.99 mm at −20° roll (foot inboard) in all four gait poses, which confirms O9 (sign corrected in blueprint rev 1.8, B-P3-17).
+   - **P3-3 c passed, 1 January 2027:** `out/08_motion/p3-3c_footload/`. 10 N up at F, motors held: 301 / 378 / 410 N·mm against 301.4 / 377.7 / 410.0 predicted. Run 1 read 133 / 549 / 396 because the force followed the picked rim edge's normal (15° off vertical): give a Motion force an explicit direction (Top Plane).
+   - **P3-3 d planar passed, 1 January 2027:** `out/08_motion/p3-3d_gait/`, 8.0 s, stride 115, duty 0.8, roll held. Trace within 0.001 mm of the model at every table row; stance flat to 0.039 mm; lift 25.001 mm.
+   - **P3-3 d sway passed, 1 January 2027:** `out/08_motion/p3-3d_gait_sway/`, same gait with ±25 mm sideways sway, all three motors moving: 3-D trace 0.0004 mm rms, 0.0009 mm max.
+   - **P3-3 e passed, 1 January 2027:** `out/08_motion/p3-3e_softstart/`, soft-start crawl with ±25 mm sway and the right-front foot's crawl load (peak 2.35 kgf), `--crawl-load FR`. Gravity off: rms within 0.2 % of the model on all three motors. Gravity on, real masses (leg 182.72 g, motor hub assembly 214.91 g, servo 55.07 g material-derived): peak / rms servo 1 10.24 / 5.30, servo 2 8.39 / 4.65, roll 14.31 / 7.28 kgf·cm; limits 24 / 10.
 4. Merge pull request 2, then `servo-covers-featureworks` into `main`, when Eric has reviewed them.
 
 ## 6. Simulation and motion studies
@@ -249,11 +255,11 @@ Positive directions on the right leg: servo 1 clockwise and servo 2 anticlockwis
 | Stage | Study | Pass |
 |---|---|---|
 | P3-2 | Read all eight pins, foot X, Y, Z and roll axis in one sitting; update `leg_model.py` | `--check` within about 0.4 mm; `--selftest` about 1e-13 |
-| P3-3 a | Staged sign test, 11 s | Foot reaches the three predicted positions |
-| P3-3 b | 12 held poses, roll -20°, 0°, +20° | No interference; minimum clearance recorded |
-| P3-3 c | 10 N foot load, motors held | Torques match the model |
-| P3-3 d | Gait trace at the 240 mm stance | Within 0.5 mm of the prediction |
-| P3-3 e | Soft-start torque runs with real masses, with the foot load following the crawl load history (peak 2.36 kgf) | Rms at most 10, peak at most 24 kgf·cm |
+| P3-3 a | Staged sign test, 11 s | Foot reaches the three predicted positions. **Passed 1 January 2027: 0.005 mm rms, 0.009 mm max** |
+| P3-3 b | 12 held poses, roll -20°, 0°, +20° | No interference; minimum clearance recorded. **Passed 1 January 2027: 0 interferences, 0.99 mm at −20° roll** |
+| P3-3 c | 10 N foot load, motors held | Torques match the model. **Passed 1 January 2027: 301 / 378 / 410 N·mm, within 0.1 %** |
+| P3-3 d | Gait trace at the 240 mm stance | Within 0.5 mm of the prediction. **Passed 1 January 2027: planar 0.001 mm max, with ±25 mm sway 0.0009 mm max** |
+| P3-3 e | Soft-start torque runs with real masses, with the foot load following the crawl load history (peak 2.36 kgf) | Rms at most 10, peak at most 24 kgf·cm. **Passed 1 January 2027: worst roll 14.31 / 7.28** |
 | P3-4 | Full mass and centre of mass; rerun `crawl_stability.py` | Centre of mass within 10 mm of the chassis centre, or feet moved to suit |
 | P4 | Four legs: sway design, 12 tables, sign test per leg, body fixed, then ground contact | No tip or slip; margin at least 15 mm [assumed] |
 | P5 | Turn and side-step | Clean run; roll torque checked |
