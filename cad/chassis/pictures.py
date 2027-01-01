@@ -10,7 +10,7 @@ from chassis import robot as B
 from chassis.build_chassis import OUT
 
 RENDERS = os.path.join(OUT, "renders")
-TINT = {"MH-01": (0.46, 0.47, 0.50), "RM-01": (0.46, 0.47, 0.50), "MK-02": (0.62, 0.64, 0.68)}     # dark parts, lightened to read
+TINT = {"MH-01": (0.46, 0.47, 0.50), "RM-01": (0.46, 0.47, 0.50), "RM-01B": (0.46, 0.47, 0.50), "MK-02": (0.62, 0.64, 0.68)}     # dark parts, lightened to read
 _PD = {}
 
 
@@ -140,7 +140,7 @@ def main():
     out.append(sheet("NOSE", [(n, s4.shot(v, u, focus=(170, 0, 0), scale=75)) for n, v, u in (("front right", (0.9, 0.3, 0.7), (0, 1, 0)), ("front", (1, 0, 0), (0, 1, 0)),
                               ("right side", (0, 0, 1), (0, 1, 0)), ("top", (0, 1, 0), (0, 0, -1)))], title="Nose: sensors on their bracket, cover ghosted"))
     low = lambda b: b.kind == "battery" or (b.kind == "frame" and near(-95, 95, -70, -40)(b) and B.aabb(b.geo, b.p)[1][1] < -30) or "XT60" in b.name or "FUSE" in b.name
-    s5 = Scene(items(only=(low, lambda b: b.mod.PN == "RM-01"), ghost=("roll",)))
+    s5 = Scene(items(only=(low, lambda b: b.mod.PN[:5] == "RM-01"), ghost=("roll",)))
     out.append(sheet("BATTERY_BAY", [("from below, front right", s5.shot((0.5, -1, 0.7), focus=(0, -45, 0), scale=95)), ("above, front right", s5.shot((0.6, 0.9, 0.8), focus=(0, -45, 0), scale=95)),
                                      ("below", s5.shot((0, -1, 0), (0, 0, 1), focus=(0, -45, 0), scale=95)), ("front", s5.shot((1, 0, 0), focus=(0, -30, 0), scale=60))],
                      title="Battery bay: pack on its tray, which comes out downwards"))

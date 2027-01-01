@@ -4,7 +4,8 @@
 the results are in `checks/*.json`. Numbers come from `cad/chassis/robot_interface.py`. Robot frame: origin on the centreline at roll-axis height, midway between the roll disc faces;
 X forward, Y up, Z to the robot's right.
 
-**Result: every check of brief section 7 passes except one. The rear legs fail the ±20° roll check at inboard roll (flag C1).** No leg, hub, kit, servo or RM-01 part was changed.
+**Result: every check of brief section 7 passes except one. The rear legs still fail the ±20° roll check at inboard roll (flag C1).** With RM-01 they take 9° inboard. Eric asked for a relief
+(1 January 2027), so the robot is now built with **RM-01B, which gives 14°** (section 7). RM-01 itself, the legs, hubs, kits and servos are unchanged; `ROLL_MOUNT` in `robot_interface.py` switches back.
 
 ## 1. Check results `[model]`
 
@@ -13,12 +14,13 @@ X forward, Y up, Z to the robot's right.
 | 7.1 | Parts: 5 frame, 4 mounts, 6 covers, 18 placeholders, the pack, fasteners | all pass: one valid solid, AP214, name, colour; printed parts also analytic faces only and inside 180 mm |
 | 7.2 | Rear hub turned: clear of both kits, bearing on the journal, boss on the disc | 0 interferences, line-to-line, both sides |
 | 7.2 | Rear limbs: static and 60-pose sweep | 0 interferences, both sides |
-| 7.2 | **Rear limbs: roll ±20° against RM-01** | **FAIL at inboard roll, both sides (C1).** Free to 10.5° over the gait; 1.77 mm at 20° outboard |
+| 7.2 | **Rear limbs: roll ±20° against RM-01** | **FAIL at 20° inboard, both sides (C1).** Clear to 14° with RM-01B, first contact at 15.5°; 1.77 mm at 20° outboard |
+| extra | Front limbs: roll ±20° against RM-01B | 0 interferences, nearest 0.989 mm, as with RM-01 (O9) |
 | 7.3 | Whole robot, start pose | 902 bodies, 2067 close pairs, 0 interferences; 369 designed contacts in 130 kinds, all listed in `checks/static.json` |
 | 7.4 | Sweep, 60 poses, 4 limbs, against 228 chassis bodies | 0 interferences; no leg body within 10 mm of the chassis at roll 0 |
 | 7.5 | Roll ±20° in 5° steps, 4 limbs, hub side, cable zones and leg | 0 interferences; nearest 2.000 mm |
-| 7.6 | Mass, centre of mass | 3632 g; +5.65 mm ahead of the hips' midpoint, 0.39 mm to the left |
-| 7.7 | Crawl, 4.5 kg, ±25 mm sway, touchdown 67.5 | margin 16.5 mm; servos inside 24 / 10 kgf·cm |
+| 7.6 | Mass, centre of mass | 3629 g; +5.64 mm ahead of the hips' midpoint, 0.39 mm to the left |
+| 7.7 | Crawl, 4.5 kg, ±25 mm sway, touchdown 67.5 | margin 16.4 mm; servos inside 24 / 10 kgf·cm |
 | 7.8 | Ground clearance, start pose | 173.6 mm |
 | extra | LiDAR plane | 19.6 mm above everything modelled, 8.8 mm above the reserves |
 | extra | Front leg against rear leg, same side, every pair of the 40 gait poses, equal roll 0, 9 and 20° inboard | at least 15.4 mm apart (stage `legs`) |
@@ -39,37 +41,37 @@ The 2.000 gaps meet the brief exactly, so they hold no allowance for print error
 | Group | Mass | Blueprint §5.6 (rev4) |
 |---|---|---|
 | 4 limbs: hub, 2 kitted servos, leg (416.1 g each) | 1664 g | 1510 g |
-| 2 roll servo assemblies (228.7 g each) | 457 g | chassis with four roll servos: 547 g |
+| 2 roll servo assemblies with RM-01B (227.0 g each) | 454 g | chassis with four roll servos: 547 g |
 | Frame, with mounts CH-11 to CH-14 and fasteners | 486 g | in the row above |
 | Electronics | 408 g | 1000 g with the battery |
 | Battery | 376 g | in the row above |
 | Covers, with fasteners | 240 g | in the 1440 g left |
-| **Total** | **3632 g** | 3060 g |
-| **Left of 4.5 kg** for hose, nozzle, valve, wiring and what is not modelled | **868 g** | 1440 g |
+| **Total** | **3629 g** | 3060 g |
+| **Left of 4.5 kg** for hose, nozzle, valve, wiring and what is not modelled | **871 g** | 1440 g |
 
-The seven reserves `[assumed]` add 328 g: 3960 g, 540 g left for hose, valve and wiring.
+The seven reserves `[assumed]` add 328 g: 3957 g, 543 g left for hose, valve and wiring.
 
-**Centre of mass** (start pose): X −8.10, Y −13.22, Z −0.39, 217.8 mm above the ground.
+**Centre of mass** (start pose): X −8.11, Y −13.20, Z −0.39, 217.8 mm above the ground.
 
 | State | Ahead of the hips' midpoint (X −13.75) | To the right |
 |---|---|---|
-| As modelled | **+5.65** | −0.39 |
+| As modelled | **+5.64** | −0.39 |
 | With the nozzle allowance alone (150 g) | **+11.62** | −0.37 |
 | With all reserves | +4.94 | +0.04 |
 
-From X 0, the middle between the roll discs, it is −8.10. Gate P3-4 is 10 mm; Eric decides it. The nozzle alone would break it; the pump and strain relief behind bring it back.
+From X 0, the middle between the roll discs, it is −8.11. Gate P3-4 is 10 mm; Eric decides it. The nozzle alone would break it; the pump and strain relief behind bring it back.
 
 ## 3. Crawl `[model]`
 
-`python scripts/crawl_stability.py --sway 25 --hip-front=107.80 --hip-rear=-107.80 --com-x=5.65 --com-y=-0.39 --mass 4.5`. Peak / rms in kgf·cm; limits 24 / 10.
+`python scripts/crawl_stability.py --sway 25 --hip-front=107.80 --hip-rear=-107.80 --com-x=5.64 --com-y=-0.39 --mass 4.5`. Peak / rms in kgf·cm; limits 24 / 10.
 
 | Case | Margin, mm | Foot load, kgf | Servo 1 | Servo 2 | Roll |
 |---|---|---|---|---|---|
-| Decided touchdown 67.5, 4.5 kg | 16.5 | 2.44 | 10.1 / 5.2 | 10.1 / 5.4 | 10.8 / 5.6 |
-| Touchdown 67.5, 3.63 kg as modelled | 16.5 | 1.97 | 8.2 / 4.2 | 8.1 / 4.3 | 8.7 / 4.5 |
+| Decided touchdown 67.5, 4.5 kg | 16.4 | 2.44 | 10.1 / 5.2 | 10.1 / 5.4 | 10.8 / 5.6 |
+| Touchdown 67.5, 3.63 kg as modelled | 16.4 | 1.97 | 8.2 / 4.2 | 8.1 / 4.3 | 8.7 / 4.5 |
 | **Touchdown 63.1, which centres the footprint**, 4.5 kg | **19.6** | 2.36 | 10.5 / 5.6 | 9.5 / 5.1 | 10.8 / 5.5 |
 | Touchdown 63.1, 3.63 kg | 19.6 | 1.90 | 8.5 / 4.5 | 7.7 / 4.1 | 8.7 / 4.5 |
-| With the reserves, 3.96 kg, touchdown 67.5 | 16.2 | 2.15 | 8.9 / 4.6 | 8.9 / 4.7 | 9.5 / 4.9 |
+| With the reserves, 3.96 kg, touchdown 67.5 | 16.2 | 2.15 | 8.9 / 4.5 | 8.9 / 4.7 | 9.5 / 4.9 |
 | No sway, touchdown 67.5, 4.5 kg | **−0.8 (tips)** | 2.27 | 13.8 / 6.3 | 10.1 / 5.9 | 9.3 / 6.0 |
 
 Assumptions: level ground, ideal unlimited ±25 mm sway, minimum-norm load sharing between the feet, no leg mass, inertia, side force or hose drag.
@@ -253,7 +255,7 @@ Checks [model]: 23 placeholder and mount parts and their fasteners pass; static 
 | Covers | 8 pieces | **211.6 g** | | -0.1 mm | largest 146.3 x 104.6 x 50.0 |
 | Screws and nuts | 26 + 26 | 28.7 g | | | |
 
-Whole robot with covers: 3632.3 g, centre of mass X -8.10, Z -0.39: +5.65 / -0.39 mm from the hips' midpoint.
+Whole robot with covers: section 2.
 
 ### Values
 
@@ -331,6 +333,40 @@ Cause: on a front leg the crank is at the free end of the hub; on a rear leg, wh
 The limit belongs in the gait tables, the
 firmware limits and P5 (side-step, turn).
 
+### RM-01B, the relief `[model]`
+
+`cad/roll/rm01b_roll_servo_mount_relief.py`, `out/06_roll_mount/RM-01B_ROLL_SERVO_MOUNT_RELIEF.step` and `ROLL_SERVO_ASSEMBLY_RELIEF.step`; picture `renders/RM-01B_RELIEF.png`.
+The table and options above describe the original RM-01.
+
+| Inboard roll of a rear leg | RM-01 | RM-01B |
+|---|---|---|
+| First contact, gait / stand-up | 10.5° / 10.4° | **15.5° / 15.5°** |
+| 1.0 mm gap, gait | 9.06° | **14.0°** |
+| Gap at 14°, worst stand-up pose (250 below, 67.5 ahead) | overlap | 0.83 mm, to the mount kit's ear, not to RM-01B |
+| Gap at the 6.5° crawl sway | 2.76 mm | 4.00 mm |
+| Sideways foot travel at the limit | 34.6 mm | **54.1 mm** |
+
+- **Shape:** three cuts at each end, planes and cylinders only. (1) A flat-bottomed pocket on a plane tilted 14° about X, with the outline of the crank at its lowest angle plus 1.0 mm. (2) The strip of outboard wall
+  this leaves thinner than 2.0 is opened, so the lightening window runs down to the cavity floor. (3) A small notch over the lower ear nut's slot, so no thin fin stays there.
+- **Unchanged:** roll axis, disc faces, ear seats, nut pockets, all holes, body tabs, inboard wall. It only removes material: 1341 mm³, 70.2 g to 68.5 g. Frame, covers and servos fit as before.
+- **One part for both sides:** the relief is at both ends, so the left mount is again the right one turned round. The front ends do not need it.
+- **Why not more:** beyond 14° the roll servo's own mount kit (MK-02 ear, MK-05 nut) is in the way, and that would mean changing the kit.
+
+Strength, linear-elastic comparison (`cad/roll/relief_fea.py`, quadratic tetrahedra of 3 mm; 4 mm agrees within 9 % on stress and 2 % on movement):
+
+| Load at one end | Disc turns, RM-01 → RM-01B | Disc centre moves | Peak stress |
+|---|---|---|---|
+| Roll torque 2.94 N·m (servo stall) | 0.0369° → 0.0382° | 0.0090 → 0.0097 mm | 1.57 → 1.65 MPa |
+| 63 N vertical | 0.0117° → 0.0124° | 0.0212 → 0.0219 mm | 1.77 → 1.80 MPa |
+| 14 N sideways | 0.0064° → 0.0070° | 0.0045 → 0.0047 mm | 0.31 → 0.32 MPa |
+
+Assumptions: PLA 3.5 GPa, solid and equal in all directions `[assumed]` (a print is weaker across its layers); held at the body tabs; the kit counts only as a rigid plate on the ear seats; stress is not read within about 4 mm
+of the bolt holes and tabs, so **bolt preload on the 1.2 mm wall is not covered**. A screening, not the P7 FEA.
+
+- **Exception to the 2.0 wall rule:** 1.20 mm stays between the pocket and the lower outboard ear bolt hole, over the 3.0 mm under the ear seat. A 12.5° relief would leave 2.13 mm there; 13° leaves 1.81 mm.
+- **To rerun in SolidWorks:** interference of a rear limb with RM-01B at 14° inboard. Pins, roll axis and motor tables do not change, so the P3-3 torque and trace results stand.
+- **To go back:** set `ROLL_MOUNT = "RM-01"` and limit the rear legs to 9°.
+
 ## 8. Method
 
 - Meshes within 0.02 of the surfaces; a pair nearer than 0.05 (or one box inside the other) gets an exact boolean, limit 1e-3 mm3. Reported minimum distances are
@@ -357,7 +393,8 @@ firmware limits and P5 (side-step, turn).
 
 | # | Flag | Recommendation |
 |---|---|---|
-| **C1** | **Rear knee crank hits RM-01 at inboard roll** above 10.5° over the gait | Limit the rear legs to 9° inboard (1.0 mm gap, 35 mm of foot travel; the crawl sway needs 6.5°). Relief in RM-01 reaches at most 14.1° |
+| **C1** | **Rear knee crank hits the roll mount at inboard roll**: above 15.5° with the relieved RM-01B, above 10.5° with RM-01 | Use RM-01B and limit the rear legs to 14° inboard (54 mm of foot travel). Fallback: RM-01 and 9° (35 mm). The full 20° is not possible without changing the mount kit |
+| C1b | RM-01B leaves 1.2 mm of wall beside the lower outboard ear bolt hole (rule 2.0) | Accept: the bolt compresses it. Check it with bolt preload in P7, or set the relief to 12.5° |
 | C2 | The nozzle allowance alone moves the centre of mass to +11.6 mm, past the 10 mm gate | Keep pump and strain relief at the rear, and set the touchdown from the final centre of mass (57.5 + offset) |
 | C3 | Ground clearance is 173.6 mm, 19.7 less than blueprint §5.2: RM-01 sits 12 mm lower than the rev4 mount, and the deck, tray and screw heads are below it | Accept; still far above the 20 mm step case |
 | C4 | The hub end faces are exactly 2.000 mm from bulkheads and top cover | Accept for now; recheck with the print allowances |
@@ -384,13 +421,14 @@ firmware limits and P5 (side-step, turn).
 
 | ID | Section | Old | New | Reason | Affects custom instructions? | State |
 |---|---|---|---|---|---|---|
-| B-P3-20 | §5.1 roll range | ±20°, inboard at most 15° at long reach (B-P3-13) | Add: **rear legs at most 9° inboard**, at every foot position of the gait and stand-up | Knee crank to RM-01: 1.0 mm gap at 9.06° over the gait (8.94° at the one stand-up pose 250 below, 67.5 ahead) `[model]` | No | Proposed |
+| B-P3-20 | §5.1 roll range | ±20°, inboard at most 15° at long reach (B-P3-13) | Add: **rear legs at most 14° inboard with roll mount RM-01B** (9° with the original RM-01) | Knee crank to roll mount and kit: 1.0 mm gap at 14° over the gait, 0.83 mm at the one stand-up pose 250 below, 67.5 ahead `[model]` | No | Proposed |
+| B-P3-30 | §5.2 roll servo assemblies; §5.6 | RM-01 | RM-01B: RM-01 with a relief for the rear knee cranks at both ends, 68.5 g; every interface as RM-01 | Eric asked for a relief, 1 January 2027 | No | Proposed |
 | B-P3-21 | §5.2 front to rear hub planes; hip axes; hub orientation | 210.3 mm; hips +95.15 / −115.15; midpoint 10 mm behind the centre | Hip to hip **215.60**; hips **+94.05 / −121.55** from the middle between the roll discs; midpoint **−13.75**; rear hub = MH-01 turned 180° about the axis through its top face | New hubs and RM-01; turned rear hub `[model]` | No | Proposed |
 | B-P3-22 | §5.2 structure; foot track | Two shoulder plates, rails and covers; track 188.0 | Frame CH-01 to CH-05: two bottom and two top halves, two bulkheads with the 625 bearings, battery tray, LiDAR stand. Track unchanged, 188.0 | Chassis rebuilt | No | Proposed |
 | B-P3-23 | §5.2 ground clearance | 193.25 mm | **173.6 mm** at the 240 mm stance (battery tray screw heads, 57.4 below the roll axis); hubs 195.0 | New RM-01, deck and tray `[model]` | No | Proposed |
-| B-P3-24 | §5.2 centre of mass; O5 | (0.00, −37.64, −144.15) in an unknown origin | Robot frame: X −8.10, Y −13.22, Z −0.39; 5.65 ahead of the hips' midpoint; 11.6 with the nozzle allowance alone, 4.9 with all reserves | Whole robot modelled `[model]` | No | Proposed |
-| B-P3-25 | §5.5 crawl; §5.4 foot ahead of hip | 19.6 mm margin, centre of mass at the chassis centre; touchdown 67.5 | New hips and real centre of mass: **16.5 mm** at 67.5, **19.6 mm** at 63.1. Rule: touchdown = 57.5 + offset of the centre of mass from the hips' midpoint; value fixed with the nozzle and hose masses | Crawl rerun `[model]` | No | Proposed |
-| B-P3-26 | §5.6 mass budget | 3.06 kg identified, 1.44 kg left | Limbs 1664 g, roll assemblies 457 g, frame 486 g, electronics 408 g, battery 376 g, covers 240 g: **3632 g, 868 g left** | New parts `[model]` | No | Proposed |
+| B-P3-24 | §5.2 centre of mass; O5 | (0.00, −37.64, −144.15) in an unknown origin | Robot frame: X −8.11, Y −13.20, Z −0.39; 5.64 ahead of the hips' midpoint; 11.6 with the nozzle allowance alone, 4.9 with all reserves | Whole robot modelled `[model]` | No | Proposed |
+| B-P3-25 | §5.5 crawl; §5.4 foot ahead of hip | 19.6 mm margin, centre of mass at the chassis centre; touchdown 67.5 | New hips and real centre of mass: **16.4 mm** at 67.5, **19.6 mm** at 63.1. Rule: touchdown = 57.5 + offset of the centre of mass from the hips' midpoint; value fixed with the nozzle and hose masses | Crawl rerun `[model]` | No | Proposed |
+| B-P3-26 | §5.6 mass budget | 3.06 kg identified, 1.44 kg left | Limbs 1664 g, roll assemblies 454 g, frame 486 g, electronics 408 g, battery 376 g, covers 240 g: **3629 g, 871 g left** | New parts `[model]` | No | Proposed |
 | B-P3-27 | §5.7 battery | Pack not chosen, envelope reserved | Reference pack Gens Ace 3S 5500 mAh 60C, 138.5 × 46.9 × 38.8 mm, 376 g `[datasheet, retailer]`; bay 141 × 49 × 41 mm in the core; out downwards on its tray; XT60, fuse, then master switch | Brief 5.2 | No | Proposed |
-| B-P3-28 | L4 O5, O6, O7 | Open | O5: origin and centre of mass as B-P3-24. O6: positions as modelled. O7: covers 240 g; hose, nozzle, valve and wiring stay open inside 868 g | This build | No | Proposed |
+| B-P3-28 | L4 O5, O6, O7 | Open | O5: origin and centre of mass as B-P3-24. O6: positions as modelled. O7: covers 240 g; hose, nozzle, valve and wiring stay open inside 871 g | This build | No | Proposed |
 | B-P3-29 | L4 O8 | None | RM-01 body screws at X ±50, Z ±38; top faces Y +16.75, bottom Y −48.25 | Used by the frame `[measured]` | No | Proposed |

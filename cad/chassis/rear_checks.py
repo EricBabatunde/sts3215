@@ -3,6 +3,7 @@
 Stages: rear:RR, rear:LR          turned hub against both kits, BR-01 on its journal, boss on the rear roll disc;
                                   then static + 60-pose sweep of the limb
         rearroll:RR, rearroll:LR  roll -20..20 deg at the reference pose and the gait extremes against RM-01 + roll kits
+        frontroll:RF, frontroll:LF  the same for the front limbs, because the roll mount in use may be the relieved one
         c1:RR, c1:LR              how much inboard roll every pose can take
         c1opt:RR                  what would give it more (relief in RM-01, longer boss, rear feet further forward)
         control                   positive control: dummy bodies that clash or come too close must be caught
@@ -10,8 +11,8 @@ Stages: rear:RR, rear:LR          turned hub against both kits, BR-01 on its jou
 Roll angles are printed in the blueprint's sign: + = foot outboard, - = foot inboard, on both sides.
 
 FLAG C1: the crank (LG-01) of a rear leg meets the rear end of RM-01 and the rear roll kit when the foot swings
-inboard. Parts may not change here (brief 7.2), so the stages print FAIL for it and save it, but return False
-only for an interference that is not C1 (`known()`).
+inboard. With RM-01 that leaves 9 deg, with the relieved RM-01B (Eric asked for it, 1 January 2027) 14 deg; beyond that the stages
+print FAIL and save it, but return False only for an interference that is not C1 (`known()`).
 """
 import functools, math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -29,7 +30,7 @@ SGN = lambda limb: -1 if limb[0] == "R" else 1        # blueprint roll -> right-
 
 def known(leg_body, fixed, roll_bp):
     """is this clash flag C1? crank side against the roll side, foot inboard."""
-    return roll_bp < 0 and leg_body[:5] in CRANK_SIDE and ("RM-01" in fixed or "ROLL_" in fixed)
+    return roll_bp < -R.REAR_INBOARD_MAX - 0.01 and leg_body[:5] in CRANK_SIDE and ("RM-01" in fixed or "ROLL_" in fixed)
 
 
 def patch(limb):
@@ -76,6 +77,17 @@ def stage_rear(limb):
     ok &= say(not tight, f"{limb} every free pair is at least {L.CLR_Z_LAYER:.2f} apart {tight[:5]}")
     save(f"rear:{limb}", dict(hub_pairs=n, hub_clashes=bad, static_pairs=ns, static_fails=fails, clashes=clash, booleans=nb, ok=ok,
                               sweep=[[a, b, *v] for (a, b), v in sorted(rows.items(), key=lambda kv: kv[1][0])]))
+    return ok
+
+
+def stage_frontroll(limb):
+    """build_left.stage_roll for a front limb against the roll mount in use: no interference allowed at any angle."""
+    leg, static, disc, roll = patch(limb)
+    with B.sweep_slot():
+        rows, clash, nb = M.roll_check(leg, M.gait_extremes(), angles=range(-20, 21, 5))
+    d = min((r for r in rows if r[2] is not None), key=lambda r: r[2])
+    ok = say(not clash, f"{limb} roll +-20 deg against {R.ROLL_MOUNT}: {len(clash)} interferences, {nb} exact booleans; nearest {d[2]:.3f} at {SGN(limb) * d[0]:+d} deg, {d[1]}: {d[3]} | {d[4]}")
+    save(f"frontroll:{limb}", dict(mount=R.ROLL_MOUNT, rows=[[SGN(limb) * r[0], *r[1:]] for r in rows], clashes=clash, ok=ok))
     return ok
 
 
@@ -223,8 +235,14 @@ def stage_c1(limb):
         at = min(least_gap(limb, p, -sway)[0] for n, p in P if n.startswith("gait"))
     need = sway <= lim["gait"][2]
     say(need, f"{limb} crawl sway of 25 mm inboard needs {sway:.2f} deg of roll: smallest gap {at:.2f} mm over the gait, {lim['gait'][2] - sway:.2f} deg left to the 1.0 mm limit")
-    save(f"c1:{limb}", dict(rows=rows, limits=lim, sway_deg=sway, sway_gap=at, foot_shift_at_9deg=inboard_shift(9.0), ok=need))
-    print(f"     9 deg of inboard roll moves the foot {inboard_shift(9.0):.1f} mm sideways at the 240 mm stance")
+    # the design angle, exactly: no interference and the B-rep gap, every pose
+    a = R.REAR_INBOARD_MAX
+    leg_b, fx = _sides(limb)
+    cases = [(n, B.motion(limb, p, SGN(limb) * -a)) for n, p in P]
+    got, clash, _ = B.pass_check(limb, cases, leg_b, [f for f, _ in fx], cap=3.0)        # takes its own sweep slot
+    k, v = min(got.items(), key=lambda t: t[1][0])
+    need &= say(not clash, f"{limb} at {a:g} deg inboard with {R.ROLL_MOUNT}, all {len(P)} poses: {len(clash)} interferences, exact gap {v[0]:.3f} mm ({k[0]} | {k[1]}, {v[1]}); foot travel {inboard_shift(a):.1f} mm")
+    save(f"c1:{limb}", dict(mount=R.ROLL_MOUNT, design_deg=a, design_gap=v[0], design_pair=[*k, v[1]], foot_shift_at_design=inboard_shift(a), rows=rows, limits=lim, sway_deg=sway, sway_gap=at, foot_shift_at_9deg=inboard_shift(9.0), ok=need))
     return need
 
 
@@ -238,7 +256,8 @@ def inboard_shift(deg, depth=240.0):
 
 
 def stage_c1opt(limb):
-    """what would give the rear legs more inboard roll (once: the left limb is the mirror image)."""
+    """what would give the rear legs more inboard roll than the original RM-01 (once: the left limb is the mirror image)."""
+    R.ROLL_MOUNT = "RM-01"                                              # the study that led to RM-01B: always against RM-01
     import leg_model as LM
     gait, o = [(n, p) for n, p in M.poses() if n.startswith("gait")], {}
     worst = sorted(gait, key=lambda t: free_roll(limb, t[1]))[:12]
@@ -317,5 +336,5 @@ def stage_control(_):
     return ok
 
 
-RUN = dict(rear=stage_rear, rearroll=stage_rearroll, c1=stage_c1, c1opt=stage_c1opt, control=stage_control)
-STAGES = ["control", "rear:RR", "rear:LR", "rearroll:RR", "rearroll:LR", "c1:RR", "c1:LR", "c1opt:RR"]
+RUN = dict(frontroll=stage_frontroll, rear=stage_rear, rearroll=stage_rearroll, c1=stage_c1, c1opt=stage_c1opt, control=stage_control)
+STAGES = ["control", "rear:RR", "rear:LR", "rearroll:RR", "rearroll:LR", "frontroll:RF", "frontroll:LF", "c1:RR", "c1:LR", "c1opt:RR"]

@@ -22,6 +22,10 @@ ROLL_AXIS_Z = 53.0                         # right +, left - (spacing 106.0, blu
 REAR_SHIFT = -215.60                       # rear limb = front limb (hub turned) moved by this in X
 LIMB_TO_ROBOT = dict(RF=T(0, -9.75, 43.0), LF=T(0, -9.75, -63.0),
                      RR=T(REAR_SHIFT, -9.75, 43.0), LR=T(REAR_SHIFT, -9.75, -63.0))
+# roll servo mount the robot is built with: "RM-01B" = RM-01 with the relief for the rear knee cranks (flag C1),
+# "RM-01" = the original, then the rear legs take 9 deg of inboard roll. One word switches the whole robot back.
+ROLL_MOUNT = os.environ.get("STS_ROLL_MOUNT", "RM-01B")
+REAR_INBOARD_MAX = {"RM-01B": 14.0, "RM-01": 9.0}[ROLL_MOUNT]      # deg of inboard roll that leave about 1.0 mm   [model]
 ROLL_TO_ROBOT = dict(R=T(0, 0, ROLL_AXIS_Z), L=T(0, 0, -ROLL_AXIS_Z))      # RM-01 mount frame -> robot
 # the rear hub = MH-01 turned 180 deg about the axis through its top face: parallel to Z through limb (107.80, 9.75)
 TURN_AXIS = (107.80, 9.75)
@@ -135,6 +139,12 @@ RESERVES = {
 FRONT_REAR = [("FRONT", cq.Location()), ("REAR", ROT_Y180)]
 
 
+def roll_mount():
+    """the module of the mount in use."""
+    from roll import rm01_roll_servo_mount as a, rm01b_roll_servo_mount_relief as b
+    return {"RM-01": a, "RM-01B": b}[ROLL_MOUNT]
+
+
 def half_xz(x, z):
     """a point of the whole deck -> the same point on the FRONT half part (rear points turn 180 about Y)."""
     return (x, z) if x > 0 else (-x, -z)
@@ -173,7 +183,7 @@ def check():
     fh, rh = hub.moved(LIMB_TO_ROBOT["RF"]), hub.moved(REAR_HUB_TURN).moved(LIMB_TO_ROBOT["RR"])
     say("front hub box", bb(fh), (*HUB_X, -36, 36, 33, 73))
     say("rear hub box", bb(rh), (-HUB_X[1], -HUB_X[0], -36, 36, 33, 73))
-    say("RM-01 right box", bb(rm.build().moved(ROLL_TO_ROBOT["R"])), (*RM01["x"], *RM01["y"], *RM01["z"]))
+    say(f"{ROLL_MOUNT} right box", bb(roll_mount().build().moved(ROLL_TO_ROBOT["R"])), (*RM01["x"], *RM01["y"], *RM01["z"]))
     # MH-01 turned = MH-01 but for its ends: the two kit pockets coincide, so the kits stay where they are
     mid = lambda s: s.intersect(cq.Solid.makeBox(44.0, 200, 200, cq.Vector(107.8 - 22.0, -100, -100)))
     t = hub.moved(REAR_HUB_TURN)

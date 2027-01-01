@@ -17,7 +17,7 @@ LIMBS = ("RF", "LF", "RR", "LR")
 ANALYTIC = {"PLANE", "CYLINDER", "CONE", "TORUS"}
 RHO_PLA = 1.24e-3                                    # g/mm3, solid PLA [assumed]
 EXTRA = ("rear_checks", "mass_checks", "assembly")   # modules that register more stages in RUN, if they exist
-STAGES = ["iface", "keepout", "parts:frame", "parts:electronics", "parts:covers", "static",
+STAGES = ["iface", "keepout", "mount", "parts:frame", "parts:electronics", "parts:covers", "static",
           *[f"sweep:{l}" for l in LIMBS], *[f"roll:{l}" for l in LIMBS], "legs"]
 label = lambda m: f"{m.PN}_{m.NAME}"
 
@@ -123,6 +123,37 @@ def stage_roll(limb):
     return _pass("roll", limb, B.roll_cases(limb), True, True, "roll +-20 deg")
 
 
+def stage_mount(_):
+    """RM-01B: part checks, both roll kits in it, every interface of RM-01 kept, and its assembly (out/06_roll_mount)."""
+    from check_assy import common_volume, TOL_V
+    from kit.kitted import build_kitted, place_shapes
+    from lib.common import write_assy, color
+    from roll import rm01_roll_servo_mount as A, rm01b_roll_servo_mount_relief as m
+    out, s, a = os.path.join(ROOT, "out", "06_roll_mount"), m.build(), A.build()
+    path = export_part(s, label(m), m.MAT, os.path.join(out, label(m) + ".step"))
+    errs, nf, size = verify_part(path, label(m), m.MAT, s)
+    ok = say(not errs and not set(nf) - ANALYTIC and max(size) <= R.PRINT_MAX, f"{label(m)} V={s.Volume():.1f} mm3 m={s.Volume() * RHO_PLA:.1f} g (RM-01 {a.Volume() * RHO_PLA:.1f}) "
+             f"size={size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} faces={nf} {errs}")
+    ok &= say(s.cut(a).Volume() < TOL_V, f"RM-01B only removes material from RM-01: {a.Volume() - s.Volume():.0f} mm3 in all")
+    from lib.common import box
+    keep = [("body tabs", box(-56, 56, -49, 19, -20.1, -9.9)), ("inboard wall", box(-70, 70, -49, 19, -18.6, -15.2)), ("top side", box(-70, 70, 10.5, 19, -21, 19))]
+    for n, b in keep:
+        d = abs(s.intersect(b).Volume() - a.intersect(b).Volume())
+        ok &= say(d < 1e-3, f"{n} as in RM-01 (difference {d:.4f} mm3)")
+    kit, placed = build_kitted(bolts=True, nuts=True)
+    bad = [(t, n, v) for t, lc in (("R", A.LOC_R), ("L", A.LOC_L)) for n, k, _ in place_shapes(placed, lc) for v in [common_volume(k, s)[0]] if v is None or v > TOL_V]
+    ok &= say(not bad, f"both kitted roll servos in RM-01B: {len(bad)} interferences {bad[:3]}")
+    asm = cq.Assembly(name="ROLL_SERVO_ASSEMBLY_RELIEF")
+    asm.add(s, name=label(m), color=color(m.MAT))
+    for t, lc in (("R", A.LOC_R), ("L", A.LOC_L)):
+        asm.add(kit, name=f"KITTED_STS3215_{t}", loc=lc)
+    p = write_assy(asm, os.path.join(out, "ROLL_SERVO_ASSEMBLY_RELIEF.step"))
+    n = len(cq.importers.importStep(p).val().Solids())
+    ok &= say(n == 1 + 2 * len(placed), f"{os.path.basename(p)}: {n} solids read back, want {1 + 2 * len(placed)}")
+    save("mount", dict(volume=s.Volume(), rm01=a.Volume(), ok=ok))
+    return ok
+
+
 def stage_legs(_):
     """extra: front leg against rear leg of one side, every pair of the 40 gait poses, both at the same inboard roll."""
     import numpy as np
@@ -152,7 +183,7 @@ def stage_legs(_):
     return ok
 
 
-RUN = dict(legs=stage_legs, iface=stage_iface, keepout=stage_keepout, parts=stage_parts, static=stage_static, sweep=stage_sweep, roll=stage_roll)
+RUN = dict(mount=stage_mount, legs=stage_legs, iface=stage_iface, keepout=stage_keepout, parts=stage_parts, static=stage_static, sweep=stage_sweep, roll=stage_roll)
 
 
 def load_extra():

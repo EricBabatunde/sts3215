@@ -107,18 +107,19 @@ def roll_local(limb):
 
 @functools.lru_cache(None)
 def roll_side(side):
-    """RM-01 and both roll kits of one side, robot frame. side R or L."""
+    """roll servo mount (robot_interface.ROLL_MOUNT) and both roll kits of one side, robot frame. side R or L."""
     from roll import rm01_roll_servo_mount as rm
+    mod = R.roll_mount()
     T = R.ROLL_TO_ROBOT[side]
     _, kit = kitted.build_kitted(bolts=True, nuts=True)
     if side == "R":
         locs = {"R": rm.LOC_R, "L": rm.LOC_L}
-        mount = rm.build()
+        mount = mod.build()
     else:                                              # left: RM-01 turned 180 about the vertical axis (out/09_left)
         back = L.mount_to_limb().inverse
         locs = {k: back * v for k, v in BL.roll_kit_locs().items()}
-        mount = rm.build().moved(cq.Location(cq.Vector(), cq.Vector(0, 1, 0), 180))
-    out = [Body(f"{side}-RM-01_ROLL_SERVO_MOUNT", mount.moved(T), None, "FIXED", rm, "roll")]
+        mount = mod.build().moved(cq.Location(cq.Vector(), cq.Vector(0, 1, 0), 180))
+    out = [Body(f"{side}-{mod.PN}_{mod.NAME}", mount.moved(T), None, "FIXED", mod, "roll")]
     for tag, lc in locs.items():
         limb = side + ("F" if (T * lc).toTuple()[0][0] > 0 else "R")
         for n, s, m in kitted.place_shapes(kit, T * lc):
