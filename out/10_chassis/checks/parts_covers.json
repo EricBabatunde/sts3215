@@ -1,0 +1,138 @@
+[
+ {
+  "part": "CV-01_TOP_COVER",
+  "volume": 52267.773093238975,
+  "mass_g": 64.81203863561633,
+  "size": [
+   146.3,
+   50.00000000000002,
+   104.6
+  ],
+  "faces": {
+   "CYLINDER": 134,
+   "PLANE": 128,
+   "CONE": 14
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CV-02_BELLY_PAN",
+  "volume": 10683.221751494912,
+  "mass_g": 13.247194971853691,
+  "size": [
+   142.15,
+   4.000000000000021,
+   100.0
+  ],
+  "faces": {
+   "CYLINDER": 52,
+   "PLANE": 63,
+   "CONE": 8
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CV-03_NOSE_COVER",
+  "volume": 30537.384857702316,
+  "mass_g": 37.86635722355087,
+  "size": [
+   38.55000000000004,
+   103.4,
+   90.6
+  ],
+  "faces": {
+   "CYLINDER": 76,
+   "PLANE": 94,
+   "CONE": 8
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CV-04_REAR_COVER",
+  "volume": 34165.73001710103,
+  "mass_g": 42.365505221205275,
+  "size": [
+   46.049999999999955,
+   107.50000000000001,
+   91.00000000000001
+  ],
+  "faces": {
+   "CYLINDER": 71,
+   "PLANE": 104,
+   "CONE": 6
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CV-05_ESTOP_SURROUND",
+  "volume": 3884.9154235447268,
+  "mass_g": 4.817295125195461,
+  "size": [
+   43.0,
+   10.400000000000013,
+   57.6
+  ],
+  "faces": {
+   "CYLINDER": 16,
+   "PLANE": 29,
+   "CONE": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CV-06_SHOULDER_HOOD",
+  "volume": 14209.043661221398,
+  "mass_g": 17.619214139914533,
+  "size": [
+   76.45,
+   17.000000000000007,
+   91.00000000000001
+  ],
+  "faces": {
+   "CYLINDER": 24,
+   "PLANE": 53,
+   "CONE": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-04_SCREW_M3x8_COUNTERSUNK",
+  "volume": 71.4628831729788,
+  "mass_g": 0.5609836329078836,
+  "size": [
+   6.0,
+   6.0,
+   8.0
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "PLANE": 9,
+   "CONE": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-04_SCREW_M3x16_COUNTERSUNK",
+  "volume": 128.01155093759508,
+  "mass_g": 1.0048906748601212,
+  "size": [
+   6.0,
+   6.0,
+   16.0
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "PLANE": 9,
+   "CONE": 1
+  },
+  "errors": [],
+  "ok": true
+ }
+]

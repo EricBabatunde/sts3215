@@ -1,0 +1,1236 @@
+{
+ "hub_pairs": 85,
+ "hub_clashes": [],
+ "static_pairs": 155,
+ "static_fails": [],
+ "clashes": [],
+ "booleans": 79,
+ "ok": true,
+ "sweep": [
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "BR-02_BEARING_623ZZ@A",
+   0.0,
+   "all",
+   "A bearing"
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "BR-03_BEARING_61705@H",
+   0.0,
+   "all",
+   "H bearing seat"
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "BR-02_BEARING_623ZZ@Q",
+   0.0,
+   "all",
+   "Q bearing"
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "BR-02_BEARING_623ZZ@P",
+   0.0,
+   "all",
+   "P bearing"
+  ],
+  [
+   "LG-06L_TIBIA_LEFT",
+   "BR-02_BEARING_623ZZ@B",
+   0.0,
+   "all",
+   "B bearing"
+  ],
+  [
+   "LG-09_BEARING_RETAINER",
+   "BR-03_BEARING_61705@H",
+   0.0,
+   "all",
+   "retainer on the H bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@K1",
+   "LF-04_SCREW_M3x25_ISO7046@K",
+   0.0,
+   "all",
+   "K bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@K2",
+   "LF-04_SCREW_M3x25_ISO7046@K",
+   0.0,
+   "all",
+   "K bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@A",
+   "LF-07_SPACER_5x3.2@A",
+   0.0,
+   "all",
+   "A bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@A",
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   0.0,
+   "all",
+   "A bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@Q",
+   "LF-07_SPACER_5x3.2@Q",
+   0.0,
+   "all",
+   "Q bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@Q",
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   0.0,
+   "all",
+   "Q bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@P",
+   "LF-07_SPACER_5x3.2@P",
+   0.0,
+   "all",
+   "P bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@P",
+   "LF-01_SCREW_M3x16_ISO7380@P",
+   0.0,
+   "all",
+   "P bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@B",
+   "LF-07_SPACER_5x3.2@B",
+   0.0,
+   "all",
+   "B bearing"
+  ],
+  [
+   "BR-02_BEARING_623ZZ@B",
+   "LF-01_SCREW_M3x16_ISO7380@B",
+   0.0,
+   "all",
+   "B bearing"
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LG-06L_TIBIA_LEFT",
+   0.29999999999998295,
+   "ref",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-05_WASHER_M3_ISO7089@A",
+   0.29999999999999005,
+   "all",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-05_WASHER_M3_ISO7089@Q",
+   0.29999999999999005,
+   "all",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "LG-04B_LONG_LINK_623ZZ",
+   0.29999999999999005,
+   "ref",
+   null
+  ],
+  [
+   "LG-06L_TIBIA_LEFT",
+   "BR-02_BEARING_623ZZ@K1",
+   0.29999999999999716,
+   "all",
+   null
+  ],
+  [
+   "LG-06L_TIBIA_LEFT",
+   "BR-02_BEARING_623ZZ@K2",
+   0.29999999999999716,
+   "all",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "LG-02_SHORT_LINK",
+   0.30000000000000426,
+   "gait 18",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LG-03L_ROCKER_LEFT",
+   0.30000000000000426,
+   "ref",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-05_WASHER_M3_ISO7089@P",
+   0.30000000000000426,
+   "all",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-05_WASHER_M3_ISO7089@B",
+   0.30000000000000426,
+   "all",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "BR-03_BEARING_61705@H",
+   0.40297722299548344,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-07_SPACER_5x3.2@B",
+   0.49999999999996786,
+   "all",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "LG-07_HIP_SPACER",
+   0.49999999999997313,
+   "gait 03",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-07_SPACER_5x3.2@Q",
+   0.49999999999997463,
+   "all",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-07_SPACER_5x3.2@A",
+   0.49999999999998074,
+   "all",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-07_SPACER_5x3.2@P",
+   0.49999999999998596,
+   "all",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   0.49999999999999645,
+   "ref",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   0.49999999999999645,
+   "ref",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-3",
+   0.5499999999999918,
+   "stand dx20 h170",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/MK-04_BOLT_M3x10_PAN-1",
+   0.5499999999999918,
+   "ref",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/MK-04_BOLT_M3x10_PAN-2",
+   0.5499999999999918,
+   "gait 32",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-1",
+   0.550000000000006,
+   "ref",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-2",
+   0.550000000000006,
+   "ref",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-3",
+   0.550000000000006,
+   "gait 30",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-4",
+   0.550000000000006,
+   "gait 00",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "B/MK-04_BOLT_M3x10_PAN-3",
+   0.550000000000006,
+   "gait 26",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   0.5500000000000114,
+   "gait 00",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/MK-02_STS3215_MOUNT",
+   0.7810249675906533,
+   "gait 15",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/MK-02_STS3215_MOUNT",
+   0.7810249675906642,
+   "stand dx20 h180",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   0.813941029804967,
+   "gait 27",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   0.8139410298049704,
+   "gait 12",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-01_SCREW_M3x16_ISO7380@P",
+   0.813941029804982,
+   "gait 21",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-01_SCREW_M3x16_ISO7380@B",
+   0.8139410298049862,
+   "stand dx67.5 h220",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R2",
+   "A/MK-04_BOLT_M3x10_PAN-2",
+   0.9499999999999975,
+   "ref",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LG-05L_FEMUR_LEFT",
+   1.086001711233244,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-2",
+   1.128070859095667,
+   "stand dx20 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-1",
+   1.1280708590956743,
+   "gait 27",
+   null
+  ],
+  [
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   "A/MK-04_BOLT_M3x10_PAN-4",
+   1.349999999999996,
+   "gait 03",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "B/MK-04_BOLT_M3x10_PAN-3",
+   1.385779842113063,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LG-09_BEARING_RETAINER",
+   1.4999999999999802,
+   "gait 15",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LF-04_SCREW_M3x25_ISO7046@K",
+   1.4999999999999982,
+   "all",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R2",
+   "A/MK-04_BOLT_M3x10_PAN-2",
+   1.549999999999999,
+   "ref",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "B/MK-04_BOLT_M3x10_PAN-3",
+   1.549999999999999,
+   "gait 32",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@Q",
+   "A/MK-04_BOLT_M3x10_PAN-4",
+   1.549999999999999,
+   "gait 00",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "A/MK-04_BOLT_M3x10_PAN-1",
+   1.6622880056616496,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "A/MK-04_BOLT_M3x10_PAN-4",
+   1.7004143038399493,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "BR-02_BEARING_623ZZ@B",
+   "LF-06_NUT_M3_ISO4032@B",
+   1.8999999999999986,
+   "all",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H1",
+   "A/MK-02_STS3215_MOUNT",
+   1.9999999999999885,
+   "stand dx20 h220",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LG-06L_TIBIA_LEFT",
+   1.999999999999993,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "B/MK-02_STS3215_MOUNT",
+   1.9999999999999947,
+   "gait 27",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H2",
+   "A/MK-02_STS3215_MOUNT",
+   1.9999999999999947,
+   "gait 35",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H4",
+   "A/MK-02_STS3215_MOUNT",
+   1.9999999999999947,
+   "gait 16",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C2",
+   "B/MK-02_STS3215_MOUNT",
+   1.9999999999999982,
+   "stand dx67.5 h170",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C3",
+   "B/MK-02_STS3215_MOUNT",
+   2.0000000000000004,
+   "gait 16",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C2",
+   "B/ST-13_SCREW_M2x25_PAN-3",
+   2.0620681028849437,
+   "gait 23",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "B/ST-13_SCREW_M2x25_PAN-4",
+   2.062195715589058,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C1",
+   "B/ST-13_SCREW_M2x25_PAN-4",
+   2.0633896560792673,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H2",
+   "A/ST-13_SCREW_M2x25_PAN-4",
+   2.0634490967870365,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-3",
+   2.0999999999999908,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-3",
+   2.100000000000005,
+   "gait 28",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-4",
+   2.100000000000005,
+   "gait 00",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-3",
+   2.100000000000005,
+   "gait 00",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H3",
+   "MH-01_MOTOR_HUB",
+   2.1302919987644766,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C1",
+   "MH-01_MOTOR_HUB",
+   2.13029199876449,
+   "ref",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   2.1351615112093887,
+   "gait 28",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   2.135161511209391,
+   "gait 05",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "A/MK-04_BOLT_M3x10_PAN-1",
+   2.2528009147440646,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/MK-04_BOLT_M3x10_PAN-2",
+   2.295748212107903,
+   "gait 30",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/MK-04_BOLT_M3x10_PAN-1",
+   2.295748212107905,
+   "gait 23",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C1",
+   "B/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C2",
+   "B/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C3",
+   "B/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "B/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H1",
+   "A/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H2",
+   "A/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H3",
+   "A/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H4",
+   "A/ST-02_TOP_COVER",
+   2.3000000000000025,
+   "ref",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "BR-03_BEARING_61705@H",
+   2.381087965501338,
+   "all",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R2",
+   "BR-03_BEARING_61705@H",
+   2.3810879655013437,
+   "all",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LG-09_BEARING_RETAINER",
+   2.413579083401723,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H3",
+   "A/ST-13_SCREW_M2x25_PAN-3",
+   2.4763053653332174,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C1",
+   "B/ST-13_SCREW_M2x25_PAN-3",
+   2.5049056381666386,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/ST-02_TOP_COVER",
+   2.5113402542967935,
+   "stand dx20 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/ST-02_TOP_COVER",
+   2.511340254296807,
+   "gait 07",
+   null
+  ],
+  [
+   "BR-02_BEARING_623ZZ@A",
+   "LF-06_NUT_M3_ISO4032@A",
+   2.6000000000000014,
+   "all",
+   null
+  ],
+  [
+   "BR-02_BEARING_623ZZ@Q",
+   "LF-06_NUT_M3_ISO4032@Q",
+   2.6000000000000014,
+   "all",
+   null
+  ],
+  [
+   "BR-02_BEARING_623ZZ@P",
+   "LF-06_NUT_M3_ISO4032@P",
+   2.6000000000000014,
+   "all",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "LG-05L_FEMUR_LEFT",
+   2.623094546523218,
+   "stand dx67.5 h230",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-06_NUT_M3_ISO4032@B",
+   2.634211177545126,
+   "gait 33",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R1",
+   "BR-03_BEARING_61705@H",
+   2.7500000000000004,
+   "all",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@Q",
+   "A/MK-04_BOLT_M3x10_PAN-3",
+   2.80716520150035,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-3",
+   2.8555904334711504,
+   "gait 39",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "A/MK-02_STS3215_MOUNT",
+   2.8999999999999844,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "BR-02_BEARING_623ZZ@K1",
+   "LF-06_NUT_M3_ISO4032@K",
+   2.8999999999999986,
+   "all",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/MK-02_STS3215_MOUNT",
+   2.8999999999999986,
+   "ref",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "B/MK-02_STS3215_MOUNT",
+   2.9000000000000057,
+   "gait 00",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C3",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-1",
+   2.9392337520573175,
+   "gait 32",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-2",
+   2.9392512780104063,
+   "gait 24",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H4",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   2.94086716383188,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C2",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-1",
+   2.9434332222862034,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-3",
+   3.099999999999998,
+   "gait 03",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "MH-01_MOTOR_HUB",
+   3.1419968173121977,
+   "gait 22",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "MH-01_MOTOR_HUB",
+   3.1419968173122026,
+   "ref",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-06_NUT_M3_ISO4032@A",
+   3.1763294111133513,
+   "gait 30",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LF-06_NUT_M3_ISO4032@P",
+   3.1763294111133664,
+   "gait 19",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LF-06_NUT_M3_ISO4032@Q",
+   3.176329411113372,
+   "stand dx20 h240",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R1",
+   "A/MK-02_STS3215_MOUNT",
+   3.299999999999997,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R2",
+   "A/MK-02_STS3215_MOUNT",
+   3.299999999999997,
+   "ref",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "A/MK-02_STS3215_MOUNT",
+   3.299999999999997,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "B/MK-02_STS3215_MOUNT",
+   3.299999999999997,
+   "ref",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H1",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   3.3038380953212214,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R2",
+   "BR-03_BEARING_61705@H",
+   3.3200150602068006,
+   "all",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R3",
+   "BR-03_BEARING_61705@H",
+   3.3200150602068037,
+   "all",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R1",
+   "BR-03_BEARING_61705@H",
+   3.3200150602068135,
+   "all",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C3",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-2",
+   3.3316970762892018,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H4",
+   "A/ST-13_SCREW_M2x25_PAN-3",
+   3.4610855965810896,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C1",
+   "B/MK-02_STS3215_MOUNT",
+   3.491532899453034,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/ST-13_SCREW_M2x25_PAN-3",
+   3.5141651236070355,
+   "gait 28",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "B/ST-13_SCREW_M2x25_PAN-4",
+   3.5141651236070355,
+   "gait 15",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/ST-13_SCREW_M2x25_PAN-3",
+   3.5141651236070364,
+   "gait 28",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "A/ST-13_SCREW_M2x25_PAN-4",
+   3.514165123607037,
+   "gait 17",
+   null
+  ],
+  [
+   "BR-03_BEARING_61705@H",
+   "A/MK-04_BOLT_M3x10_PAN-1",
+   3.525365955309391,
+   "all",
+   null
+  ],
+  [
+   "BR-03_BEARING_61705@H",
+   "A/MK-04_BOLT_M3x10_PAN-2",
+   3.5253659553093923,
+   "all",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C2",
+   "MH-01_MOTOR_HUB",
+   3.5727780196298218,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "LG-03L_ROCKER_LEFT",
+   3.6969485204543324,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   "A/MK-02_STS3215_MOUNT",
+   3.6999999999999957,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   "A/MK-02_STS3215_MOUNT",
+   3.6999999999999957,
+   "gait 00",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "BR-02_BEARING_623ZZ@P",
+   3.797618763510602,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "LF-06_NUT_M3_ISO4032@R2",
+   3.8810879655013277,
+   "stand dx20 h250",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "LF-06_NUT_M3_ISO4032@R3",
+   3.8810879655013317,
+   "stand dx20 h170",
+   null
+  ],
+  [
+   "LF-01_SCREW_M3x16_ISO7380@Q",
+   "A/MK-04_BOLT_M3x10_PAN-3",
+   3.883742926401345,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R1",
+   "A/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "ref",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R2",
+   "A/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "ref",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "A/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "gait 30",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "B/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "ref",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@A",
+   "A/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@Q",
+   "A/MK-02_STS3215_MOUNT",
+   3.8999999999999986,
+   "gait 00",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "LG-09_BEARING_RETAINER",
+   4.031128874149277,
+   "gait 22",
+   null
+  ],
+  [
+   "LG-07_HIP_SPACER",
+   "LF-06_NUT_M3_ISO4032@R1",
+   4.249999999999969,
+   "gait 09",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@A",
+   "A/MK-04_BOLT_M3x10_PAN-4",
+   4.332155063382529,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "B/MK-04_BOLT_M3x10_PAN-1",
+   4.364474745329969,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-01L_KNEE_CRANK_LEFT",
+   "A/ST-02_TOP_COVER",
+   4.399999999999984,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "A/ST-02_TOP_COVER",
+   4.399999999999999,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LF-02_SCREW_M3x8_ISO7380@R1",
+   4.445091542357498,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-03L_ROCKER_LEFT",
+   "B/MK-03_SCREW_M2x6_SELF_TAP-1",
+   4.615864394874948,
+   "stand dx20 h180",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H2",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   4.616007003587858,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H3",
+   "A/MK-02_STS3215_MOUNT",
+   4.678982935213213,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   4.699999999999999,
+   "ref",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   4.699999999999999,
+   "ref",
+   null
+  ],
+  [
+   "BR-03_BEARING_61705@H",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   4.699999999999999,
+   "all",
+   null
+  ],
+  [
+   "BR-03_BEARING_61705@H",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-2",
+   4.699999999999999,
+   "all",
+   null
+  ],
+  [
+   "LF-03_SCREW_M3x20_ISO7380@H2",
+   "MH-01_MOTOR_HUB",
+   4.74292324399852,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-04B_LONG_LINK_623ZZ",
+   "LG-07_HIP_SPACER",
+   4.772673228113922,
+   "stand dx67.5 h250",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LF-02_SCREW_M3x8_ISO7380@R2",
+   4.773797178188856,
+   "stand dx20 h160",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@C4",
+   "MH-01_MOTOR_HUB",
+   4.7906023028276845,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LF-02_SCREW_M3x8_ISO7380@R1",
+   "A/ST-02_TOP_COVER",
+   4.799999999999997,
+   "gait 00",
+   null
+  ],
+  [
+   "LF-06_NUT_M3_ISO4032@R3",
+   "A/MK-03_SCREW_M2x6_SELF_TAP-1",
+   4.908731296034104,
+   "stand dx67.5 h180",
+   null
+  ],
+  [
+   "LG-02_SHORT_LINK",
+   "LG-09_BEARING_RETAINER",
+   4.913242296761725,
+   "stand dx67.5 h160",
+   null
+  ],
+  [
+   "LG-05L_FEMUR_LEFT",
+   "LF-06_NUT_M3_ISO4032@K",
+   4.948643099669225,
+   "gait 04",
+   null
+  ]
+ ]
+}

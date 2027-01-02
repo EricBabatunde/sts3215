@@ -35,7 +35,12 @@ FOOT_OUTBOARD = L.FOOT_Z - L.ROLL_Z   # foot outside its roll axis at roll 0 (41
 LIFT = {"FL": 0.0, "RR": 0.25, "FR": 0.5, "RL": 0.75}   # cycle fraction at which each foot lifts
 
 
+HIP_X = {"F": None, "R": None}       # hip axis X relative to the chassis centre, set by --hip-front / --hip-rear
+
+
 def hip_x(leg):
+    if HIP_X[leg[0]] is not None:
+        return HIP_X[leg[0]]
     return (HUB_SPACING / 2 if leg[0] == "F" else -HUB_SPACING / 2) - HIP_BEHIND_HUB
 
 
@@ -101,6 +106,8 @@ if __name__ == "__main__":
     ap.add_argument("--start", type=float, default=67.5, help="foot X ahead of the hip at touchdown (mm)")
     ap.add_argument("--duty", type=float, default=0.8)
     ap.add_argument("--stride", type=float, default=115.0)
+    ap.add_argument("--hip-front", type=float, default=None, help="front hip axes ahead of the chassis centre (mm; default: rev4 chassis, 95.15)")
+    ap.add_argument("--hip-rear", type=float, default=None, help="rear hip axes ahead of the chassis centre (mm, negative; default: rev4 chassis, -115.15)")
     ap.add_argument("--com-x", type=float, default=0.0, help="centre of mass ahead of the chassis centre (mm)")
     ap.add_argument("--com-y", type=float, default=0.0, help="centre of mass to the right of the centreline (mm)")
     ap.add_argument("--sway", type=float, default=0.0, help="allowed sideways body shift, +/- mm")
@@ -109,6 +116,7 @@ if __name__ == "__main__":
                     help="also print the sideways-load table for +/-FRAC x the vertical load (0.3 = 30%%)")
     ap.add_argument("--rated", type=float, default=10.0, help="continuous torque limit (kgf*cm)")
     a = ap.parse_args()
+    HIP_X.update(F=a.hip_front, R=a.hip_rear)
     r = run(a.depth, a.start, a.duty, a.stride, com_x=a.com_x, com_y=a.com_y, sway=a.sway, mass=a.mass)
     if r is None:
         raise SystemExit("this stance is out of the leg's reach")

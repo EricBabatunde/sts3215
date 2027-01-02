@@ -1,0 +1,513 @@
+[
+ {
+  "part": "EL-01_PI5_AIHAT_COOLER",
+  "volume": 87064.11464350393,
+  "mass_g": 117.0,
+  "size": [
+   87.5,
+   23.1,
+   56.5
+  ],
+  "faces": {
+   "PLANE": 29,
+   "CYLINDER": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-12_VOLTAGE_SENSOR",
+  "volume": 2505.6,
+  "mass_g": 12.4,
+  "size": [
+   30.0,
+   12.0,
+   21.0
+  ],
+  "faces": {
+   "PLANE": 11
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-11_POWER_MONITOR_INA226",
+  "volume": 3062.4,
+  "mass_g": 4.0,
+  "size": [
+   31.0,
+   12.0,
+   24.0
+  ],
+  "faces": {
+   "PLANE": 11
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-04_BUCK_5V_5A",
+  "volume": 2096.544,
+  "mass_g": 3.0,
+  "size": [
+   20.3,
+   8.9,
+   17.8
+  ],
+  "faces": {
+   "PLANE": 11
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-16_FAN_40",
+  "volume": 7411.473685255907,
+  "mass_g": 15.0,
+  "size": [
+   40.0,
+   11.0,
+   40.0
+  ],
+  "faces": {
+   "PLANE": 13,
+   "CYLINDER": 6
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-18_RPLIDAR_C1",
+  "volume": 109431.60702740146,
+  "mass_g": 110.0,
+  "size": [
+   55.60000000000001,
+   41.3,
+   55.60000000000001
+  ],
+  "faces": {
+   "PLANE": 11,
+   "CYLINDER": 9
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-03_BUS_SERVO_ADAPTER_A",
+  "volume": 12194.184073464103,
+  "mass_g": 16.0,
+  "size": [
+   42.0,
+   15.5,
+   33.0
+  ],
+  "faces": {
+   "PLANE": 11,
+   "CYLINDER": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-05_IMU_BNO085",
+  "volume": 1577.792,
+  "mass_g": 2.5,
+  "size": [
+   25.6,
+   4.6,
+   22.7
+  ],
+  "faces": {
+   "PLANE": 11
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-09_THERMOCOUPLE_MAX31856",
+  "volume": 1986.4000000000003,
+  "mass_g": 3.5,
+  "size": [
+   25.0,
+   11.5,
+   22.0
+  ],
+  "faces": {
+   "PLANE": 16
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-02_ESP32_S3_DEVKITC",
+  "volume": 8082.359600000001,
+  "mass_g": 12.0,
+  "size": [
+   62.769999999999996,
+   17.0,
+   25.4
+  ],
+  "faces": {
+   "PLANE": 27
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-13_BULK_CAPACITOR",
+  "volume": 4021.2385965949343,
+  "mass_g": 8.0,
+  "size": [
+   20.0,
+   16.0,
+   16.0
+  ],
+  "faces": {
+   "CYLINDER": 1,
+   "PLANE": 2
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-14_FUSE_HOLDER",
+  "volume": 9685.75,
+  "mass_g": 15.0,
+  "size": [
+   26.5,
+   17.0,
+   21.5
+  ],
+  "faces": {
+   "PLANE": 6
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-17_XT60_PAIR",
+  "volume": 5213.969999999999,
+  "mass_g": 7.5,
+  "size": [
+   41.0,
+   8.1,
+   15.7
+  ],
+  "faces": {
+   "PLANE": 6
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-07_PI_CAMERA_3",
+  "volume": 1358.6249999999998,
+  "mass_g": 4.0,
+  "size": [
+   24.0,
+   11.5,
+   25.0
+  ],
+  "faces": {
+   "PLANE": 11
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-06_THERMAL_MLX90640",
+  "volume": 1748.527453151324,
+  "mass_g": 3.5,
+  "size": [
+   17.7,
+   16.0,
+   25.7
+  ],
+  "faces": {
+   "PLANE": 7,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-08_ULTRASONIC_US100",
+  "volume": 6828.459719437213,
+  "mass_g": 9.0,
+  "size": [
+   20.0,
+   15.0,
+   45.0
+  ],
+  "faces": {
+   "PLANE": 8,
+   "CYLINDER": 2
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-10_SMOKE_CO_ZE07",
+  "volume": 6156.795731494955,
+  "mass_g": 10.0,
+  "size": [
+   22.4,
+   18.3,
+   25.4
+  ],
+  "faces": {
+   "PLANE": 7,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "EL-15_MASTER_SWITCH",
+  "volume": 32992.011750000005,
+  "mass_g": 30.0,
+  "size": [
+   24.51,
+   43.0,
+   45.97
+  ],
+  "faces": {
+   "PLANE": 16
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "BT-01_BATTERY_3S_5500",
+  "volume": 250961.2152426996,
+  "mass_g": 376.0,
+  "size": [
+   138.5,
+   38.8,
+   46.9
+  ],
+  "faces": {
+   "PLANE": 6,
+   "CYLINDER": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CH-11_SENSOR_BRACKET",
+  "volume": 16269.134172773887,
+  "mass_g": 20.17372637423962,
+  "size": [
+   20.097360563391817,
+   76.05182881386014,
+   60.0000002
+  ],
+  "faces": {
+   "CYLINDER": 70,
+   "PLANE": 84,
+   "CONE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CH-12_SWITCH_BRACKET",
+  "volume": 9822.673725026558,
+  "mass_g": 12.180115419032932,
+  "size": [
+   35.55000000000001,
+   33.000000000000014,
+   58.0
+  ],
+  "faces": {
+   "CYLINDER": 24,
+   "PLANE": 32
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CH-13_CORE_PLATE",
+  "volume": 21321.824062081847,
+  "mass_g": 26.43906183698149,
+  "size": [
+   133.0,
+   25.750000000000007,
+   58.0
+  ],
+  "faces": {
+   "CYLINDER": 67,
+   "PLANE": 107,
+   "CONE": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CH-14_POWER_PLATE",
+  "volume": 3719.487825556117,
+  "mass_g": 4.612164903689585,
+  "size": [
+   116.0,
+   8.000000000000007,
+   24.0
+  ],
+  "faces": {
+   "CYLINDER": 40,
+   "PLANE": 58,
+   "CONE": 4
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-03_STANDOFF_M2P5x6",
+  "volume": 100.45137944026149,
+  "mass_g": 0.11451457256189809,
+  "size": [
+   5.773502691896258,
+   5.0,
+   6.0
+  ],
+  "faces": {
+   "PLANE": 8,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M2P5x8_BUTTON",
+  "volume": 56.434358818886025,
+  "mass_g": 0.4430097167282553,
+  "size": [
+   4.7,
+   4.7,
+   9.45
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M3x10_BUTTON",
+  "volume": 98.82128816100425,
+  "mass_g": 0.7757471120638832,
+  "size": [
+   5.7,
+   5.7,
+   11.65
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-02_NUT_M3",
+  "volume": 45.90884398536536,
+  "mass_g": 0.36038442528511805,
+  "size": [
+   6.3508529610858835,
+   5.5,
+   2.4
+  ],
+  "faces": {
+   "PLANE": 8,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M3x12_BUTTON",
+  "volume": 112.95845510215834,
+  "mass_g": 0.8867238725519428,
+  "size": [
+   5.7,
+   5.7,
+   13.65
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M2P5x10_BUTTON",
+  "volume": 66.25183586135412,
+  "mass_g": 0.5200769115116298,
+  "size": [
+   4.7,
+   4.7,
+   11.45
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-02_NUT_M2P5",
+  "volume": 33.483793146753825,
+  "mass_g": 0.2628477762020175,
+  "size": [
+   5.773502691896258,
+   5.0,
+   2.0
+  ],
+  "faces": {
+   "PLANE": 8,
+   "CYLINDER": 1
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M3x8_BUTTON",
+  "volume": 84.68412121985018,
+  "mass_g": 0.6647703515758239,
+  "size": [
+   5.7,
+   5.7,
+   9.65
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ },
+ {
+  "part": "CF-01_SCREW_M2P5x6_BUTTON",
+  "volume": 46.61688177641792,
+  "mass_g": 0.36594252194488064,
+  "size": [
+   4.7,
+   4.7,
+   7.449999999999999
+  ],
+  "faces": {
+   "CYLINDER": 2,
+   "CONE": 1,
+   "PLANE": 10
+  },
+  "errors": [],
+  "ok": true
+ }
+]
