@@ -1,6 +1,6 @@
 # Fire-Fighting Quadruped Blueprint - System Architecture
 
-**Revision:** 1.11 | 1 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
+**Revision:** 1.12 | 2 January 2027 | **Status:** in progress, Phase P3 (chassis and servo change)
 **Binding reference** for all design, simulation, firmware and test work on the project. Part I is the baseline and changes only through diffs. Part II is the living state.
 **Custom instructions last reviewed at revision:** 1.0
 **Primary domain:** robotics. **Attached domains:** mechanical, simulation, embedded/firmware.
@@ -140,17 +140,17 @@ Pin centres of the STS3215 limb (B-P3-14, P3-2), leg frame `[measured]` from Eri
 
 | Item | Value |
 |---|---|
-| Structure | Two shoulder plates (front and rear), top and bottom shoulder rails and covers, two side-mounted roll servo assemblies, each holding one front and one rear roll servo facing its hub |
+| Structure (B-P3-22) | Frame CH-01 to CH-05 `[model]`: two bottom halves and two top halves (one part each, used twice) bolted to the RM-01B body tabs, two bulkheads holding the 625 bearings of the hub journals, a battery tray and a LiDAR stand; mounts CH-11 to CH-14; covers CV-01 to CV-06 (`out/10_chassis/`). Modular, every part within a 180 mm cube, M3 bolts into captive nuts. Rev4: two shoulder plates, top and bottom shoulder rails and covers |
 | Roll servo mount | RM-01B (B-P3-30): RM-01 with a relief for the rear knee cranks at both ends, 68.5 g `[model]`, solid PLA. One part serves both sides; roll axis, disc faces, servo seats, holes and body tabs as RM-01 |
 | Left to right roll axis spacing | 106.0 mm `[measured]` |
-| Front to rear hub planes | 210.3 mm `[measured]`, between the hubs' Right planes |
-| Roll axis above the chassis underside | 37.75 mm `[measured]` |
-| Hub orientation | Front and rear hubs on the same side face the same way; the left side mirrors the right (Eric, 24 December 2026) |
-| Hip axis relative to its hub plane | 10 mm behind it, on front and rear alike, from the hub coordinates and the wheelbase screenshot |
-| Hip axes, fore and aft of the chassis centre | +95.15 (front), -115.15 (rear) mm `[model]`. The hips' midpoint is therefore 10 mm behind the chassis centre |
-| Foot track at roll 0 | 188.0 mm `[model]` (106 + 2 x 41.00, B-P3-14; rev4 193.5) |
-| Ground clearance | hip height above foot minus 55.75 mm (37.75 + 18.00, B-P3-14), plus the 9.0 mm foot radius (B-P3-15): 193.25 mm at a 240 mm hip height `[model]` (rev4 188). The 37.75 is the rev4 chassis; the RM-01 base sits about 12 mm lower than the old mount, so recheck in P3-4 |
-| Chassis centre of mass | (0.00, -37.64, -144.15) mm in the chassis frame `[measured]`. The origin cannot be on the underside as described, because a point 37.64 mm below it would be outside the chassis. Position of the origin to be confirmed (O5) |
+| Robot frame (B-P3-21) | Origin on the centreline at roll-axis height, midway between the front and rear roll disc faces (the RM-01B centre); X forward, Y up, Z to the right. Roll axes at Z ±53.0. Front hubs X 72.15 to 146.45, rear hubs −146.45 to −72.15; 625 bearings at X ±(141.45 to 146.45) `[model]`. Rev4: hub planes 210.3 mm apart `[measured]` |
+| Lowest body point | battery tray screw heads, 57.4 mm below the roll axis `[model]` (B-P3-23; rev4: chassis underside 37.75 below `[measured]`) |
+| Hub orientation | Front and rear hubs on the same side face the same way; the left side mirrors the right (Eric, 24 December 2026). The rear hub is MH-01 turned 180 degrees about the axis through its top face, so the roll boss is at its front end; kits and leg are unchanged (B-P3-21) |
+| Hip axes (B-P3-21) | X +94.05 (front), −121.55 (rear), Y 18.00, robot frame `[model]`: hip to hip 215.60 mm (rev4 210.3), the hips' midpoint at X −13.75 |
+| Hip axes in the crawl model | ±107.80 about the hips' midpoint (`crawl_stability.py --hip-front 107.80 --hip-rear -107.80`); the defaults still give the rev4 +95.15 / −115.15 |
+| Foot track at roll 0 | 188.0 mm `[model]` (106 + 2 x 41.00, B-P3-14; unchanged in B-P3-22; rev4 193.5) |
+| Ground clearance (B-P3-23) | **173.6 mm** at the 240 mm stance `[model]`, under the battery tray screw heads; the hubs 195.0. Rev4 chassis: 193.25 |
+| Centre of mass (B-P3-24) | Robot frame X −8.11, Y −13.20, Z −0.39 at the start pose, 217.8 mm above the ground `[model]`: **5.64 mm ahead of the hips' midpoint**, 0.39 to the left. With the 150 g nozzle allowance alone 11.62 ahead; with all reserves 4.94. Rev4 figure (0.00, −37.64, −144.15) in an unknown origin is retired (O5) |
 
 #### 5.3 Servos
 
@@ -188,7 +188,7 @@ Source for the ST3215: https://docs.waveshare.com/ST3215_Servo (read December 20
 | Duty (share of the cycle on the ground) | 0.75 | 0.80 |
 | Cycle | 4 s, body speed 0.038 m/s | 4 s, body speed 0.036 m/s |
 | Hip height above foot | 212.7 mm | 240 mm |
-| Foot ahead of hip at touchdown | 27 mm | 67.5 mm (centres the footprint under the chassis centre) |
+| Foot ahead of hip at touchdown | 27 mm | 67.5 mm. B-P3-25: the footprint is centred under the centre of mass at 57.5 mm plus the centre of mass's offset ahead of the hips' midpoint (63.1 as modelled); 67.5 stays until the nozzle and hose masses are known |
 | Lift order | not applicable, one leg | FL, RR, FR, RL, a quarter cycle apart |
 | Start foot in the leg frame | (122.24, -188.43) | Start pose (B-P3-14): (104.05, -212.25), standing at mid-stance; touchdown at (161.55, -212.25) |
 
@@ -206,6 +206,9 @@ From `crawl_stability.py`: level ground, rows above the last one on the rev4 leg
 | 245 mm, centred, duty 0.8, sway | 19.4 mm | 16.0 / 8.8 | 15.3 / 8.4 | 5.1 kg |
 | 240 mm, sway, centre of mass 15 mm forward | 8.5 mm | 19.2 / 10.3 | 14.7 / 8.9 | 4.4 kg |
 | **STS3215 limb (B-P3-11, B-P3-14): 240 mm, centred, duty 0.8, sway** | **19.6 mm** | **10.1 / 5.3** | **9.7 / 5.2** | **8.5 kg** |
+| **Chassis built (B-P3-25): new hips, centre of mass 5.64 ahead, touchdown 67.5, sway** | **16.4 mm** | **10.1 / 5.2** | **10.1 / 5.4** | roll 10.8 / 5.6 |
+| Same, touchdown 63.1 (footprint centred) | 19.6 mm | 10.5 / 5.6 | 9.5 / 5.1 | roll 10.8 / 5.5 |
+| Same as the first chassis row, no sway | −0.8 mm (tips) | 13.8 / 6.3 | 10.1 / 5.9 | roll 9.3 / 6.0 |
 
 What this means:
 1. **The crawl needs body sway.** Without it the margin is about zero, whatever the height.
@@ -217,21 +220,24 @@ These figures leave out leg mass, inertia, friction, hose drag and nozzle thrust
 
 #### 5.6 Mass budget
 
-| Item | Mass |
+| Item (B-P3-26, `[model]`, solid PLA 1.24 g/cm3, servos 55 g) | Mass |
 |---|---|
-| Four hub-and-leg groups at about 378 g | 1.51 kg `[measured]`, PLA solid at 1.24 g/cm3, 10 g per leg of bearings and screws estimated |
-| Chassis with four roll servos | 0.547 kg `[measured]`, 307 g without them, chassis bearings neglected |
-| Electronics including battery | 1.0 kg `[assumed]`, Eric's allowance |
-| **Identified total** | **3.06 kg** |
-| Left for covers, hose, nozzle, valve, wiring | 1.44 kg to the 4.5 kg design mass |
+| 4 limbs: hub, 2 kitted servos, leg, 416.1 g each | 1664 g (rev4: 1510 g) |
+| 2 roll servo assemblies with RM-01B, 227.0 g each | 454 g |
+| Frame with mounts CH-11 to CH-14 and fasteners | 486 g (rev4 chassis with 4 roll servos: 547 g) |
+| Electronics (placeholders, §5.7) | 408 g |
+| Battery (reference pack) | 376 g (electronics and battery together: 784 g against the 1.0 kg allowance) |
+| Covers with fasteners | 240 g |
+| **Total modelled** | **3629 g** (rev4 identified: 3060 g) |
+| Left for hose, nozzle, valve, wiring and anything not modelled | **871 g** to the 4.5 kg design mass; the seven reserves `[assumed]` take 328 g of it, leaving 543 g |
 
-Per leg: roll servo assembly 97.92 g; motor assembly 168.19 g; leg linkage 200.05 g; SolidWorks limb total 468.29 g. These include 60 g per servo.
+Rev4, per leg: roll servo assembly 97.92 g; motor assembly 168.19 g; leg linkage 200.05 g; SolidWorks limb total 468.29 g. These include 60 g per servo.
 
 **STS3215 mounts (B-P3-10, 26 December 2026)** `[model]`, CadQuery volume x 1.24 g/cm3, solid PLA, per robot: 4 motor hubs 186 g (old 180 g), 8 leg-servo mount kits 142 g (new), 2 roll servo mounts 140 g (old 73 g), 4 roll-servo mount kits 71 g (new): 539 g against 254 g, **+285 g**, about +0.6 kgf·cm on servo 1 rms. Weight reduction is planned for the whole limb assembly after the linkage rebuild. **RM-01B (B-P3-30, 1 January 2027):** the 2 roll servo mounts become 137 g, so the total is 536 g, **+282 g** `[model]`.
 
 #### 5.7 Power, control and sensing (components chosen, not yet designed)
 
-- **Battery:** 3S LiPo 5500 mAh (D-19, B-P3-19), replacing the 2S 5200 mAh first planned. It must stay inside the 1.0 kg electronics allowance. Pack not yet chosen: listed 3S 5200 packs are 134 to 160 mm long and 335 to 410 g `[datasheet]`, so the chassis reserves an envelope until one is picked. A full 3S pack (12.6 V) equals the servo's maximum supply `[datasheet]` (P8). Capacity confirmed against the P6 energy use.
+- **Battery:** 3S LiPo 5500 mAh (D-19, B-P3-19), replacing the 2S 5200 mAh first planned. It must stay inside the 1.0 kg electronics allowance. Pack not yet chosen: listed 3S 5200 packs are 134 to 160 mm long and 335 to 410 g `[datasheet]`, so the chassis reserves an envelope until one is picked. A full 3S pack (12.6 V) equals the servo's maximum supply `[datasheet]` (P8). Capacity confirmed against the P6 energy use. **Bay (B-P3-27):** reference pack Gens Ace 3S 5500 mAh 60C hard case, 138.5 x 46.9 x 38.8 mm, 376 g `[datasheet, retailer listing]`; bay 141 x 49 x 41 mm in the core between the roll servo mounts; the pack drops out downwards on its tray (bottom hatch, 8 screws); XT60, then the fuse, then the master switch.
 - **Current estimate, ST3215** `[model]`: about 10 A average at 12 V for 12 servos at the old stance with 1.5 kgf per foot, about 13.5 A at 2.25 kgf. Redo after the stance changes. All 12 stalled is 32 A.
 - **Foot contact:** infer from servo load and current. A pocket in the tibia's foot rail, between rail and sole, takes a switch or force sensor later, with a cable channel up the ankle (B-P3-16, D-08); the channel along the shank is still to be added.
 - **Electronics (B-P3-19, from Eric's Bill of Engineering Materials, 1 January 2027):** Raspberry Pi 5 8 GB with the AI HAT and Active Cooler (SLAM, vision, inference; Ubuntu and ROS 2); ESP32-S3 (gait, servo bus, foot contact; native USB to the Pi 5); Waveshare Bus Servo Adapter (A) (UART from the ESP32, powers the servo bus); IMU BNO085 (I2C to the ESP32); RPLIDAR C1 (USB to the Pi 5); Pi Camera Module 3 (CSI); thermal camera MLX90640 (I2C on the Pi 5); ultrasonic US-100 (ESP32, obstacle stop); K-type thermocouple with a MAX31856 amplifier kept on the body; smoke sensor ZE07-CO; two buck converters (one 5 V 5 A for the Pi 5, input rated above 12.6 V); fuse and holder next to the battery; master power switch after the fuse; XT60 connectors; bulk capacitor on the servo rail; INA226 power monitor; battery temperature sensor; voltage sensor; two 40 mm fans. Optional: four foot microswitches, a particulate sensor. Pump motor, temperature sensor, flame sensor and AI HAT details are still open in the bill.
@@ -302,7 +308,7 @@ Nothing purchased. CAD assemblies on Eric's computer: `rev1.5 leg assembly`, `mo
 
 #### 9.2 Current position (start here)
 
-Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo model, mount kits, motor hub, roll servo mount, leg rebuilt in CadQuery), P3-2 (pins read, `leg_model.py` updated) and **P3-3 (one-limb regression in SolidWorks) passed on 1 January 2027** (L6). **Next is P3-4:** chassis frame, hip positions, masses and positions of battery, electronics, covers and hose, and the total centre of mass (O5 to O7). Weight reduction for the whole limb (B-P3-10) and FEA come later.
+Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo model, mount kits, motor hub, roll servo mount, leg rebuilt in CadQuery), P3-2 (pins read, `leg_model.py` updated) and **P3-3 (one-limb regression in SolidWorks) passed on 1 January 2027** (L6). **P3-4 CAD is built and checked** `[model]` (`out/10_chassis/`, B-P3-21 to B-P3-29): frame, placeholders, covers and the four-leg robot, 0 interferences; centre of mass 5.64 mm ahead of the hips' midpoint against the 10 mm gate, which Eric decides. Still to do for P3-4: Eric's SolidWorks import and FeatureWorks runs, a rear limb at 14 degrees inboard in SolidWorks, and the gate decision. **Then P4.** Weight reduction for the whole limb (B-P3-10) and FEA come later.
 
 #### Phase P3: chassis and ST3215 rework
 
@@ -388,6 +394,7 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 
 | Rev | Date | Summary | Diffs applied | Gates rerun |
 |---|---|---|---|---|
+| 1.12 | 2 January 2027 | Chassis built: robot frame, hips, frame parts, ground clearance, centre of mass, crawl, mass budget, battery bay; O5, O6, O8 closed, O7 partly | B-P3-21 to B-P3-29 | Whole-robot static, sweep, roll, mass and crawl checks `[model]`, rerun locally 2 January 2027 with identical results |
 | 1.11 | 1 January 2027 | Roll servo mount RM-01B with a relief for the rear knee cranks; rear legs at most 14 degrees inboard. B-P3-21 to B-P3-29 are proposed in `out/10_chassis/CHASSIS_LOG.md` and not applied | B-P3-20, B-P3-30 | Whole-robot static, sweep and roll checks with RM-01B `[model]`; SolidWorks check of a rear limb at 14 degrees still to do |
 | 1.10 | 1 January 2027 | Electronics and battery capacity recorded from the Bill of Engineering Materials; misplaced B-P3-18 row moved from L1 to L2 | B-P3-19 | None |
 | 1.9 | 1 January 2027 | P3-3 recorded as passed; O9 closed; §9.2 brought up to date | B-P3-18 | P3-3 a to e in SolidWorks `[simulated]`, L6 |
@@ -424,6 +431,15 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | B-P3-18 | L4 O9; L6 gate and results log; §9.2 status | O9 "to be confirmed in SolidWorks", Open; no P3-3 results | O9 closed: 0.99 mm at -20 degrees roll confirmed in SolidWorks. L6 gains the P3-3 results; P3-3 marked passed | P3-3 complete; Eric confirmed each stage and approved, 1 January 2027 | No | Applied |
 | B-P3-20 | §5.1 roll range | +/-20 degrees, inboard at most 15 degrees at long reach (B-P3-13) | Added: rear legs at most 14 degrees inboard with roll servo mount RM-01B (9 degrees with the original RM-01) | The rear knee crank LG-01 meets the roll servo mount beyond that `[model]`, `out/10_chassis/CHASSIS_LOG.md` section 7. Eric kept the 14 degree relief and approved, 1 January 2027 | No | Applied |
 | B-P3-30 | §5.2 roll servo mount, §5.6 | RM-01, 2 mounts 140 g | RM-01B: RM-01 with a relief for the rear knee cranks at both ends, 68.5 g each; every interface as RM-01. 1.2 mm of wall beside the lower outboard ear bolt accepted, to be checked with bolt preload in P7 | Eric asked for the relief and approved, 1 January 2027 | No | Applied |
+| B-P3-21 | §5.2 hub planes, hip axes, hub orientation | 210.3 mm; hips +95.15 / −115.15; midpoint 10 mm behind the centre | Robot frame defined; hip to hip 215.60; hips +94.05 / −121.55 from the middle between the roll discs; midpoint −13.75; rear hub = MH-01 turned 180 degrees about the axis through its top face | New hubs and RM-01; turned rear hub `[model]`; Eric approved 2 January 2027 | No | Applied |
+| B-P3-22 | §5.2 structure, foot track | Two shoulder plates, rails and covers; track 188.0 | Frame CH-01 to CH-05 (two bottom and two top halves, two bulkheads with the 625 bearings, battery tray, LiDAR stand), mounts CH-11 to CH-14, covers CV-01 to CV-06; track unchanged, 188.0 | Chassis rebuilt; Eric approved 2 January 2027 | No | Applied |
+| B-P3-23 | §5.2 ground clearance | 193.25 mm | 173.6 mm at the 240 mm stance (battery tray screw heads, 57.4 below the roll axis); hubs 195.0 | New RM-01, deck and tray `[model]`; Eric approved 2 January 2027 | No | Applied |
+| B-P3-24 | §5.2 centre of mass; O5 | (0.00, −37.64, −144.15) in an unknown origin | Robot frame X −8.11, Y −13.20, Z −0.39; 5.64 ahead of the hips' midpoint; 11.62 with the nozzle allowance alone, 4.94 with all reserves | Whole robot modelled `[model]`; Eric approved 2 January 2027 | No | Applied |
+| B-P3-25 | §5.5 crawl; §5.4 foot ahead of hip | 19.6 mm margin, centre of mass at the chassis centre; touchdown 67.5 | New hips and real centre of mass: 16.4 mm at 67.5, 19.6 mm at 63.1. Rule: touchdown = 57.5 + offset of the centre of mass ahead of the hips' midpoint; 67.5 kept until the nozzle and hose masses are known | Crawl rerun `[model]`; Eric approved 2 January 2027 | No | Applied |
+| B-P3-26 | §5.6 mass budget | 3.06 kg identified, 1.44 kg left | Limbs 1664 g, roll assemblies 454 g, frame 486 g, electronics 408 g, battery 376 g, covers 240 g: 3629 g, 871 g left | New parts `[model]`; Eric approved 2 January 2027 | No | Applied |
+| B-P3-27 | §5.7 battery | Pack not chosen, envelope reserved | Reference pack Gens Ace 3S 5500 mAh 60C, 138.5 x 46.9 x 38.8 mm, 376 g; bay 141 x 49 x 41 mm in the core; out downwards on its tray; XT60, fuse, then master switch | Chassis brief 5.2, Eric accepted a 138 mm pack; Eric approved 2 January 2027 | No | Applied |
+| B-P3-28 | L4 O5, O6, O7 | Open | O5 closed (B-P3-24); O6 closed, positions as modelled; O7: covers 240 g, hose, nozzle, valve and wiring open inside 871 g | This build; Eric approved 2 January 2027 | No | Applied |
+| B-P3-29 | L4 O8 | None | RM-01 / RM-01B body screws at X ±50, Z ±38; top faces Y +16.75, bottom Y −48.25 `[model]` (proposed as [measured]; they are CAD values) | Used by the frame; Eric approved 2 January 2027 | No | Applied |
 
 ### L3. Decision register
 
@@ -457,10 +473,10 @@ Servo, battery voltage, stance and hub orientation are settled. P3-1 (servo mode
 | O2 | Confirm hip height, stance, duty, sway | 240 mm, centred, 0.8, yes | P3 | Closed, B-P3-03 |
 | O3 | Battery: 2S planned, 3S needed | 3S | P8 | Closed, B-P3-02 |
 | O4 | Confirm hub orientation and hip positions on all four legs | A-02 | P3-4 | Closed, B-P3-04; re-measure after rework |
-| O5 | Where is the chassis origin? Restate the centre of mass from the underside and the chassis centre | Centre of mass at the chassis centre | P3-4 | Open |
-| O6 | Battery and electronics positions | Chassis centre | P3-4 | Open |
-| O7 | Covers, hose, nozzle, valve and wiring masses | Inside the remaining 1.44 kg | P3-4 | Open |
-| O8 | Roll mount screw positions | None | P7 | Open |
+| O5 | Where is the chassis origin? Restate the centre of mass from the underside and the chassis centre | Robot frame and centre of mass as §5.2 (B-P3-24) | P3-4 | Closed, B-P3-28 |
+| O6 | Battery and electronics positions | As modelled in `out/10_chassis/` (placeholders; sizes to confirm when bought, flags C9 to C11) | P3-4 | Closed, B-P3-28 |
+| O7 | Covers, hose, nozzle, valve and wiring masses | Covers 240 g modelled; hose, nozzle, valve and wiring inside the 871 g left (§5.6) | P3-4 | Covers closed (B-P3-28); hose, nozzle, valve and wiring open |
+| O8 | Roll mount screw positions | RM-01 / RM-01B body screws at X ±50, Z ±38 (robot frame), top faces Y +16.75, bottom Y −48.25 `[model]` | P7 | Closed, B-P3-29 |
 | O9 | Minimum clearance, long link to roll mount | 0.99 mm at -20 degrees roll, foot inboard `[model]` (B-P3-14, sign corrected by B-P3-17); confirmed 0.99 mm in SolidWorks, P3-3 b `[simulated]` | P3-3 | Closed 1 January 2027 (B-P3-18) |
 | O10 | Controller, sensors, operator link | Controller and sensors chosen (B-P3-19); operator link open | P8 | Open (operator link only) |
 | O11 | Agree slope and step load cases | 10 degrees, 20 mm | P6 | Open |
