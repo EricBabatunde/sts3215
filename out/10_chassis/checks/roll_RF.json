@@ -1,0 +1,212 @@
+{
+ "cases": 36,
+ "fixed": 228,
+ "clashes": [],
+ "rows": [
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CH-03_BULKHEAD-FRONT",
+   2.0,
+   "roll -20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CV-01_TOP_COVER",
+   2.0,
+   "roll -20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-01_SCREW_M3x8_BUTTON-NOSE_LOW-1",
+   2.0,
+   "roll -20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-02_NUT_M3-NOSE_LOW-1",
+   2.2,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-CABLE_KEEP_OUT",
+   "CH-02_TOP_HALF-FRONT",
+   2.8094,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CH-02_TOP_HALF-FRONT",
+   3.15,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CV-06_SHOULDER_HOOD-FRONT",
+   4.3091,
+   "roll -15 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-02_NUT_M3-SENSOR-3",
+   5.9143,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-MK-05_NUT_M3-4",
+   "CH-03_BULKHEAD-FRONT",
+   6.0556,
+   "roll +20 ref"
+  ],
+  [
+   "RF-B-MK-05_NUT_M3-2",
+   "CH-03_BULKHEAD-FRONT",
+   6.1183,
+   "roll +0 ref"
+  ],
+  [
+   "RF-A-MK-04_BOLT_M3x10_PAN-4",
+   "CH-03_BULKHEAD-FRONT",
+   6.1312,
+   "roll +20 ref"
+  ],
+  [
+   "RF-B-MK-04_BOLT_M3x10_PAN-2",
+   "CH-03_BULKHEAD-FRONT",
+   6.2768,
+   "roll -20 ref"
+  ],
+  [
+   "R-ROLL_RF-ST-05_IDLER_HORN",
+   "CH-02_TOP_HALF-FRONT",
+   6.6788,
+   "roll -15 ref"
+  ],
+  [
+   "RF-A-MK-04_BOLT_M3x10_PAN-3",
+   "CH-03_BULKHEAD-FRONT",
+   6.992,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-02_NUT_M3-SENSOR-1",
+   7.2095,
+   "roll +15 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-01_SCREW_M3x8_BUTTON-SENSOR-3",
+   7.2507,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-MK-05_NUT_M3-3",
+   "CH-03_BULKHEAD-FRONT",
+   7.2543,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CH-01_BOTTOM_HALF-FRONT",
+   7.6158,
+   "roll +0 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CH-11_SENSOR_BRACKET",
+   8.0,
+   "roll -20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CV-03_NOSE_COVER",
+   8.0,
+   "roll -20 ref"
+  ],
+  [
+   "RF-B-CABLE_KEEP_OUT",
+   "CH-01_BOTTOM_HALF-FRONT",
+   8.0001,
+   "roll +15 ref"
+  ],
+  [
+   "RF-LG-03_ROCKER",
+   "CV-01_TOP_COVER",
+   8.5078,
+   "roll +20 gait 00"
+  ],
+  [
+   "RF-A-MK-02_STS3215_MOUNT",
+   "CV-06_SHOULDER_HOOD-FRONT",
+   8.5946,
+   "roll -15 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CF-01_SCREW_M3x8_BUTTON-SENSOR-1",
+   8.6044,
+   "roll +15 ref"
+  ],
+  [
+   "RF-B-CABLE_KEEP_OUT",
+   "CH-02_TOP_HALF-FRONT",
+   9.2981,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-MK-05_NUT_M3-1",
+   "CV-01_TOP_COVER",
+   9.3312,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "BT-01_BATTERY_3S_5500",
+   9.4,
+   "roll -20 ref"
+  ],
+  [
+   "R-ROLL_RF-ST-05_IDLER_HORN",
+   "CV-01_TOP_COVER",
+   9.4129,
+   "roll +5 ref"
+  ],
+  [
+   "RF-A-CABLE_KEEP_OUT",
+   "CV-06_SHOULDER_HOOD-FRONT",
+   9.4973,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-MK-04_BOLT_M3x10_PAN-1",
+   "CV-01_TOP_COVER",
+   9.5221,
+   "roll +20 ref"
+  ],
+  [
+   "RF-MH-01_MOTOR_HUB",
+   "CH-13_CORE_PLATE",
+   9.8923,
+   "roll -20 ref"
+  ],
+  [
+   "RF-A-MK-02_STS3215_MOUNT",
+   "CH-03_BULKHEAD-FRONT",
+   9.9077,
+   "roll +15 ref"
+  ],
+  [
+   "RF-B-MK-02_STS3215_MOUNT",
+   "CH-03_BULKHEAD-FRONT",
+   9.9077,
+   "roll +15 ref"
+  ],
+  [
+   "RF-LF-01_SCREW_M3x16_ISO7380-B",
+   "CV-02_BELLY_PAN-REAR",
+   9.9345,
+   "roll -20 gait 32"
+  ]
+ ],
+ "ok": true
+}

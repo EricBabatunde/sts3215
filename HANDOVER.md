@@ -1,6 +1,6 @@
 # Handover: fire-fighting quadruped
 
-**Date:** 1 January 2027 | **Blueprint revision:** 1.10 | **Stage:** P3-4, chassis and the whole robot's mass and centre of mass. P3-3 is complete. The left front limb is built and checked; the chassis build runs in a cloud session from `docs/tasks/chassis_brief.md`
+**Date:** 2 January 2027 | **Blueprint revision:** 1.12 | **Stage:** P3-4, chassis and the whole robot's mass and centre of mass. P3-3 is complete. The left front limb is built and checked; the chassis build runs in a cloud session from `docs/tasks/chassis_brief.md`
 
 This file moves the project into Claude Code in VS Code. It explains the aim, what has been done and where to continue. It does not replace the blueprint, which is binding.
 

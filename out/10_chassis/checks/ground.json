@@ -1,0 +1,34 @@
+{
+ "body": [
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-1",
+   173.6
+  ],
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-2",
+   173.6
+  ],
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-3",
+   173.6
+  ],
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-4",
+   173.6
+  ],
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-5",
+   173.6
+  ],
+  [
+   "CF-01_SCREW_M3x8_BUTTON-TRAY-6",
+   173.6
+  ]
+ ],
+ "leg": [
+  "LF-LG-06L_TIBIA_LEFT",
+  7.322089459674714
+ ],
+ "hub": 195.0,
+ "ok": true
+}

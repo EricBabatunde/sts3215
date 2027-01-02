@@ -1,0 +1,325 @@
+{
+ "rows": [
+  [
+   20,
+   "ref",
+   1.7738188997672313,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   20,
+   "gait 32",
+   2.6241069445254444,
+   "LG-03_ROCKER",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   20,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   20,
+   "gait 36",
+   3.3987848367240123,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   15,
+   "ref",
+   2.9544614774930493,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   15,
+   "gait 32",
+   3.376084682155908,
+   "LG-03_ROCKER",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   15,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   15,
+   "gait 36",
+   4.431025772836385,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   10,
+   "ref",
+   4.447627047916419,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   10,
+   "gait 32",
+   4.564793856509936,
+   "LG-03_ROCKER",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   10,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   10,
+   "gait 36",
+   5.438295193163988,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   5,
+   "ref",
+   5.766230511154362,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   5,
+   "gait 32",
+   5.949910987992187,
+   "LG-03_ROCKER",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   5,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   5,
+   "gait 36",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "ref",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 32",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 00",
+   null,
+   null,
+   null
+  ],
+  [
+   0,
+   "gait 36",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "ref",
+   null,
+   null,
+   null
+  ],
+  [
+   -5,
+   "gait 32",
+   4.646865134542084,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -5,
+   "gait 00",
+   4.984219792339405,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -5,
+   "gait 36",
+   5.7464039900970665,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -10,
+   "ref",
+   5.2213678985960605,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -10,
+   "gait 32",
+   2.2107920065246582,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -10,
+   "gait 00",
+   2.889388229134521,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -10,
+   "gait 36",
+   4.399096249191932,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -15,
+   "ref",
+   4.094414451970857,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -15,
+   "gait 32",
+   0.3827136936725357,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -15,
+   "gait 00",
+   0.6382622399443043,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -15,
+   "gait 36",
+   2.8831993472224524,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -20,
+   "ref",
+   2.8168791505911877,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -20,
+   "gait 32",
+   0.0,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -20,
+   "gait 00",
+   0.0,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ],
+  [
+   -20,
+   "gait 36",
+   1.2263555473119179,
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF"
+  ]
+ ],
+ "clashes": [
+  [
+   -20,
+   "gait 32",
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF",
+   186.02569005537953
+  ],
+  [
+   -20,
+   "gait 32",
+   "LG-01_KNEE_CRANK",
+   "R-ROLL_RR-MK-02_STS3215_MOUNT",
+   89.83222285770421
+  ],
+  [
+   -20,
+   "gait 32",
+   "LG-01_KNEE_CRANK",
+   "R-ROLL_RR-MK-04_BOLT_M3x10_PAN-3",
+   2.7135631264133573
+  ],
+  [
+   -20,
+   "gait 32",
+   "LG-01_KNEE_CRANK",
+   "R-ROLL_RR-MK-05_NUT_M3-3",
+   10.391146128757114
+  ],
+  [
+   -20,
+   "gait 32",
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF",
+   1.3012581418718816
+  ],
+  [
+   -20,
+   "gait 32",
+   "LF-01_SCREW_M3x16_ISO7380@A",
+   "R-ROLL_RR-MK-02_STS3215_MOUNT",
+   3.304567790861494
+  ],
+  [
+   -20,
+   "gait 32",
+   "LF-06_NUT_M3_ISO4032@A",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF",
+   9.718685456451011
+  ],
+  [
+   -20,
+   "gait 32",
+   "LF-06_NUT_M3_ISO4032@A",
+   "R-ROLL_RR-MK-02_STS3215_MOUNT",
+   2.1809136415589934
+  ],
+  [
+   -20,
+   "gait 00",
+   "LG-01_KNEE_CRANK",
+   "R-RM-01B_ROLL_SERVO_MOUNT_RELIEF",
+   43.33988671910006
+  ]
+ ],
+ "clashes_not_c1": [],
+ "check_passed": false,
+ "flag": "C1",
+ "ok": true
+}
